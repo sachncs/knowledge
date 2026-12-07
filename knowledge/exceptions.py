@@ -7,7 +7,9 @@ to handle distinct failure modes separately.
 Exception hierarchy::
 
     KnowledgeError
-    └── FetchError  — source cannot be fetched or read
+    ├── FetchError       — source cannot be fetched or read
+    ├── ExtractionError  — a section could not become a draft
+    └── BundleError      — an unsafe or impossible bundle operation
 """
 
 
@@ -22,14 +24,21 @@ class KnowledgeError(Exception):
 class FetchError(KnowledgeError):
     """The source document could not be fetched or read.
 
-    Raised by :func:`~knowledge.sdk.Knowledge.read_source` and
-    :func:`~knowledge.sdk.fetch_url` when:
+    Raised by :class:`~knowledge.sources.Fetcher` when:
 
     * A URL returns a non-retryable HTTP error (4xx except 429).
     * All retry attempts for network/HTTP errors are exhausted.
-    * The response body exceeds :obj:`~knowledge.sdk.MAX_BODY_SIZE`.
+    * The response body exceeds the fetcher's size limit.
     * The local file path does not exist or cannot be read.
 
     The exception message includes the URL or file path and the reason
     for the failure.
     """
+
+
+class ExtractionError(KnowledgeError):
+    """A section could not be turned into a concept draft."""
+
+
+class BundleError(KnowledgeError):
+    """A bundle operation was asked to do something unsafe or impossible."""
