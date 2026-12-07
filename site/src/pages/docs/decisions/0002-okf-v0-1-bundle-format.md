@@ -4,7 +4,7 @@ layout: ../../../layouts/DocsLayout.astro
 
 # ADR-002: Implement OKF v0.1 bundle format in v0.1.0
 
-**Status:** Accepted
+**Status:** Superseded by ADR-003
 
 **Date:** 2026-07-04
 

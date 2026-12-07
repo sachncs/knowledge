@@ -10,7 +10,8 @@ Architecture Decision Records (ADRs) capture the *why* behind significant design
 
 | Number | Title | Status |
 |--------|-------|--------|
-| [ADR-002](/knowledge/docs/decisions/0002-okf-v0-1-bundle-format/) | OKF v0.1 bundle format | Accepted |
+| [ADR-003](/knowledge/docs/decisions/0003-okf-v0-3-compiler-and-linter/) | OKF v0.3 compiler and linter | Accepted |
+| [ADR-002](/knowledge/docs/decisions/0002-okf-v0-1-bundle-format/) | OKF v0.1 bundle format | Superseded by ADR-003 |
 | [ADR-001](/knowledge/docs/decisions/0001-kmd-flat-format-superseded/) | KMD flat format | Superseded by ADR-002 |
 
 ## Conventions
