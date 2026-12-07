@@ -1,203 +1,318 @@
-"""Command-line interface for creating, updating, and removing OKF bundles.
+"""The ``knowledge`` command line.
 
-Usage
------
+Each subcommand is a :class:`Command` subclass that declares its arguments
+and runs itself. Exit status: 0 success, 1 findings or pending changes that
+the caller asked to fail on, 2 usage or runtime error.
+
 ::
 
-    # Create a bundle from a URL
-    knowledge create https://example.com/docs.html ./my-bundle
-
-    # Create with a different model
-    knowledge create --model claude-3-opus-20240229 docs.html ./my-bundle
-
-    # Create and validate
-    knowledge create --validate docs.html ./my-bundle
-
-    # Update an existing bundle
-    knowledge update docs.html ./my-bundle
-
-    # Remove specific concepts
-    knowledge remove obsolete-section out-of-date-topic ./my-bundle
-
-Architecture
-------------
-Each ``cmd_*`` function corresponds to one subcommand.  All
-subcommands share the ``--model`` flag (positioned on the main
-parser for convenience).  Error handling is centralised in
-:func:`main`: any ``Exception`` thrown by a command is caught,
-logged, and causes a non-zero exit code.
-
-Logging is configured in :func:`main` with ``%(message)s`` format
-and writes to stderr, keeping stdout clean for future pipe-friendly
-output.
+    knowledge build  SOURCE BUNDLE [--offline | --model M] [--license SPDX]
+    knowledge update SOURCE BUNDLE [--check]
+    knowledge lint   BUNDLE [--format text|json|sarif] [--strict]
+    knowledge status BUNDLE [--json] [--current]
+    knowledge verify BUNDLE CONCEPT --by human:<id>
+    knowledge deprecate BUNDLE CONCEPT [--superseded-by PATH | --purge]
+    knowledge migrate BUNDLE
 """
 
 from __future__ import annotations
 
 import argparse
-import logging
+import datetime as dt
+import json
+import os
 import sys
-import time
+from pathlib import Path
 
-from knowledge import Knowledge
-from knowledge.llm.manager import KnowledgeBundleManager
-from knowledge.version import DEFAULT_MODEL
+from knowledge.compiler import BundleMetadata, Compiler, Outline, utc_now
+from knowledge.curate import Curator, Migrator
+from knowledge.exceptions import KnowledgeError
+from knowledge.extract import CachedExtractor, Extractor, LlmExtractor, VerbatimExtractor
+from knowledge.okf import REPORTERS, Bundle, Linter, Timestamp
+from knowledge.sources import Fetcher, Source
+from knowledge.version import DEFAULT_MODEL, __version__
 
-logger = logging.getLogger(__name__)
-
-MAX_LABEL_LENGTH = 50
 EXIT_OK = 0
-EXIT_ERROR = 1
-EXIT_PARTIAL = 2
+EXIT_FAIL = 1
+EXIT_ERROR = 2
 
 
-def _shorten_label(label: str) -> str:
-    """Truncate *label* to :obj:`MAX_LABEL_LENGTH` characters, appending ``...``."""
-    if len(label) > MAX_LABEL_LENGTH:
-        return label[: MAX_LABEL_LENGTH - 3] + "..."
-    return label
+def parse_instant(text: str) -> dt.datetime:
+    """Parses an RFC 3339 command-line instant.
 
+    Args:
+        text: For example ``2026-06-30T00:00:00Z``.
 
-def _source_label(source: str) -> str:
-    """Extract a short display label from a source string (URL or file path)."""
-    label = source.split("/")[-1] if "/" in source else source
-    return _shorten_label(label)
+    Returns:
+        The aware datetime.
 
-
-def cmd_create(args: argparse.Namespace) -> None:
-    """Create an OKF bundle from a source with progress feedback.
-
-    Logs elapsed time and concept count.  If ``--validate`` is set,
-    runs :meth:`~knowledge.kmd.bundle.BundleSerializer.validate` and
-    reports any structural issues.
+    Raises:
+        argparse.ArgumentTypeError: When the value is not a §5 timestamp.
     """
-    knowledge = Knowledge(model=args.model)
-    source_label = _source_label(args.input)
-
-    logger.info("Creating bundle from %s...", source_label)
-    t0 = time.time()
-    count = knowledge.create_bundle(args.input, args.output)
-    elapsed = time.time() - t0
-    logger.info("done (%.1fs)", elapsed)
-    logger.info("Wrote %d concepts to %s", count, args.output)
-
-    if args.validate:
-        from knowledge.kmd.bundle import BundleSerializer
-
-        issues = BundleSerializer().validate(args.output)
-        if issues:
-            logger.warning("Validation: %d issue(s)", len(issues))
-            for issue in issues:
-                logger.warning("  ! %s", issue)
-        else:
-            logger.info("Validation: OK")
+    moment = Timestamp.parse(text)
+    if moment is None:
+        raise argparse.ArgumentTypeError(f"{text!r} is not an RFC 3339 date-time with an offset")
+    return moment
 
 
-def cmd_update(args: argparse.Namespace) -> None:
-    """Update an existing OKF bundle by re-extracting from source.
+class Command:
+    """A subcommand. Subclasses set ``name`` and ``help`` and override both methods."""
 
-    .. warning::
+    name = ""
+    help = ""
 
-        ``update`` performs a **complete replacement** of the bundle
-        contents.  Any concepts present in the old bundle but not in
-        the new extraction will be removed.  Edit concept files by hand
-        before updating if you need to preserve them.
-    """
-    knowledge = Knowledge(model=args.model)
-    source_label = _source_label(args.input)
+    def configure(self, parser: argparse.ArgumentParser) -> None:
+        """Adds the subcommand's arguments.
 
-    logger.info("Updating bundle from %s...", source_label)
-    t0 = time.time()
-    count = knowledge.update(args.input, args.bundle_dir)
-    elapsed = time.time() - t0
-    logger.info("done (%.1fs)", elapsed)
-    logger.info("Wrote %d concepts to %s", count, args.bundle_dir)
+        Args:
+            parser: The subcommand parser.
+        """
+
+    def run(self, args: argparse.Namespace) -> int:
+        """Runs the subcommand.
+
+        Args:
+            args: Parsed arguments.
+
+        Returns:
+            The exit status.
+        """
+        raise NotImplementedError
 
 
-def cmd_remove(args: argparse.Namespace) -> int:
-    """Remove concepts from an existing OKF bundle by ID.
+class LintCommand(Command):
+    """Checks a bundle against OKF v0.3."""
 
-    The ``--model`` flag is accepted but ignored: removal is a local
-    filesystem operation that does not call the LLM.
+    name = "lint"
+    help = "check a bundle against OKF v0.3"
 
-    Returns :data:`EXIT_PARTIAL` if any requested concept ID was
-    not found in the bundle, so that typos are visible to operators
-    using the CLI from scripts.
-    """
-    label = _shorten_label(", ".join(args.concept_ids))
+    def configure(self, parser: argparse.ArgumentParser) -> None:
+        parser.add_argument("bundle", type=Path)
+        parser.add_argument("--format", choices=sorted(REPORTERS), default="text")
+        parser.add_argument("--strict", action="store_true", help="also fail on warnings")
+        parser.add_argument("--now", type=parse_instant, help="instant for staleness checks")
 
-    logger.info("Removing concepts [%s]...", label)
-    t0 = time.time()
-    manager = KnowledgeBundleManager(model=args.model)
-    written, unknowns = manager.remove_with_unknowns(args.concept_ids, args.bundle_dir)
-    elapsed = time.time() - t0
-    logger.info("done (%.1fs)", elapsed)
-    logger.info("Wrote %d concepts to %s", written, args.bundle_dir)
+    def run(self, args: argparse.Namespace) -> int:
+        report = Linter(Bundle(args.bundle), args.now).run()
+        print(REPORTERS[args.format]().render(report))
+        return report.exit_code(strict=args.strict)
 
-    if unknowns:
-        logger.warning(
-            "%d requested concept ID(s) were not found in the bundle:",
-            len(unknowns),
+
+class BuildCommand(Command):
+    """Compiles a source into a bundle, merging with what is already there."""
+
+    name = "build"
+    help = "compile a source document into an OKF bundle"
+
+    def configure(self, parser: argparse.ArgumentParser) -> None:
+        parser.add_argument("source", help="URL or file path of an HTML or Markdown document")
+        parser.add_argument("bundle", type=Path)
+        engine = parser.add_mutually_exclusive_group()
+        engine.add_argument(
+            "--model",
+            default=os.environ.get("KNOWLEDGE_MODEL", DEFAULT_MODEL),
+            help=f"litellm model id (default: $KNOWLEDGE_MODEL or {DEFAULT_MODEL})",
         )
-        for unknown in unknowns:
-            logger.warning("  - %s", unknown)
-        return EXIT_PARTIAL
-    return EXIT_OK
+        engine.add_argument(
+            "--offline", action="store_true", help="copy sections verbatim; no model calls"
+        )
+        parser.add_argument("--depth", type=int, default=2, help="heading levels per concept")
+        parser.add_argument("--title", help="bundle title, when the root index has none")
+        parser.add_argument("--description", help="bundle description, when absent")
+        parser.add_argument("--license", help="SPDX license of the bundle content, when absent")
+        parser.add_argument("--source-url", help="canonical URL to record for a local source")
+        parser.add_argument(
+            "--source-modified", type=parse_instant, help="when the source last changed"
+        )
+        parser.add_argument("--cache", type=Path, help="draft cache (default: BUNDLE/.knowledge)")
+        parser.add_argument("--workers", type=int, default=4, help="concurrent model calls")
+        parser.add_argument("--now", type=parse_instant, help="instant to record (for replays)")
+
+    def extractor(self, args: argparse.Namespace) -> Extractor:
+        """Builds the extractor the flags ask for, wrapped in a cache."""
+        inner: Extractor = VerbatimExtractor() if args.offline else LlmExtractor(args.model)
+        cache = args.cache or args.bundle / ".knowledge" / "cache"
+        return CachedExtractor(inner, cache)
+
+    def compiler(self, args: argparse.Namespace) -> Compiler:
+        """Builds a compiler from the flags."""
+        now: dt.datetime | None = args.now
+        return Compiler(
+            self.extractor(args),
+            outline=Outline(args.depth),
+            clock=(lambda: now) if now is not None else utc_now,
+            metadata=BundleMetadata(args.title, args.description, args.license),
+            source_url=args.source_url,
+            source_modified=args.source_modified,
+            workers=args.workers,
+        )
+
+    def run(self, args: argparse.Namespace) -> int:
+        compiler = self.compiler(args)
+        source = Source.open(Fetcher().fetch(args.source))
+        changes = compiler.plan(source, args.bundle)
+        if getattr(args, "check", False):
+            pending = [change for change in changes if change.verb != "unchanged"]
+            for change in pending:
+                print(change.describe())
+            print(f"{len(pending)} pending change(s)")
+            return EXIT_FAIL if pending else EXIT_OK
+        result = compiler.apply(changes)
+        for change in result.changes:
+            if change.verb != "unchanged":
+                print(change.describe())
+        print(f"{result.summary()}; {len(result.files_written)} file(s) written")
+        return EXIT_FAIL if result.conflicts else EXIT_OK
 
 
-def build_parser() -> argparse.ArgumentParser:
-    """Build the top-level argument parser with all subcommands."""
-    parser = argparse.ArgumentParser(
-        description="knowledge — OKF bundle creation tool",
+class UpdateCommand(BuildCommand):
+    """Like build, with a dry-run mode for CI."""
+
+    name = "update"
+    help = "update a bundle from its source; --check only reports pending changes"
+
+    def configure(self, parser: argparse.ArgumentParser) -> None:
+        super().configure(parser)
+        parser.add_argument(
+            "--check", action="store_true", help="write nothing; exit 1 if the bundle is stale"
+        )
+
+
+class StatusCommand(Command):
+    """Shows what a consumer would conclude about each concept."""
+
+    name = "status"
+    help = "show trust tier, freshness, lifecycle, and attestability per concept"
+
+    def configure(self, parser: argparse.ArgumentParser) -> None:
+        parser.add_argument("bundle", type=Path)
+        parser.add_argument("--json", action="store_true")
+        parser.add_argument("--current", action="store_true", help="only current concepts")
+        parser.add_argument("--now", type=parse_instant)
+
+    def run(self, args: argparse.Namespace) -> int:
+        rows = Curator(args.bundle, args.now).status(current_only=args.current)
+        if args.json:
+            print(json.dumps([row.as_dict() for row in rows], indent=2))
+            return EXIT_OK
+        width = max((len(row.concept_id) for row in rows), default=7)
+        print(f"{'CONCEPT':<{width}}  {'TIER':<17}  {'FRESHNESS':<9}  {'STATUS':<10}  ATTESTABLE")
+        for row in rows:
+            moved = f" -> {row.current_id}" if row.current_id != row.concept_id else ""
+            print(
+                f"{row.concept_id:<{width}}  {row.tier:<17}  {row.freshness:<9}  "
+                f"{row.status:<10}  {'yes' if row.attestable else 'no'}{moved}"
+            )
+        return EXIT_OK
+
+
+class VerifyCommand(Command):
+    """Records a verification event."""
+
+    name = "verify"
+    help = "record that an actor confirmed a concept against its sources"
+
+    def configure(self, parser: argparse.ArgumentParser) -> None:
+        parser.add_argument("bundle", type=Path)
+        parser.add_argument("concepts", nargs="+", metavar="CONCEPT")
+        parser.add_argument("--by", required=True, help="actor, e.g. human:<id> (SPEC.md §7)")
+
+    def run(self, args: argparse.Namespace) -> int:
+        curator = Curator(args.bundle)
+        for concept_id in args.concepts:
+            concept = curator.verify(concept_id, args.by)
+            print(f"verified {concept.concept_id}: {concept.trust_tier.label}")
+            generated_at = concept.generated_at
+            if generated_at is not None and generated_at > curator.now:
+                print(
+                    f"note: generated.at ({Timestamp.format(generated_at)}) is later than now, "
+                    "so this event is not current (SPEC.md section 5.3)",
+                    file=sys.stderr,
+                )
+        return EXIT_OK
+
+
+class DeprecateCommand(Command):
+    """Retires a concept, or deletes it with --purge."""
+
+    name = "deprecate"
+    help = "retire a concept (status: deprecated), keeping the file"
+
+    def configure(self, parser: argparse.ArgumentParser) -> None:
+        parser.add_argument("bundle", type=Path)
+        parser.add_argument("concepts", nargs="+", metavar="CONCEPT")
+        target = parser.add_mutually_exclusive_group()
+        target.add_argument("--superseded-by", help="path of the replacement concept")
+        target.add_argument("--purge", action="store_true", help="delete the file instead")
+
+    def run(self, args: argparse.Namespace) -> int:
+        curator = Curator(args.bundle)
+        for concept_id in args.concepts:
+            if args.purge:
+                print(f"deleted {curator.purge(concept_id)}")
+            else:
+                concept = curator.deprecate(concept_id, args.superseded_by)
+                print(f"deprecated {concept.concept_id}")
+        return EXIT_OK
+
+
+class MigrateCommand(Command):
+    """Upgrades a knowledge 0.1 bundle to OKF v0.3."""
+
+    name = "migrate"
+    help = "upgrade a bundle written by knowledge 0.1 to OKF v0.3"
+
+    def configure(self, parser: argparse.ArgumentParser) -> None:
+        parser.add_argument("bundle", type=Path)
+
+    def run(self, args: argparse.Namespace) -> int:
+        changed = Migrator(args.bundle).run()
+        for path in changed:
+            print(f"migrated {path}")
+        print(f"{len(changed)} file(s) changed")
+        return EXIT_OK
+
+
+COMMANDS: tuple[Command, ...] = (
+    BuildCommand(),
+    UpdateCommand(),
+    LintCommand(),
+    StatusCommand(),
+    VerifyCommand(),
+    DeprecateCommand(),
+    MigrateCommand(),
+)
+
+
+def parser() -> argparse.ArgumentParser:
+    """Builds the argument parser with every subcommand."""
+    root = argparse.ArgumentParser(
+        prog="knowledge", description="Compile, lint, and curate OKF v0.3 knowledge bundles."
     )
-    parser.add_argument(
-        "--model",
-        default=DEFAULT_MODEL,
-        help=f"LLM model to use (default: {DEFAULT_MODEL})",
-    )
-    sub = parser.add_subparsers(dest="command", required=True)
-
-    p_create = sub.add_parser("create", help="Create an OKF bundle from a URL or file")
-    p_create.add_argument("input", help="URL or file path")
-    p_create.add_argument("output", help="Output directory for the bundle")
-    p_create.add_argument("--validate", action="store_true", help="Validate bundle after writing")
-    p_create.set_defaults(func=cmd_create)
-
-    p_update = sub.add_parser("update", help="Update an existing bundle from a source")
-    p_update.add_argument("input", help="URL or file path")
-    p_update.add_argument("bundle_dir", help="Existing bundle directory to update")
-    p_update.set_defaults(func=cmd_update)
-
-    p_remove = sub.add_parser("remove", help="Remove concepts from a bundle")
-    p_remove.add_argument("concept_ids", nargs="+", help="Concept ID(s) to remove")
-    p_remove.add_argument("bundle_dir", help="Bundle directory to modify")
-    p_remove.set_defaults(func=cmd_remove)
-
-    return parser
+    root.add_argument("--version", action="version", version=f"knowledge {__version__}")
+    subcommands = root.add_subparsers(dest="command", required=True)
+    for command in COMMANDS:
+        sub = subcommands.add_parser(command.name, help=command.help)
+        command.configure(sub)
+        sub.set_defaults(handler=command)
+    return root
 
 
 def main(argv: list[str] | None = None) -> int:
-    """Entry point: parse arguments, run command, handle errors.
+    """Runs the CLI.
 
-    Returns the process exit code.  All uncaught exceptions are
-    logged to stderr and produce :data:`EXIT_ERROR`.  Successful
-    commands return :data:`EXIT_OK`.
+    Args:
+        argv: Arguments without the program name; defaults to ``sys.argv``.
+
+    Returns:
+        The exit status.
     """
-    logging.basicConfig(
-        level=logging.INFO,
-        format="%(message)s",
-        stream=sys.stderr,
-    )
-    parser = build_parser()
-    args = parser.parse_args(argv)
+    args = parser().parse_args(argv)
     try:
-        result = args.func(args)
-    except Exception as exc:
-        logger.error(str(exc))
+        return int(args.handler.run(args))
+    except (KnowledgeError, OSError) as error:
+        print(f"knowledge: {error}", file=sys.stderr)
         return EXIT_ERROR
-    if result is None:
-        return EXIT_OK
-    return int(result)
 
 
 if __name__ == "__main__":

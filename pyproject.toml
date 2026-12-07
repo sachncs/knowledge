@@ -4,8 +4,8 @@ build-backend = "hatchling.build"
 
 [project]
 name = "knowledge"
-version = "0.1.0"
-description = "LLM-powered OKF bundle creation from documentation sources"
+version = "0.2.0"
+description = "Compile, lint, and curate OKF v0.3 knowledge bundles with verified provenance"
 readme = "README.md"
 requires-python = ">=3.12"
 license = { file = "LICENSE" }
@@ -35,7 +35,6 @@ classifiers = [
 ]
 
 dependencies = [
-    "pydantic>=2.13.5",
     "litellm>=1.102.1,<2.0.0",
     "ruamel.yaml>=0.18.10",
     "markdown-it-py>=3.0.0",
@@ -81,14 +80,13 @@ quote-style = "double"
 [tool.mypy]
 python_version = "3.12"
 strict = true
-plugins = ["pydantic.mypy"]
 
 [[tool.mypy.overrides]]
 module = ["lxml", "lxml.*", "mdit_py_plugins.*", "yaml"]
 ignore_missing_imports = true
 
 [tool.vulture]
-ignore_names = ["cls", "validate_id_is_slug", "side_effect"]
+ignore_names = ["cls"]
 
 [tool.pytest.ini_options]
 minversion = "8.0"

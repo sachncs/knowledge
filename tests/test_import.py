@@ -18,5 +18,5 @@ def test_version_format() -> None:
     assert re.match(r"^\d+\.\d+\.\d+", __version__)
 
 
-def test_default_model() -> None:
-    assert DEFAULT_MODEL == "gpt-4o"
+def test_default_model_is_a_litellm_id() -> None:
+    assert "/" in DEFAULT_MODEL
