@@ -26,7 +26,7 @@ from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any
+from typing import Any, ClassVar
 
 from ruamel.yaml.comments import CommentedMap
 
@@ -35,7 +35,7 @@ from knowledge.extract import Draft, Extractor, QuoteCheck, QuoteResult
 from knowledge.okf import OKF_VERSION, Bundle, Concept, Document, Status, Timestamp
 from knowledge.okf.files import RootIndex
 from knowledge.okf.markdown import Body
-from knowledge.sources import Section, Source, slugify
+from knowledge.sources import Section, Source, normalize_text, slugify
 
 PROVENANCE = "x-knowledge-provenance"
 MOVE_SIMILARITY = 0.9
@@ -180,8 +180,8 @@ class Change:
 
     concept_id: str
 
-    verb = "unchanged"
-    log_word: str | None = None
+    verb: ClassVar[str] = "unchanged"
+    log_word: ClassVar[str | None] = None
 
     @property
     def needs_draft(self) -> bool:
@@ -424,9 +424,13 @@ class Compiler:
     def compare(self, item: Planned, concept: Concept) -> Change:
         """Decides what to do with a concept that is still in the source."""
         provenance = concept.document.get(PROVENANCE)
-        same_source = provenance.get("digest") == item.section.digest
+        links = self.links_digest(item)
+        same_source = (
+            provenance.get("digest") == item.section.digest
+            and provenance.get("links", links) == links
+        )
         edited = provenance.get("body") != self.owned_digest(concept.document)
-        if concept.status is Status.DEPRECATED:
+        if provenance.get("retired"):
             return Regenerated(item.concept_id, planned=item, existing=concept)
         if same_source:
             return Unchanged(item.concept_id)
@@ -439,15 +443,46 @@ class Compiler:
         for change in changes:
             if not isinstance(change, Retired) or change.existing is None:
                 continue
-            old_text = change.existing.document.body
+            provenance = change.existing.document.get(PROVENANCE)
+            old_digest = provenance.get("text") if isinstance(provenance, dict) else None
+            old_text = self.source_text_of(change.existing.document.body)
             for candidate in added:
                 assert candidate.planned is not None
+                section = candidate.planned.section
+                if old_digest is not None and old_digest == self.text_digest(section):
+                    change.superseded_by = f"/{candidate.planned.filename}"
+                    break
                 ratio = difflib.SequenceMatcher(
-                    None, old_text, candidate.planned.section.text, autojunk=False
+                    None, old_text, normalize_text(section.text), autojunk=False
                 ).quick_ratio()
                 if ratio >= MOVE_SIMILARITY:
                     change.superseded_by = f"/{candidate.planned.filename}"
                     break
+
+    def source_text_of(self, body: str) -> str:
+        """A concept body without the footnote this compiler adds, normalized."""
+        label = f"[^{self.source_id}]"
+        lines = [line for line in body.splitlines() if not line.startswith(f"{label}:")]
+        return normalize_text("\n".join(lines).replace(label, ""))
+
+    @staticmethod
+    def text_digest(section: Section) -> str:
+        """Digest of a section's text alone, which survives a rename or move."""
+        return body_digest(normalize_text(section.text))
+
+    def links_digest(self, item: Planned) -> str:
+        """Digest of where the section's fragment links point in the bundle.
+
+        A heading anchor added elsewhere can change a link in a section whose
+        own text did not change; this digest makes that a change.
+        """
+        targets = sorted({link.target for link in Body(item.section.text).links})
+        pairs = [
+            f"{target}>{self.rewrite_link(target, item.concept_id)}"
+            for target in targets
+            if target.startswith("#")
+        ]
+        return body_digest("\n".join(pairs))
 
     # -- applying ----------------------------------------------------------
 
@@ -617,6 +652,8 @@ class Compiler:
         data = CommentedMap()
         data["section"] = list(planned.section.path)
         data["digest"] = planned.section.digest
+        data["text"] = self.text_digest(planned.section)
+        data["links"] = self.links_digest(planned)
         data["body"] = self.owned_digest(document)
         data["extractor"] = self.extractor.fingerprint
         data["quotes"] = flow({"found": len(result.found), "missing": len(result.missing)})
@@ -656,7 +693,8 @@ class Compiler:
     def rewrite(self, existing: Concept, planned: Planned, draft: Draft) -> None:
         """Regenerates an existing concept, keeping keys it does not own."""
         document = existing.document
-        if existing.status is Status.DEPRECATED:
+        provenance = document.get(PROVENANCE)
+        if isinstance(provenance, dict) and provenance.get("retired"):
             document.remove("status")
             document.remove("superseded_by")
         self.fill(document, planned, draft)
@@ -666,6 +704,11 @@ class Compiler:
         """Deprecates a concept whose section is gone (§5.4)."""
         document = existing.document
         document.set("status", "deprecated")
+        provenance = document.get(PROVENANCE)
+        if isinstance(provenance, dict):
+            marked = CommentedMap(provenance)
+            marked["retired"] = True
+            document.set(PROVENANCE, marked)
         if superseded_by:
             document.set("superseded_by", superseded_by)
         self.save(existing.rel, document)
