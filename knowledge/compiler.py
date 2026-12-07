@@ -256,10 +256,11 @@ class Conflict(Change):
     """The section changed and a person edited the concept: do not write."""
 
     existing: Concept | None = None
+    reason: str = "edited by hand while the source changed"
     verb = "conflict"
 
     def describe(self) -> str:
-        return f"{super().describe()} (edited by hand; source changed; not overwritten)"
+        return f"{super().describe()} ({self.reason}; not overwritten)"
 
 
 @dataclass
@@ -387,7 +388,9 @@ class Compiler:
         added: list[Added] = []
         for item in planned:
             concept = existing.pop(item.concept_id, None)
-            if concept is None:
+            if concept is None and (self.root / item.filename).exists():
+                changes.append(Conflict(item.concept_id, reason="a file this tool did not write"))
+            elif concept is None:
                 change = Added(item.concept_id, planned=item)
                 added.append(change)
                 changes.append(change)
