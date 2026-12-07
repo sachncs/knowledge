@@ -609,8 +609,8 @@ class Compiler:
             return target
         relative_target, _, fragment = target.partition("#")
         local = Path(self.source.location).resolve().parent / relative_target
-        here = (self.root / f"{concept_id}.md").parent.resolve()
-        relative = Path(os.path.relpath(local, here)).as_posix()
+        folder = (self.root / f"{concept_id}.md").parent.resolve()
+        relative = Path(os.path.relpath(local, folder)).as_posix()
         return f"{relative}#{fragment}" if fragment else relative
 
     def rewrite_links(self, body: str, concept_id: str) -> str:
