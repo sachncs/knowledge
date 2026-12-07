@@ -1,0 +1,371 @@
+# Evaluation questions for the Google Python Style Guide (source.md).
+# Every evidence quote is a verbatim substring of source.md after collapsing
+# whitespace runs to single spaces.
+questions:
+  - id: q01
+    question: 'How do I silence a pylint warning on a single line, and which comment form should I use?'
+    answer: 'Add a line-level comment such as `# pylint: disable=invalid-name`, adding an explanation if the symbolic name does not make the reason clear; prefer `pylint: disable` over the deprecated `pylint: disable-msg`.'
+    must_include: ["pylint: disable", "disable-msg"]
+    evidence:
+      - section: 2.1.4 Decision
+        quote: 'Suppress warnings if they are inappropriate so that other issues are not hidden. To suppress warnings, you can set a line-level comment:'
+      - section: 2.1.4 Decision
+        quote: 'Prefer `pylint: disable` to the deprecated older form `pylint: disable-msg`.'
+
+  - id: q02
+    question: 'Roughly how long can a function get before I should think about splitting it up? Is there a hard limit?'
+    answer: 'There is no hard limit, but if a function exceeds about 40 lines you should think about whether it can be broken up without harming the program''s structure.'
+    must_include: ["40 lines", "no hard limit"]
+    evidence:
+      - section: 3.18 Function length
+        quote: 'no hard limit is placed on function length. If a function exceeds about 40 lines, think about whether it can be broken up without harming the structure of the program.'
+
+  - id: q03
+    question: 'Is `import numpy as np` allowed, and when may I rename an import with `as`?'
+    answer: 'Yes; `import y as z` is allowed only when `z` is a standard abbreviation like `np`, while `from x import y as z` is for cases such as name collisions, conflicts with public parameter names, or overly long or generic names.'
+    must_include: ["standard abbreviation"]
+    evidence:
+      - section: 2.2.4 Decision
+        quote: 'Use `import y as z` only when `z` is a standard abbreviation (e.g., `import numpy as np`).'
+
+  - id: q04
+    question: 'Can I use relative imports for a module in the same package?'
+    answer: 'No. Do not use relative names in imports; even in the same package, use the full package name to avoid importing a package twice.'
+    must_include: ["full package name"]
+    evidence:
+      - section: 2.2.4 Decision
+        quote: 'Do not use relative names in imports. Even if the module is in the same package, use the full package name.'
+
+  - id: q05
+    question: 'Should I use `assert` to validate function arguments?'
+    answer: 'No. Do not use `assert` in place of conditionals or for validating preconditions; raise a built-in exception such as `ValueError` instead. `assert` is fine in pytest tests.'
+    must_include: ["valueerror", "pytest"]
+    evidence:
+      - section: 2.4.4 Decision
+        quote: 'Do not use `assert` statements in place of conditionals or validating preconditions. They must not be critical to the application logic.'
+      - section: 2.4.4 Decision
+        quote: 'raise a `ValueError` to indicate a programming mistake like a violated precondition, such as may happen when validating function arguments.'
+
+  - id: q06
+    question: 'When is it acceptable to catch `Exception` or use a bare `except:`?'
+    answer: 'Only when re-raising the exception, or when creating an isolation point where exceptions are recorded and suppressed rather than propagated, such as guarding a thread''s outermost block.'
+    must_include: ["re-raising", "isolation point"]
+    evidence:
+      - section: 2.4.4 Decision
+        quote: 'Never use catch-all `except:` statements, or catch `Exception` or `StandardError`, unless you are'
+      - section: 2.4.4 Decision
+        quote: 'creating an isolation point in the program where exceptions are not propagated but are recorded and suppressed instead'
+
+  - id: q07
+    question: 'How should I name and define a custom exception class for my library?'
+    answer: 'It must inherit from an existing exception class, its name should end in `Error`, and it should not introduce repetition like `foo.FooError`.'
+    must_include: ["error", "inherit"]
+    evidence:
+      - section: 2.4.4 Decision
+        quote: 'When doing so they must inherit from an existing exception class. Exception names should end in `Error` and should not introduce repetition (`foo.FooError`).'
+
+  - id: q08
+    question: 'I really need a mutable module-level global. What does the guide require?'
+    answer: 'Avoid mutable global state; where warranted, declare it at module level or as a class attribute, make it internal with a leading `_`, expose it only through public functions or class methods, and explain the design reason in a comment.'
+    must_include: ["internal", "comment"]
+    evidence:
+      - section: 2.5.4 Decision
+        quote: 'mutable global entities should be declared at the module level or as a class attribute and made internal by prepending an `_` to the name.'
+      - section: 2.5.4 Decision
+        quote: 'Please explain the design reasons why mutable global state is being used in a comment or a doc linked to from a comment.'
+
+  - id: q09
+    question: 'Can a list comprehension have two `for` clauses?'
+    answer: 'No. Comprehensions are allowed, but multiple `for` clauses or filter expressions are not permitted; optimize for readability over conciseness.'
+    must_include: ["multiple", "not"]
+    evidence:
+      - section: 2.7.4 Decision
+        quote: 'Comprehensions are allowed, however multiple `for` clauses or filter expressions are not permitted. Optimize for readability, not conciseness.'
+
+  - id: q10
+    question: 'Can I write `def foo(a, b=[])`?'
+    answer: 'No. Do not use mutable objects as default values; default to `None` and create the list inside the function (an empty tuple is fine since it is immutable).'
+    must_include: ["mutable", "none"]
+    evidence:
+      - section: 2.12.4 Decision
+        quote: 'Do not use mutable objects as default values in the function or method definition.'
+      - section: 2.12.3 Cons
+        quote: 'Default arguments are evaluated once at module load time. This may cause problems if the argument is a mutable object such as a list or a dictionary.'
+
+  - id: q11
+    question: 'Should I add a `@property` that just gets and sets a private attribute?'
+    answer: 'No. A property that simply gets and sets an internal attribute has no computation and is unnecessary; make the attribute public instead.'
+    must_include: ["public"]
+    evidence:
+      - section: 2.13.4 Decision
+        quote: 'using a property to simply both get and set an internal attribute isn''t allowed: there is no computation occurring, so the property is unnecessary'
+
+  - id: q12
+    question: 'How should I check whether an argument that defaults to `None` was set?'
+    answer: 'Always use `if foo is None:` (or `is not None`), because the other value might be false in a boolean context.'
+    must_include: ["is none"]
+    evidence:
+      - section: 2.14.4 Decision
+        quote: 'Always use `if foo is None:` (or `is not None`) to check for a `None` value.'
+
+  - id: q13
+    question: 'Which single-character variable names are allowed?'
+    answer: 'Counters or iterators like `i`, `j`, `k`, `v`; `e` for exceptions in try/except; `f` for file handles in `with`; private unconstrained type variables like `_T`; and names matching established notation in a paper or algorithm.'
+    must_include: ["counter", "exception", "file handle"]
+    evidence:
+      - section: 3.16.1 Names to Avoid
+        quote: 'counters or iterators (e.g. `i`, `j`, `k`, `v`, et al.)'
+      - section: 3.16.1 Names to Avoid
+        quote: '`e` as an exception identifier in `try/except` statements.'
+
+  - id: q14
+    question: 'When may I use `staticmethod` and `classmethod`?'
+    answer: 'Never use `staticmethod` unless forced to by an existing library API (write a module-level function instead); use `classmethod` only for named constructors or class-specific routines that modify necessary global state.'
+    must_include: ["module-level function", "named constructor"]
+    evidence:
+      - section: 2.17.4 Decision
+        quote: 'Never use `staticmethod` unless forced to in order to integrate with an API defined in an existing library. Write a module-level function instead.'
+      - section: 2.17.4 Decision
+        quote: 'Use `classmethod` only when writing a named constructor, or a class-specific routine that modifies necessary global state such as a process-wide cache.'
+
+  - id: q15
+    question: 'What is the preferred way to pass data between threads?'
+    answer: 'Use the `queue` module''s `Queue`; otherwise use `threading` locking primitives, preferring `threading.Condition` over lower-level locks, and never rely on atomicity of built-in types.'
+    must_include: ["queue", "condition"]
+    evidence:
+      - section: 2.18 Threading
+        quote: 'Use the `queue` module''s `Queue` data type as the preferred way to communicate data between threads.'
+      - section: 2.18 Threading
+        quote: 'Prefer condition variables and `threading.Condition` instead of using lower-level locks.'
+
+  - id: q16
+    question: 'What is the rule for a module or file name with a dash in it, like `my-tool.py`?'
+    answer: 'Not allowed. Python filenames must have a `.py` extension and must not contain dashes so they can be imported and unit tested; use a symlink or bash wrapper for an extensionless executable.'
+    must_include: ["dashes", ".py"]
+    evidence:
+      - section: 3.16.3 File Naming
+        quote: 'Python filenames must have a `.py` extension and must not contain dashes (`-`). This allows them to be imported and unittested.'
+
+  - id: q17
+    question: 'How should an executable script structure its entry point?'
+    answer: 'Put the main functionality in a `main()` function and guard it with `if __name__ == ''__main__'':`; with absl, call `app.run(main)`.'
+    must_include: ["main()", "__name__"]
+    evidence:
+      - section: 3.17 Main
+        quote: 'its main functionality should be in a `main()` function, and your code should always check `if __name__ == ''__main__''` before executing your main program'
+
+  - id: q18
+    question: 'Do I have to type-annotate every function, and which ones must I annotate?'
+    answer: 'You are not required to annotate all functions, but at least annotate public APIs; when adding or modifying public APIs, include type annotations and enable type checking.'
+    must_include: ["public api"]
+    evidence:
+      - section: 3.19.1 General Rules
+        quote: 'You are not required to annotate all the functions in a module.'
+      - section: 2.21.4 Decision
+        quote: 'When adding or modifying public APIs, include type annotations and enable type-checking in the build system.'
+
+  - id: q19
+    question: 'What is the maximum line length, and what is exempt from it?'
+    answer: '80 characters. Exceptions are long import statements, URLs/pathnames/long flags in comments, long whitespace-free module-level string constants like URLs, and pylint disable comments.'
+    must_include: ["80", "import", "url"]
+    evidence:
+      - section: 3.2 Line length
+        quote: 'Maximum line length is *80 characters*.'
+      - section: 3.2 Line length
+        quote: 'Long string module-level constants not containing whitespace that would be inconvenient to split across lines such as URLs or pathnames.'
+
+  - id: q20
+    question: 'Can I use a backslash to continue a long line?'
+    answer: 'No. Use implicit line joining inside parentheses, brackets, and braces, adding an extra pair of parentheses if needed; backslash-escaped newlines within strings are still allowed.'
+    must_include: ["backslash", "parentheses"]
+    evidence:
+      - section: 3.2 Line length
+        quote: 'If necessary, you can add an extra pair of parentheses around an expression.'
+      - section: 3.2 Line length
+        quote: 'Note that this rule doesn''t prohibit backslash-escaped newlines within strings'
+
+  - id: q21
+    question: 'How much should code blocks be indented, and are tabs ever okay?'
+    answer: 'Indent blocks with 4 spaces and never use tabs; wrapped continuation lines either align vertically or use a 4-space hanging indent.'
+    must_include: ["4 spaces", "tabs"]
+    evidence:
+      - section: 3.4 Indentation
+        quote: 'Indent your code blocks with *4 spaces*.'
+      - section: 3.4 Indentation
+        quote: 'Never use tabs. Implied line continuation should align wrapped elements vertically'
+
+  - id: q22
+    question: 'How do I break a long `def` signature with type annotations?'
+    answer: 'Put each parameter on its own line indented by 4, add a trailing comma after the last parameter so the return type gets its own line, and align the closing parenthesis with the `def`; break between variables, not between a name and its annotation.'
+    must_include: ["own line", "trailing comma"]
+    evidence:
+      - section: 3.19.2 Line Breaking
+        quote: 'To ensure the return type is also given its own line, a comma can be placed after the last parameter.'
+      - section: 3.19.2 Line Breaking
+        quote: 'Always prefer breaking between variables, and not, for example, between variable names and type annotations.'
+
+  - id: q23
+    question: 'How many blank lines go between top-level functions and between methods?'
+    answer: 'Two blank lines between top-level function or class definitions, one between method definitions (and between a class docstring and the first method), and none after a `def` line.'
+    must_include: ["two", "one"]
+    evidence:
+      - section: 3.5 Blank Lines
+        quote: 'Two blank lines between top-level definitions, be they function or class definitions. One blank line between method definitions and between the docstring of a `class` and the first method.'
+
+  - id: q24
+    question: 'Should I put spaces around `=` in a default parameter value like `imag=0.0` versus `imag: float = 0.0`?'
+    answer: 'No spaces around `=` for keyword arguments or unannotated defaults, but when the parameter has a type annotation, do put spaces around the `=`.'
+    must_include: ["type annotation", "spaces"]
+    evidence:
+      - section: 3.6 Whitespace
+        quote: 'Never use spaces around `=` when passing keyword arguments or defining a default parameter value, with one exception:'
+      - section: 3.19.4 Default Values
+        quote: 'use spaces around the `=` *only* for arguments that have both a type annotation and a default value.'
+
+  - id: q25
+    question: 'Do all my `.py` files need a shebang line? What should it be?'
+    answer: 'No; only the main file of a program meant to be executed directly needs one, using `#!/usr/bin/env python3` (to support virtualenvs) or `#!/usr/bin/python3`.'
+    must_include: ["/usr/bin/env python3"]
+    evidence:
+      - section: 3.7 Shebang Line
+        quote: 'Most `.py` files do not need to start with a `#!` line. Start the main file of a program with `#!/usr/bin/env python3` (to support virtualenvs)'
+
+  - id: q26
+    question: 'What format must a docstring''s first line follow?'
+    answer: 'Use triple double quotes; the summary line is one physical line of at most 80 characters ending in a period, question mark, or exclamation point, followed by a blank line if more text follows.'
+    must_include: ["80", "period"]
+    evidence:
+      - section: 3.8.1 Docstrings
+        quote: 'Always use the three-double-quote `"""` format for docstrings'
+      - section: 3.8.1 Docstrings
+        quote: 'A docstring should be organized as a summary line (one physical line not exceeding 80 characters) terminated by a period, question mark, or exclamation point.'
+
+  - id: q27
+    question: 'What should the top of every Python file contain?'
+    answer: 'License boilerplate appropriate to the project''s license, followed by a module docstring describing the contents and usage of the module.'
+    must_include: ["license", "docstring"]
+    evidence:
+      - section: 3.8.2 Modules
+        quote: 'Every file should contain license boilerplate.'
+      - section: 3.8.2 Modules
+        quote: 'Files should start with a docstring describing the contents and usage of the module.'
+
+  - id: q28
+    question: 'Which functions are required to have a docstring?'
+    answer: 'Any function that is part of the public API, has nontrivial size, or has non-obvious logic.'
+    must_include: ["public api", "nontrivial", "non-obvious"]
+    evidence:
+      - section: 3.8.3 Functions and Methods
+        quote: 'A docstring is mandatory for every function that has one or more of the following properties:'
+
+  - id: q29
+    question: 'How do I document what a generator function produces?'
+    answer: 'Use a "Yields:" section instead of "Returns:", and describe the object returned by `next()`, not the generator object itself.'
+    must_include: ["yields", "next()"]
+    evidence:
+      - section: 2.9.4 Decision
+        quote: 'Fine. Use "Yields:" rather than "Returns:" in the docstring for generator functions.'
+      - section: 3.8.3 Functions and Methods
+        quote: 'the `Yields:` section should document the object returned by `next()`, instead of the generator object itself that the call evaluates to.'
+
+  - id: q30
+    question: 'My function raises `ValueError` when called with invalid arguments. Should that go in the docstring''s Raises section?'
+    answer: 'No. Raises lists exceptions relevant to the interface, but you should not document exceptions raised when the documented API is violated, since that would make misuse behavior part of the API.'
+    must_include: ["raises", "violated"]
+    evidence:
+      - section: 3.8.3 Functions and Methods
+        quote: 'You should not document exceptions that get raised if the API specified in the docstring is violated'
+      - section: 2.4.4 Decision
+        quote: 'Note that this raising of ValueError is not mentioned in the doc'
+
+  - id: q31
+    question: 'Does a method overriding a base-class method need its own docstring?'
+    answer: 'Not if it is explicitly decorated with `@override`, unless it materially refines the base contract or needs extra details such as side effects; without `@override` a docstring is required.'
+    must_include: ["@override"]
+    evidence:
+      - section: 3.8.3.1 Overridden Methods
+        quote: 'A method that overrides a method from a base class does not need a docstring if it is explicitly decorated with'
+
+  - id: q32
+    question: 'Do test modules and `test_` methods need docstrings?'
+    answer: 'No. Test modules, `unittest.TestCase` subclasses, and their `test_` methods do not require docstrings; include one only when it adds information, and omit docstrings that just repeat the name.'
+    must_include: ["not require", "testcase"]
+    evidence:
+      - section: 3.8.2.1 Test modules
+        quote: 'Test modules do not require module level docstrings. Class docstrings are not required on subclasses of `unittest.TestCase`'
+
+  - id: q33
+    question: 'How should I write the docstring for a custom exception class and document a class''s public attributes?'
+    answer: 'Start with a one-line summary of what the instance represents, so an exception describes what it represents rather than when it is raised; document public attributes (not properties) in an `Attributes` section.'
+    must_include: ["represents", "attributes"]
+    evidence:
+      - section: 3.8.4 Classes
+        quote: 'subclasses of `Exception` should also describe what the exception represents, and not the context in which it might occur.'
+      - section: 3.8.4 Classes
+        quote: 'Public attributes, excluding [properties](#properties), should be documented here in an `Attributes` section'
+
+  - id: q34
+    question: 'How should inline comments be spaced from the code?'
+    answer: 'Start them at least 2 spaces away from the code, then `#`, then at least one space before the comment text.'
+    must_include: ["2 spaces", "one space"]
+    evidence:
+      - section: 3.8.5 Block and Inline Comments
+        quote: 'these comments should start at least 2 spaces away from the code with the comment character `#`, followed by at least one space before the text of the comment itself.'
+
+  - id: q35
+    question: 'What is wrong with building a string with `+=` inside a loop, and what should I do instead?'
+    answer: 'It can lead to quadratic running time; append substrings to a list and `''''.join` it after the loop, or write them to an `io.StringIO` buffer.'
+    must_include: ["join", "quadratic"]
+    evidence:
+      - section: 3.10 Strings
+        quote: 'In some conditions, accumulating a string with addition can lead to quadratic rather than linear running time.'
+      - section: 3.10 Strings
+        quote: 'add each substring to a list and `''''.join` the list after the loop terminates, or write each substring to an `io.StringIO` buffer.'
+
+  - id: q36
+    question: 'Can I pass an f-string to `logging.info`?'
+    answer: 'No. Call logging functions with a string literal pattern containing %-placeholders as the first argument, passing the values as subsequent arguments, not an f-string.'
+    must_include: ["string literal", "f-string"]
+    evidence:
+      - section: 3.10.1 Logging
+        quote: 'Always call them with a string literal (not an f-string!) as their first argument with pattern-parameters as subsequent arguments.'
+
+  - id: q37
+    question: 'What is the preferred way to make sure files and sockets get closed?'
+    answer: 'Use the `with` statement; for file-like objects that do not support `with`, use `contextlib.closing()`. Do not rely on the object''s destructor.'
+    must_include: ["with", "contextlib.closing"]
+    evidence:
+      - section: 3.11 Files, Sockets, and similar Stateful Resources
+        quote: 'The preferred way to manage files and similar resources is using the'
+      - section: 3.11 Files, Sockets, and similar Stateful Resources
+        quote: 'For file-like objects that do not support the `with` statement, use `contextlib.closing()`:'
+
+  - id: q38
+    question: 'What format should a TODO comment use?'
+    answer: '`TODO` in all caps, a parenthesized link to context (ideally a bug reference), then a colon and explanation, e.g. `# TODO(example.com/12345): ...`; avoid referring to an individual or team.'
+    must_include: ["todo(", "bug"]
+    evidence:
+      - section: 3.12 TODO Comments
+        quote: 'A `TODO` comment begins with the word `TODO` in all caps, and a parenthesized link to a resource that contains the context, ideally a bug reference.'
+      - section: 3.12 TODO Comments
+        quote: 'Avoid adding TODOs that refer to an individual or team as the context:'
+
+  - id: q39
+    question: 'In what order should import groups appear, and how are imports sorted within a group?'
+    answer: '__future__ imports, then standard library, then third-party, then code repository sub-package imports; within each group sort lexicographically, ignoring case, by full package path.'
+    must_include: ["standard library", "third-party", "lexicographically"]
+    evidence:
+      - section: 3.13 Imports formatting
+        quote: 'Imports should be grouped from most generic to least generic:'
+      - section: 3.13 Imports formatting
+        quote: 'Within each grouping, imports should be sorted lexicographically, ignoring case, according to each module''s full package path'
+
+  - id: q40
+    question: 'The guide says to import only modules and to put imports on separate lines, so is `from typing import Any, Sequence` allowed?'
+    answer: 'Yes. Symbols from `typing` and `collections.abc` are exempt; import the symbols themselves, and multiple specific symbols may go on one line.'
+    must_include: ["typing", "collections.abc", "one line"]
+    evidence:
+      - section: 2.2.4.1 Exemptions
+        quote: 'Symbols from the following modules, used to support static analysis and type checking, are exempt from this rule:'
+      - section: 3.19.12 Imports For Typing
+        quote: 'You are explicitly allowed to import multiple specific symbols on one line from the `typing` and `collections.abc` modules.'
