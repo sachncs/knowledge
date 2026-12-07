@@ -719,5 +719,86 @@
         "attestable": false
       }
     ]
+  },
+  "upstream_scan": {
+    "script": "skills/okf-consume/scripts/scan.py @ 527e81a",
+    "now": "2026-12-08T00:00:00Z",
+    "bundles": {
+      "bundle-llm": {
+        "ids_match": true,
+        "fields": {
+          "tier": {
+            "agree": 40,
+            "total": 40,
+            "disagreements": []
+          },
+          "status": {
+            "agree": 40,
+            "total": 40,
+            "disagreements": []
+          },
+          "current": {
+            "agree": 40,
+            "total": 40,
+            "disagreements": []
+          },
+          "stale": {
+            "agree": 40,
+            "total": 40,
+            "disagreements": []
+          }
+        }
+      },
+      "bundle-verbatim": {
+        "ids_match": true,
+        "fields": {
+          "tier": {
+            "agree": 40,
+            "total": 40,
+            "disagreements": []
+          },
+          "status": {
+            "agree": 40,
+            "total": 40,
+            "disagreements": []
+          },
+          "current": {
+            "agree": 40,
+            "total": 40,
+            "disagreements": []
+          },
+          "stale": {
+            "agree": 40,
+            "total": 40,
+            "disagreements": []
+          }
+        }
+      },
+      "varied-copy": {
+        "ids_match": true,
+        "fields": {
+          "tier": {
+            "agree": 40,
+            "total": 40,
+            "disagreements": []
+          },
+          "status": {
+            "agree": 40,
+            "total": 40,
+            "disagreements": []
+          },
+          "current": {
+            "agree": 40,
+            "total": 40,
+            "disagreements": []
+          },
+          "stale": {
+            "agree": 40,
+            "total": 40,
+            "disagreements": []
+          }
+        }
+      }
+    }
   }
 }
