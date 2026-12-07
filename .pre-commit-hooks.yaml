@@ -1,0 +1,14 @@
+- id: knowledge-lint
+  name: knowledge lint (OKF v0.3)
+  description: Lint OKF bundles. Pass the bundle directory in args.
+  entry: knowledge lint
+  language: python
+  pass_filenames: false
+  files: \.md$
+- id: knowledge-lint-strict
+  name: knowledge lint --strict (OKF v0.3)
+  description: Lint OKF bundles and fail on warnings too. Pass the bundle directory in args.
+  entry: knowledge lint --strict
+  language: python
+  pass_filenames: false
+  files: \.md$

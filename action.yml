@@ -1,0 +1,61 @@
+name: OKF bundle check
+description: Lint a knowledge bundle against OKF v0.3 and, optionally, fail when it is out of date with its source.
+branding:
+  icon: book-open
+  color: blue
+inputs:
+  bundle:
+    description: Path of the bundle directory.
+    required: true
+  source:
+    description: Source document (URL or path). When set, runs `knowledge update --check`.
+    required: false
+    default: ""
+  source-url:
+    description: Canonical URL recorded for a local source (must match the build).
+    required: false
+    default: ""
+  strict:
+    description: Fail on warnings as well as errors.
+    required: false
+    default: "false"
+  sarif:
+    description: Path to write a SARIF report for code scanning; empty to skip.
+    required: false
+    default: knowledge.sarif
+  version:
+    description: pip requirement for knowledge (for example `knowledge==0.2.0`).
+    required: false
+    default: "git+https://github.com/sachncs/knowledge@master"
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: "3.13"
+    - name: Install knowledge
+      shell: bash
+      run: python -m pip install --quiet "${{ inputs.version }}"
+    - name: Write SARIF report
+      if: inputs.sarif != ''
+      shell: bash
+      env:
+        LITELLM_LOCAL_MODEL_COST_MAP: "True"
+      run: knowledge lint "${{ inputs.bundle }}" --format sarif > "${{ inputs.sarif }}" || true
+    - name: Lint
+      shell: bash
+      env:
+        LITELLM_LOCAL_MODEL_COST_MAP: "True"
+      run: |
+        flags=()
+        if [ "${{ inputs.strict }}" = "true" ]; then flags+=(--strict); fi
+        knowledge lint "${{ inputs.bundle }}" "${flags[@]}"
+    - name: Check the bundle is up to date with its source
+      if: inputs.source != ''
+      shell: bash
+      env:
+        LITELLM_LOCAL_MODEL_COST_MAP: "True"
+      run: |
+        flags=()
+        if [ -n "${{ inputs.source-url }}" ]; then flags+=(--source-url "${{ inputs.source-url }}"); fi
+        knowledge update "${{ inputs.source }}" "${{ inputs.bundle }}" --check "${flags[@]}"

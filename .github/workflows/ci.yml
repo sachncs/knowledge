@@ -38,7 +38,25 @@ jobs:
         run: mypy knowledge/
 
       - name: Test with coverage
+        env:
+          LITELLM_LOCAL_MODEL_COST_MAP: "True"
         run: pytest --cov=knowledge --cov-report=term
+
+      - name: Lint the evaluation bundles
+        env:
+          LITELLM_LOCAL_MODEL_COST_MAP: "True"
+        run: |
+          knowledge lint eval/pyguide/bundle-llm --strict
+          knowledge lint eval/pyguide/bundle-verbatim --strict
+
+      - name: Check the evaluation bundles match their source
+        env:
+          LITELLM_LOCAL_MODEL_COST_MAP: "True"
+        run: |
+          for bundle in eval/pyguide/bundle-llm eval/pyguide/bundle-verbatim; do
+            knowledge update eval/pyguide/source.md "$bundle" --check \
+              --source-url https://google.github.io/styleguide/pyguide.html
+          done
 
       - name: Build package
         run: pip install build && python -m build
