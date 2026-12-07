@@ -1,0 +1,1098 @@
+{
+ "bundle:acme_retail": {
+  "exit": [
+   0,
+   0
+  ],
+  "findings": [],
+  "renderings": {
+   "json": "{\n  \"bundle\": \"<root>\",\n  \"okf_version\": \"0.3\",\n  \"files_checked\": 17,\n  \"errors\": 0,\n  \"warnings\": 0,\n  \"info\": 0,\n  \"findings\": []\n}",
+   "sarif": "{\n  \"$schema\": \"https://json.schemastore.org/sarif-2.1.0.json\",\n  \"version\": \"2.1.0\",\n  \"runs\": [\n    {\n      \"tool\": {\n        \"driver\": {\n          \"name\": \"knowledge\",\n          \"version\": \"0.2.0\",\n          \"informationUri\": \"https://github.com/sachncs/knowledge\",\n          \"rules\": []\n        }\n      },\n      \"results\": []\n    }\n  ]\n}",
+   "text": "17 files checked: 0 errors, 0 warnings, 0 info. The bundle is conformant."
+  }
+ },
+ "bundle:crypto_bitcoin": {
+  "exit": [
+   0,
+   0
+  ],
+  "findings": [],
+  "renderings": {
+   "json": "{\n  \"bundle\": \"<root>\",\n  \"okf_version\": \"0.3\",\n  \"files_checked\": 15,\n  \"errors\": 0,\n  \"warnings\": 0,\n  \"info\": 0,\n  \"findings\": []\n}",
+   "sarif": "{\n  \"$schema\": \"https://json.schemastore.org/sarif-2.1.0.json\",\n  \"version\": \"2.1.0\",\n  \"runs\": [\n    {\n      \"tool\": {\n        \"driver\": {\n          \"name\": \"knowledge\",\n          \"version\": \"0.2.0\",\n          \"informationUri\": \"https://github.com/sachncs/knowledge\",\n          \"rules\": []\n        }\n      },\n      \"results\": []\n    }\n  ]\n}",
+   "text": "15 files checked: 0 errors, 0 warnings, 0 info. The bundle is conformant."
+  }
+ },
+ "bundle:ga4": {
+  "exit": [
+   0,
+   0
+  ],
+  "findings": [],
+  "renderings": {
+   "json": "{\n  \"bundle\": \"<root>\",\n  \"okf_version\": \"0.3\",\n  \"files_checked\": 14,\n  \"errors\": 0,\n  \"warnings\": 0,\n  \"info\": 0,\n  \"findings\": []\n}",
+   "sarif": "{\n  \"$schema\": \"https://json.schemastore.org/sarif-2.1.0.json\",\n  \"version\": \"2.1.0\",\n  \"runs\": [\n    {\n      \"tool\": {\n        \"driver\": {\n          \"name\": \"knowledge\",\n          \"version\": \"0.2.0\",\n          \"informationUri\": \"https://github.com/sachncs/knowledge\",\n          \"rules\": []\n        }\n      },\n      \"results\": []\n    }\n  ]\n}",
+   "text": "14 files checked: 0 errors, 0 warnings, 0 info. The bundle is conformant."
+  }
+ },
+ "bundle:stackoverflow": {
+  "exit": [
+   0,
+   0
+  ],
+  "findings": [],
+  "renderings": {
+   "json": "{\n  \"bundle\": \"<root>\",\n  \"okf_version\": \"0.3\",\n  \"files_checked\": 32,\n  \"errors\": 0,\n  \"warnings\": 0,\n  \"info\": 0,\n  \"findings\": []\n}",
+   "sarif": "{\n  \"$schema\": \"https://json.schemastore.org/sarif-2.1.0.json\",\n  \"version\": \"2.1.0\",\n  \"runs\": [\n    {\n      \"tool\": {\n        \"driver\": {\n          \"name\": \"knowledge\",\n          \"version\": \"0.2.0\",\n          \"informationUri\": \"https://github.com/sachncs/knowledge\",\n          \"rules\": []\n        }\n      },\n      \"results\": []\n    }\n  ]\n}",
+   "text": "32 files checked: 0 errors, 0 warnings, 0 info. The bundle is conformant."
+  }
+ },
+ "mutation:add_duplicate_key": {
+  "exit": [
+   1,
+   1
+  ],
+  "findings": [
+   {
+    "clause": "OKF-4-no-duplicate-keys",
+    "code": "E007",
+    "level": "error",
+    "line": 4,
+    "message": "frontmatter repeats a key: found duplicate key \"title\" with value \"Gross Margin\" (original value: \"Again\") (section 4)",
+    "path": "metrics/gross-margin.md"
+   }
+  ],
+  "renderings": {
+   "json": "{\n  \"bundle\": \"<root>\",\n  \"okf_version\": \"0.3\",\n  \"files_checked\": 17,\n  \"errors\": 1,\n  \"warnings\": 0,\n  \"info\": 0,\n  \"findings\": [\n    {\n      \"path\": \"metrics/gross-margin.md\",\n      \"line\": 4,\n      \"level\": \"error\",\n      \"code\": \"E007\",\n      \"clause\": \"OKF-4-no-duplicate-keys\",\n      \"message\": \"frontmatter repeats a key: found duplicate key \\\"title\\\" with value \\\"Gross Margin\\\" (original value: \\\"Again\\\") (section 4)\"\n    }\n  ]\n}",
+   "sarif": "{\n  \"$schema\": \"https://json.schemastore.org/sarif-2.1.0.json\",\n  \"version\": \"2.1.0\",\n  \"runs\": [\n    {\n      \"tool\": {\n        \"driver\": {\n          \"name\": \"knowledge\",\n          \"version\": \"0.2.0\",\n          \"informationUri\": \"https://github.com/sachncs/knowledge\",\n          \"rules\": [\n            {\n              \"id\": \"E007\",\n              \"helpUri\": \"https://github.com/open-knowledge-format/open-knowledge-format/blob/527e81aff55992be21507e97004286789126f88c/SPEC.md\"\n            }\n          ]\n        }\n      },\n      \"results\": [\n        {\n          \"ruleId\": \"E007\",\n          \"level\": \"error\",\n          \"message\": {\n            \"text\": \"frontmatter repeats a key: found duplicate key \\\"title\\\" with value \\\"Gross Margin\\\" (original value: \\\"Again\\\") (section 4)\"\n          },\n          \"locations\": [\n            {\n              \"physicalLocation\": {\n                \"artifactLocation\": {\n                  \"uri\": \"metrics/gross-margin.md\"\n                },\n                \"region\": {\n                  \"startLine\": 4\n                }\n              }\n            }\n          ],\n          \"properties\": {\n            \"clause\": \"OKF-4-no-duplicate-keys\"\n          }\n        }\n      ]\n    }\n  ]\n}",
+   "text": "metrics/gross-margin.md:4: error E007 frontmatter repeats a key: found duplicate key \"title\" with value \"Gross Margin\" (original value: \"Again\") (section 4)\n17 files checked: 1 errors, 0 warnings, 0 info. The bundle is not conformant."
+  }
+ },
+ "mutation:bad_actor": {
+  "exit": [
+   0,
+   1
+  ],
+  "findings": [
+   {
+    "clause": "OKF-7-actor-forms",
+    "code": "W103",
+    "level": "warning",
+    "line": 6,
+    "message": "generated.by is an actor: <producer>/<version> or <scheme>:<id>, such as human:<id> (section 7); found 'gemini'",
+    "path": "metrics/gross-margin.md"
+   }
+  ],
+  "renderings": {
+   "json": "{\n  \"bundle\": \"<root>\",\n  \"okf_version\": \"0.3\",\n  \"files_checked\": 17,\n  \"errors\": 0,\n  \"warnings\": 1,\n  \"info\": 0,\n  \"findings\": [\n    {\n      \"path\": \"metrics/gross-margin.md\",\n      \"line\": 6,\n      \"level\": \"warning\",\n      \"code\": \"W103\",\n      \"clause\": \"OKF-7-actor-forms\",\n      \"message\": \"generated.by is an actor: <producer>/<version> or <scheme>:<id>, such as human:<id> (section 7); found 'gemini'\"\n    }\n  ]\n}",
+   "sarif": "{\n  \"$schema\": \"https://json.schemastore.org/sarif-2.1.0.json\",\n  \"version\": \"2.1.0\",\n  \"runs\": [\n    {\n      \"tool\": {\n        \"driver\": {\n          \"name\": \"knowledge\",\n          \"version\": \"0.2.0\",\n          \"informationUri\": \"https://github.com/sachncs/knowledge\",\n          \"rules\": [\n            {\n              \"id\": \"W103\",\n              \"helpUri\": \"https://github.com/open-knowledge-format/open-knowledge-format/blob/527e81aff55992be21507e97004286789126f88c/SPEC.md\"\n            }\n          ]\n        }\n      },\n      \"results\": [\n        {\n          \"ruleId\": \"W103\",\n          \"level\": \"warning\",\n          \"message\": {\n            \"text\": \"generated.by is an actor: <producer>/<version> or <scheme>:<id>, such as human:<id> (section 7); found 'gemini'\"\n          },\n          \"locations\": [\n            {\n              \"physicalLocation\": {\n                \"artifactLocation\": {\n                  \"uri\": \"metrics/gross-margin.md\"\n                },\n                \"region\": {\n                  \"startLine\": 6\n                }\n              }\n            }\n          ],\n          \"properties\": {\n            \"clause\": \"OKF-7-actor-forms\"\n          }\n        }\n      ]\n    }\n  ]\n}",
+   "text": "metrics/gross-margin.md:6: warning W103 generated.by is an actor: <producer>/<version> or <scheme>:<id>, such as human:<id> (section 7); found 'gemini'\n17 files checked: 0 errors, 1 warnings, 0 info. The bundle is conformant."
+  }
+ },
+ "mutation:bad_log_date_heading": {
+  "exit": [
+   1,
+   1
+  ],
+  "findings": [
+   {
+    "clause": "OKF-9-date-headings",
+    "code": "E005",
+    "level": "error",
+    "line": 3,
+    "message": "a log.md date heading must be YYYY-MM-DD (section 9); found 'October 28, 2026'",
+    "path": "log.md"
+   }
+  ],
+  "renderings": {
+   "json": "{\n  \"bundle\": \"<root>\",\n  \"okf_version\": \"0.3\",\n  \"files_checked\": 17,\n  \"errors\": 1,\n  \"warnings\": 0,\n  \"info\": 0,\n  \"findings\": [\n    {\n      \"path\": \"log.md\",\n      \"line\": 3,\n      \"level\": \"error\",\n      \"code\": \"E005\",\n      \"clause\": \"OKF-9-date-headings\",\n      \"message\": \"a log.md date heading must be YYYY-MM-DD (section 9); found 'October 28, 2026'\"\n    }\n  ]\n}",
+   "sarif": "{\n  \"$schema\": \"https://json.schemastore.org/sarif-2.1.0.json\",\n  \"version\": \"2.1.0\",\n  \"runs\": [\n    {\n      \"tool\": {\n        \"driver\": {\n          \"name\": \"knowledge\",\n          \"version\": \"0.2.0\",\n          \"informationUri\": \"https://github.com/sachncs/knowledge\",\n          \"rules\": [\n            {\n              \"id\": \"E005\",\n              \"helpUri\": \"https://github.com/open-knowledge-format/open-knowledge-format/blob/527e81aff55992be21507e97004286789126f88c/SPEC.md\"\n            }\n          ]\n        }\n      },\n      \"results\": [\n        {\n          \"ruleId\": \"E005\",\n          \"level\": \"error\",\n          \"message\": {\n            \"text\": \"a log.md date heading must be YYYY-MM-DD (section 9); found 'October 28, 2026'\"\n          },\n          \"locations\": [\n            {\n              \"physicalLocation\": {\n                \"artifactLocation\": {\n                  \"uri\": \"log.md\"\n                },\n                \"region\": {\n                  \"startLine\": 3\n                }\n              }\n            }\n          ],\n          \"properties\": {\n            \"clause\": \"OKF-9-date-headings\"\n          }\n        }\n      ]\n    }\n  ]\n}",
+   "text": "log.md:3: error E005 a log.md date heading must be YYYY-MM-DD (section 9); found 'October 28, 2026'\n17 files checked: 1 errors, 0 warnings, 0 info. The bundle is not conformant."
+  }
+ },
+ "mutation:bare_path_in_v03_bundle": {
+  "exit": [
+   0,
+   1
+  ],
+  "findings": [
+   {
+    "clause": "OKF-6-resolve-both-forms",
+    "code": "W116",
+    "level": "warning",
+    "line": 10,
+    "message": "superseded_by 'metrics/gross-margin.md' does not resolve to a file in the bundle (section 6.2)",
+    "path": "metrics/gross-margin-legacy.md"
+   }
+  ],
+  "renderings": {
+   "json": "{\n  \"bundle\": \"<root>\",\n  \"okf_version\": \"0.3\",\n  \"files_checked\": 17,\n  \"errors\": 0,\n  \"warnings\": 1,\n  \"info\": 0,\n  \"findings\": [\n    {\n      \"path\": \"metrics/gross-margin-legacy.md\",\n      \"line\": 10,\n      \"level\": \"warning\",\n      \"code\": \"W116\",\n      \"clause\": \"OKF-6-resolve-both-forms\",\n      \"message\": \"superseded_by 'metrics/gross-margin.md' does not resolve to a file in the bundle (section 6.2)\"\n    }\n  ]\n}",
+   "sarif": "{\n  \"$schema\": \"https://json.schemastore.org/sarif-2.1.0.json\",\n  \"version\": \"2.1.0\",\n  \"runs\": [\n    {\n      \"tool\": {\n        \"driver\": {\n          \"name\": \"knowledge\",\n          \"version\": \"0.2.0\",\n          \"informationUri\": \"https://github.com/sachncs/knowledge\",\n          \"rules\": [\n            {\n              \"id\": \"W116\",\n              \"helpUri\": \"https://github.com/open-knowledge-format/open-knowledge-format/blob/527e81aff55992be21507e97004286789126f88c/SPEC.md\"\n            }\n          ]\n        }\n      },\n      \"results\": [\n        {\n          \"ruleId\": \"W116\",\n          \"level\": \"warning\",\n          \"message\": {\n            \"text\": \"superseded_by 'metrics/gross-margin.md' does not resolve to a file in the bundle (section 6.2)\"\n          },\n          \"locations\": [\n            {\n              \"physicalLocation\": {\n                \"artifactLocation\": {\n                  \"uri\": \"metrics/gross-margin-legacy.md\"\n                },\n                \"region\": {\n                  \"startLine\": 10\n                }\n              }\n            }\n          ],\n          \"properties\": {\n            \"clause\": \"OKF-6-resolve-both-forms\"\n          }\n        }\n      ]\n    }\n  ]\n}",
+   "text": "metrics/gross-margin-legacy.md:10: warning W116 superseded_by 'metrics/gross-margin.md' does not resolve to a file in the bundle (section 6.2)\n17 files checked: 0 errors, 1 warnings, 0 info. The bundle is conformant."
+  }
+ },
+ "mutation:bare_path_root_fallback_in_v02": {
+  "exit": [
+   0,
+   1
+  ],
+  "findings": [
+   {
+    "clause": "OKF-6.2-v02-root-fallback",
+    "code": "W119",
+    "level": "warning",
+    "line": 10,
+    "message": "superseded_by 'metrics/gross-margin.md' resolves only from the bundle root, through the v0.2 fallback; write it as /metrics/gross-margin.md (section 6.2)",
+    "path": "metrics/gross-margin-legacy.md"
+   }
+  ],
+  "renderings": {
+   "json": "{\n  \"bundle\": \"<root>\",\n  \"okf_version\": \"0.2\",\n  \"files_checked\": 17,\n  \"errors\": 0,\n  \"warnings\": 1,\n  \"info\": 0,\n  \"findings\": [\n    {\n      \"path\": \"metrics/gross-margin-legacy.md\",\n      \"line\": 10,\n      \"level\": \"warning\",\n      \"code\": \"W119\",\n      \"clause\": \"OKF-6.2-v02-root-fallback\",\n      \"message\": \"superseded_by 'metrics/gross-margin.md' resolves only from the bundle root, through the v0.2 fallback; write it as /metrics/gross-margin.md (section 6.2)\"\n    }\n  ]\n}",
+   "sarif": "{\n  \"$schema\": \"https://json.schemastore.org/sarif-2.1.0.json\",\n  \"version\": \"2.1.0\",\n  \"runs\": [\n    {\n      \"tool\": {\n        \"driver\": {\n          \"name\": \"knowledge\",\n          \"version\": \"0.2.0\",\n          \"informationUri\": \"https://github.com/sachncs/knowledge\",\n          \"rules\": [\n            {\n              \"id\": \"W119\",\n              \"helpUri\": \"https://github.com/open-knowledge-format/open-knowledge-format/blob/527e81aff55992be21507e97004286789126f88c/SPEC.md\"\n            }\n          ]\n        }\n      },\n      \"results\": [\n        {\n          \"ruleId\": \"W119\",\n          \"level\": \"warning\",\n          \"message\": {\n            \"text\": \"superseded_by 'metrics/gross-margin.md' resolves only from the bundle root, through the v0.2 fallback; write it as /metrics/gross-margin.md (section 6.2)\"\n          },\n          \"locations\": [\n            {\n              \"physicalLocation\": {\n                \"artifactLocation\": {\n                  \"uri\": \"metrics/gross-margin-legacy.md\"\n                },\n                \"region\": {\n                  \"startLine\": 10\n                }\n              }\n            }\n          ],\n          \"properties\": {\n            \"clause\": \"OKF-6.2-v02-root-fallback\"\n          }\n        }\n      ]\n    }\n  ]\n}",
+   "text": "metrics/gross-margin-legacy.md:10: warning W119 superseded_by 'metrics/gross-margin.md' resolves only from the bundle root, through the v0.2 fallback; write it as /metrics/gross-margin.md (section 6.2)\n17 files checked: 0 errors, 1 warnings, 0 info. The bundle is conformant."
+  }
+ },
+ "mutation:break_yaml": {
+  "exit": [
+   1,
+   1
+  ],
+  "findings": [
+   {
+    "clause": "OKF-4-yaml-1.2-mapping",
+    "code": "E002",
+    "level": "error",
+    "line": 1,
+    "message": "frontmatter does not parse as a YAML mapping: while parsing a flow sequence (section 4)",
+    "path": "metrics/gross-margin.md"
+   }
+  ],
+  "renderings": {
+   "json": "{\n  \"bundle\": \"<root>\",\n  \"okf_version\": \"0.3\",\n  \"files_checked\": 17,\n  \"errors\": 1,\n  \"warnings\": 0,\n  \"info\": 0,\n  \"findings\": [\n    {\n      \"path\": \"metrics/gross-margin.md\",\n      \"line\": 1,\n      \"level\": \"error\",\n      \"code\": \"E002\",\n      \"clause\": \"OKF-4-yaml-1.2-mapping\",\n      \"message\": \"frontmatter does not parse as a YAML mapping: while parsing a flow sequence (section 4)\"\n    }\n  ]\n}",
+   "sarif": "{\n  \"$schema\": \"https://json.schemastore.org/sarif-2.1.0.json\",\n  \"version\": \"2.1.0\",\n  \"runs\": [\n    {\n      \"tool\": {\n        \"driver\": {\n          \"name\": \"knowledge\",\n          \"version\": \"0.2.0\",\n          \"informationUri\": \"https://github.com/sachncs/knowledge\",\n          \"rules\": [\n            {\n              \"id\": \"E002\",\n              \"helpUri\": \"https://github.com/open-knowledge-format/open-knowledge-format/blob/527e81aff55992be21507e97004286789126f88c/SPEC.md\"\n            }\n          ]\n        }\n      },\n      \"results\": [\n        {\n          \"ruleId\": \"E002\",\n          \"level\": \"error\",\n          \"message\": {\n            \"text\": \"frontmatter does not parse as a YAML mapping: while parsing a flow sequence (section 4)\"\n          },\n          \"locations\": [\n            {\n              \"physicalLocation\": {\n                \"artifactLocation\": {\n                  \"uri\": \"metrics/gross-margin.md\"\n                },\n                \"region\": {\n                  \"startLine\": 1\n                }\n              }\n            }\n          ],\n          \"properties\": {\n            \"clause\": \"OKF-4-yaml-1.2-mapping\"\n          }\n        }\n      ]\n    }\n  ]\n}",
+   "text": "metrics/gross-margin.md:1: error E002 frontmatter does not parse as a YAML mapping: while parsing a flow sequence (section 4)\n17 files checked: 1 errors, 0 warnings, 0 info. The bundle is not conformant."
+  }
+ },
+ "mutation:broken_link": {
+  "exit": [
+   0,
+   1
+  ],
+  "findings": [
+   {
+    "clause": "OKF-6.1-accept-broken-links",
+    "code": "W115",
+    "level": "warning",
+    "line": 54,
+    "message": "link target './forecast.md' is not in the bundle (section 6.1)",
+    "path": "metrics/gross-margin.md"
+   }
+  ],
+  "renderings": {
+   "json": "{\n  \"bundle\": \"<root>\",\n  \"okf_version\": \"0.3\",\n  \"files_checked\": 17,\n  \"errors\": 0,\n  \"warnings\": 1,\n  \"info\": 0,\n  \"findings\": [\n    {\n      \"path\": \"metrics/gross-margin.md\",\n      \"line\": 54,\n      \"level\": \"warning\",\n      \"code\": \"W115\",\n      \"clause\": \"OKF-6.1-accept-broken-links\",\n      \"message\": \"link target './forecast.md' is not in the bundle (section 6.1)\"\n    }\n  ]\n}",
+   "sarif": "{\n  \"$schema\": \"https://json.schemastore.org/sarif-2.1.0.json\",\n  \"version\": \"2.1.0\",\n  \"runs\": [\n    {\n      \"tool\": {\n        \"driver\": {\n          \"name\": \"knowledge\",\n          \"version\": \"0.2.0\",\n          \"informationUri\": \"https://github.com/sachncs/knowledge\",\n          \"rules\": [\n            {\n              \"id\": \"W115\",\n              \"helpUri\": \"https://github.com/open-knowledge-format/open-knowledge-format/blob/527e81aff55992be21507e97004286789126f88c/SPEC.md\"\n            }\n          ]\n        }\n      },\n      \"results\": [\n        {\n          \"ruleId\": \"W115\",\n          \"level\": \"warning\",\n          \"message\": {\n            \"text\": \"link target './forecast.md' is not in the bundle (section 6.1)\"\n          },\n          \"locations\": [\n            {\n              \"physicalLocation\": {\n                \"artifactLocation\": {\n                  \"uri\": \"metrics/gross-margin.md\"\n                },\n                \"region\": {\n                  \"startLine\": 54\n                }\n              }\n            }\n          ],\n          \"properties\": {\n            \"clause\": \"OKF-6.1-accept-broken-links\"\n          }\n        }\n      ]\n    }\n  ]\n}",
+   "text": "metrics/gross-margin.md:54: warning W115 link target './forecast.md' is not in the bundle (section 6.1)\n17 files checked: 0 errors, 1 warnings, 0 info. The bundle is conformant."
+  }
+ },
+ "mutation:computation_field_and_fence": {
+  "exit": [
+   0,
+   1
+  ],
+  "findings": [
+   {
+    "clause": "OKF-10.3-locate-computation",
+    "code": "W112",
+    "level": "warning",
+    "line": 1,
+    "message": "with a computation field, do not also put a fenced block in the Computation section (section 10.3)",
+    "path": "computations/gross-margin-period.md"
+   }
+  ],
+  "renderings": {
+   "json": "{\n  \"bundle\": \"<root>\",\n  \"okf_version\": \"0.3\",\n  \"files_checked\": 17,\n  \"errors\": 0,\n  \"warnings\": 1,\n  \"info\": 0,\n  \"findings\": [\n    {\n      \"path\": \"computations/gross-margin-period.md\",\n      \"line\": 1,\n      \"level\": \"warning\",\n      \"code\": \"W112\",\n      \"clause\": \"OKF-10.3-locate-computation\",\n      \"message\": \"with a computation field, do not also put a fenced block in the Computation section (section 10.3)\"\n    }\n  ]\n}",
+   "sarif": "{\n  \"$schema\": \"https://json.schemastore.org/sarif-2.1.0.json\",\n  \"version\": \"2.1.0\",\n  \"runs\": [\n    {\n      \"tool\": {\n        \"driver\": {\n          \"name\": \"knowledge\",\n          \"version\": \"0.2.0\",\n          \"informationUri\": \"https://github.com/sachncs/knowledge\",\n          \"rules\": [\n            {\n              \"id\": \"W112\",\n              \"helpUri\": \"https://github.com/open-knowledge-format/open-knowledge-format/blob/527e81aff55992be21507e97004286789126f88c/SPEC.md\"\n            }\n          ]\n        }\n      },\n      \"results\": [\n        {\n          \"ruleId\": \"W112\",\n          \"level\": \"warning\",\n          \"message\": {\n            \"text\": \"with a computation field, do not also put a fenced block in the Computation section (section 10.3)\"\n          },\n          \"locations\": [\n            {\n              \"physicalLocation\": {\n                \"artifactLocation\": {\n                  \"uri\": \"computations/gross-margin-period.md\"\n                },\n                \"region\": {\n                  \"startLine\": 1\n                }\n              }\n            }\n          ],\n          \"properties\": {\n            \"clause\": \"OKF-10.3-locate-computation\"\n          }\n        }\n      ]\n    }\n  ]\n}",
+   "text": "computations/gross-margin-period.md:1: warning W112 with a computation field, do not also put a fenced block in the Computation section (section 10.3)\n17 files checked: 0 errors, 1 warnings, 0 info. The bundle is conformant."
+  }
+ },
+ "mutation:computation_missing_runtime": {
+  "exit": [
+   0,
+   1
+  ],
+  "findings": [
+   {
+    "clause": "OKF-10.2-runtime-required",
+    "code": "W111",
+    "level": "warning",
+    "line": 1,
+    "message": "an Attested Computation needs runtime (section 10.2)",
+    "path": "computations/gross-margin-period.md"
+   }
+  ],
+  "renderings": {
+   "json": "{\n  \"bundle\": \"<root>\",\n  \"okf_version\": \"0.3\",\n  \"files_checked\": 17,\n  \"errors\": 0,\n  \"warnings\": 1,\n  \"info\": 0,\n  \"findings\": [\n    {\n      \"path\": \"computations/gross-margin-period.md\",\n      \"line\": 1,\n      \"level\": \"warning\",\n      \"code\": \"W111\",\n      \"clause\": \"OKF-10.2-runtime-required\",\n      \"message\": \"an Attested Computation needs runtime (section 10.2)\"\n    }\n  ]\n}",
+   "sarif": "{\n  \"$schema\": \"https://json.schemastore.org/sarif-2.1.0.json\",\n  \"version\": \"2.1.0\",\n  \"runs\": [\n    {\n      \"tool\": {\n        \"driver\": {\n          \"name\": \"knowledge\",\n          \"version\": \"0.2.0\",\n          \"informationUri\": \"https://github.com/sachncs/knowledge\",\n          \"rules\": [\n            {\n              \"id\": \"W111\",\n              \"helpUri\": \"https://github.com/open-knowledge-format/open-knowledge-format/blob/527e81aff55992be21507e97004286789126f88c/SPEC.md\"\n            }\n          ]\n        }\n      },\n      \"results\": [\n        {\n          \"ruleId\": \"W111\",\n          \"level\": \"warning\",\n          \"message\": {\n            \"text\": \"an Attested Computation needs runtime (section 10.2)\"\n          },\n          \"locations\": [\n            {\n              \"physicalLocation\": {\n                \"artifactLocation\": {\n                  \"uri\": \"computations/gross-margin-period.md\"\n                },\n                \"region\": {\n                  \"startLine\": 1\n                }\n              }\n            }\n          ],\n          \"properties\": {\n            \"clause\": \"OKF-10.2-runtime-required\"\n          }\n        }\n      ]\n    }\n  ]\n}",
+   "text": "computations/gross-margin-period.md:1: warning W111 an Attested Computation needs runtime (section 10.2)\n17 files checked: 0 errors, 1 warnings, 0 info. The bundle is conformant."
+  }
+ },
+ "mutation:date_only_verified_at": {
+  "exit": [
+   0,
+   1
+  ],
+  "findings": [
+   {
+    "clause": "OKF-5-datetime-for-trust",
+    "code": "W122",
+    "level": "warning",
+    "line": 7,
+    "message": "write verified[0].at as a date-time, because consumers compare it with generated.at (section 5)",
+    "path": "metrics/gross-margin.md"
+   }
+  ],
+  "renderings": {
+   "json": "{\n  \"bundle\": \"<root>\",\n  \"okf_version\": \"0.3\",\n  \"files_checked\": 17,\n  \"errors\": 0,\n  \"warnings\": 1,\n  \"info\": 0,\n  \"findings\": [\n    {\n      \"path\": \"metrics/gross-margin.md\",\n      \"line\": 7,\n      \"level\": \"warning\",\n      \"code\": \"W122\",\n      \"clause\": \"OKF-5-datetime-for-trust\",\n      \"message\": \"write verified[0].at as a date-time, because consumers compare it with generated.at (section 5)\"\n    }\n  ]\n}",
+   "sarif": "{\n  \"$schema\": \"https://json.schemastore.org/sarif-2.1.0.json\",\n  \"version\": \"2.1.0\",\n  \"runs\": [\n    {\n      \"tool\": {\n        \"driver\": {\n          \"name\": \"knowledge\",\n          \"version\": \"0.2.0\",\n          \"informationUri\": \"https://github.com/sachncs/knowledge\",\n          \"rules\": [\n            {\n              \"id\": \"W122\",\n              \"helpUri\": \"https://github.com/open-knowledge-format/open-knowledge-format/blob/527e81aff55992be21507e97004286789126f88c/SPEC.md\"\n            }\n          ]\n        }\n      },\n      \"results\": [\n        {\n          \"ruleId\": \"W122\",\n          \"level\": \"warning\",\n          \"message\": {\n            \"text\": \"write verified[0].at as a date-time, because consumers compare it with generated.at (section 5)\"\n          },\n          \"locations\": [\n            {\n              \"physicalLocation\": {\n                \"artifactLocation\": {\n                  \"uri\": \"metrics/gross-margin.md\"\n                },\n                \"region\": {\n                  \"startLine\": 7\n                }\n              }\n            }\n          ],\n          \"properties\": {\n            \"clause\": \"OKF-5-datetime-for-trust\"\n          }\n        }\n      ]\n    }\n  ]\n}",
+   "text": "metrics/gross-margin.md:7: warning W122 write verified[0].at as a date-time, because consumers compare it with generated.at (section 5)\n17 files checked: 0 errors, 1 warnings, 0 info. The bundle is conformant."
+  }
+ },
+ "mutation:delete_okf_version": {
+  "exit": [
+   0,
+   1
+  ],
+  "findings": [
+   {
+    "clause": "OKF-8.1-declare-version",
+    "code": "W125",
+    "level": "warning",
+    "line": 1,
+    "message": "add okf_version: \"0.3\" to the root index.md (section 8.1)",
+    "path": "index.md"
+   }
+  ],
+  "renderings": {
+   "json": "{\n  \"bundle\": \"<root>\",\n  \"okf_version\": null,\n  \"files_checked\": 17,\n  \"errors\": 0,\n  \"warnings\": 1,\n  \"info\": 0,\n  \"findings\": [\n    {\n      \"path\": \"index.md\",\n      \"line\": 1,\n      \"level\": \"warning\",\n      \"code\": \"W125\",\n      \"clause\": \"OKF-8.1-declare-version\",\n      \"message\": \"add okf_version: \\\"0.3\\\" to the root index.md (section 8.1)\"\n    }\n  ]\n}",
+   "sarif": "{\n  \"$schema\": \"https://json.schemastore.org/sarif-2.1.0.json\",\n  \"version\": \"2.1.0\",\n  \"runs\": [\n    {\n      \"tool\": {\n        \"driver\": {\n          \"name\": \"knowledge\",\n          \"version\": \"0.2.0\",\n          \"informationUri\": \"https://github.com/sachncs/knowledge\",\n          \"rules\": [\n            {\n              \"id\": \"W125\",\n              \"helpUri\": \"https://github.com/open-knowledge-format/open-knowledge-format/blob/527e81aff55992be21507e97004286789126f88c/SPEC.md\"\n            }\n          ]\n        }\n      },\n      \"results\": [\n        {\n          \"ruleId\": \"W125\",\n          \"level\": \"warning\",\n          \"message\": {\n            \"text\": \"add okf_version: \\\"0.3\\\" to the root index.md (section 8.1)\"\n          },\n          \"locations\": [\n            {\n              \"physicalLocation\": {\n                \"artifactLocation\": {\n                  \"uri\": \"index.md\"\n                },\n                \"region\": {\n                  \"startLine\": 1\n                }\n              }\n            }\n          ],\n          \"properties\": {\n            \"clause\": \"OKF-8.1-declare-version\"\n          }\n        }\n      ]\n    }\n  ]\n}",
+   "text": "index.md:1: warning W125 add okf_version: \"0.3\" to the root index.md (section 8.1)\n17 files checked: 0 errors, 1 warnings, 0 info. The bundle is conformant."
+  }
+ },
+ "mutation:delete_root_index": {
+  "exit": [
+   0,
+   1
+  ],
+  "findings": [
+   {
+    "clause": "OKF-8.1-declare-version",
+    "code": "W125",
+    "level": "warning",
+    "line": null,
+    "message": "add a bundle-root index.md with okf_version: \"0.3\" (section 8.1)",
+    "path": "."
+   }
+  ],
+  "renderings": {
+   "json": "{\n  \"bundle\": \"<root>\",\n  \"okf_version\": null,\n  \"files_checked\": 16,\n  \"errors\": 0,\n  \"warnings\": 1,\n  \"info\": 0,\n  \"findings\": [\n    {\n      \"path\": \".\",\n      \"line\": null,\n      \"level\": \"warning\",\n      \"code\": \"W125\",\n      \"clause\": \"OKF-8.1-declare-version\",\n      \"message\": \"add a bundle-root index.md with okf_version: \\\"0.3\\\" (section 8.1)\"\n    }\n  ]\n}",
+   "sarif": "{\n  \"$schema\": \"https://json.schemastore.org/sarif-2.1.0.json\",\n  \"version\": \"2.1.0\",\n  \"runs\": [\n    {\n      \"tool\": {\n        \"driver\": {\n          \"name\": \"knowledge\",\n          \"version\": \"0.2.0\",\n          \"informationUri\": \"https://github.com/sachncs/knowledge\",\n          \"rules\": [\n            {\n              \"id\": \"W125\",\n              \"helpUri\": \"https://github.com/open-knowledge-format/open-knowledge-format/blob/527e81aff55992be21507e97004286789126f88c/SPEC.md\"\n            }\n          ]\n        }\n      },\n      \"results\": [\n        {\n          \"ruleId\": \"W125\",\n          \"level\": \"warning\",\n          \"message\": {\n            \"text\": \"add a bundle-root index.md with okf_version: \\\"0.3\\\" (section 8.1)\"\n          },\n          \"locations\": [\n            {\n              \"physicalLocation\": {\n                \"artifactLocation\": {\n                  \"uri\": \".\"\n                }\n              }\n            }\n          ],\n          \"properties\": {\n            \"clause\": \"OKF-8.1-declare-version\"\n          }\n        }\n      ]\n    }\n  ]\n}",
+   "text": ".: warning W125 add a bundle-root index.md with okf_version: \"0.3\" (section 8.1)\n16 files checked: 0 errors, 1 warnings, 0 info. The bundle is conformant."
+  }
+ },
+ "mutation:dot_path_ignored": {
+  "exit": [
+   0,
+   0
+  ],
+  "findings": [],
+  "renderings": {
+   "json": "{\n  \"bundle\": \"<root>\",\n  \"okf_version\": \"0.3\",\n  \"files_checked\": 17,\n  \"errors\": 0,\n  \"warnings\": 0,\n  \"info\": 0,\n  \"findings\": []\n}",
+   "sarif": "{\n  \"$schema\": \"https://json.schemastore.org/sarif-2.1.0.json\",\n  \"version\": \"2.1.0\",\n  \"runs\": [\n    {\n      \"tool\": {\n        \"driver\": {\n          \"name\": \"knowledge\",\n          \"version\": \"0.2.0\",\n          \"informationUri\": \"https://github.com/sachncs/knowledge\",\n          \"rules\": []\n        }\n      },\n      \"results\": []\n    }\n  ]\n}",
+   "text": "17 files checked: 0 errors, 0 warnings, 0 info. The bundle is conformant."
+  }
+ },
+ "mutation:duplicate_source_id": {
+  "exit": [
+   0,
+   1
+  ],
+  "findings": [
+   {
+    "clause": "OKF-5.1-source-id-when-cited",
+    "code": "W107",
+    "level": "warning",
+    "line": 15,
+    "message": "sources[1].id 'margin-standard' is not unique (section 5.1)",
+    "path": "metrics/gross-margin.md"
+   },
+   {
+    "clause": "OKF-4.2-footnote-attribution",
+    "code": "W108",
+    "level": "warning",
+    "line": 32,
+    "message": "footnote [^revenue-policy] has no sources entry with that id (section 5.1)",
+    "path": "metrics/gross-margin.md"
+   }
+  ],
+  "renderings": {
+   "json": "{\n  \"bundle\": \"<root>\",\n  \"okf_version\": \"0.3\",\n  \"files_checked\": 17,\n  \"errors\": 0,\n  \"warnings\": 2,\n  \"info\": 0,\n  \"findings\": [\n    {\n      \"path\": \"metrics/gross-margin.md\",\n      \"line\": 15,\n      \"level\": \"warning\",\n      \"code\": \"W107\",\n      \"clause\": \"OKF-5.1-source-id-when-cited\",\n      \"message\": \"sources[1].id 'margin-standard' is not unique (section 5.1)\"\n    },\n    {\n      \"path\": \"metrics/gross-margin.md\",\n      \"line\": 32,\n      \"level\": \"warning\",\n      \"code\": \"W108\",\n      \"clause\": \"OKF-4.2-footnote-attribution\",\n      \"message\": \"footnote [^revenue-policy] has no sources entry with that id (section 5.1)\"\n    }\n  ]\n}",
+   "sarif": "{\n  \"$schema\": \"https://json.schemastore.org/sarif-2.1.0.json\",\n  \"version\": \"2.1.0\",\n  \"runs\": [\n    {\n      \"tool\": {\n        \"driver\": {\n          \"name\": \"knowledge\",\n          \"version\": \"0.2.0\",\n          \"informationUri\": \"https://github.com/sachncs/knowledge\",\n          \"rules\": [\n            {\n              \"id\": \"W107\",\n              \"helpUri\": \"https://github.com/open-knowledge-format/open-knowledge-format/blob/527e81aff55992be21507e97004286789126f88c/SPEC.md\"\n            },\n            {\n              \"id\": \"W108\",\n              \"helpUri\": \"https://github.com/open-knowledge-format/open-knowledge-format/blob/527e81aff55992be21507e97004286789126f88c/SPEC.md\"\n            }\n          ]\n        }\n      },\n      \"results\": [\n        {\n          \"ruleId\": \"W107\",\n          \"level\": \"warning\",\n          \"message\": {\n            \"text\": \"sources[1].id 'margin-standard' is not unique (section 5.1)\"\n          },\n          \"locations\": [\n            {\n              \"physicalLocation\": {\n                \"artifactLocation\": {\n                  \"uri\": \"metrics/gross-margin.md\"\n                },\n                \"region\": {\n                  \"startLine\": 15\n                }\n              }\n            }\n          ],\n          \"properties\": {\n            \"clause\": \"OKF-5.1-source-id-when-cited\"\n          }\n        },\n        {\n          \"ruleId\": \"W108\",\n          \"level\": \"warning\",\n          \"message\": {\n            \"text\": \"footnote [^revenue-policy] has no sources entry with that id (section 5.1)\"\n          },\n          \"locations\": [\n            {\n              \"physicalLocation\": {\n                \"artifactLocation\": {\n                  \"uri\": \"metrics/gross-margin.md\"\n                },\n                \"region\": {\n                  \"startLine\": 32\n                }\n              }\n            }\n          ],\n          \"properties\": {\n            \"clause\": \"OKF-4.2-footnote-attribution\"\n          }\n        }\n      ]\n    }\n  ]\n}",
+   "text": "metrics/gross-margin.md:15: warning W107 sources[1].id 'margin-standard' is not unique (section 5.1)\nmetrics/gross-margin.md:32: warning W108 footnote [^revenue-policy] has no sources entry with that id (section 5.1)\n17 files checked: 0 errors, 2 warnings, 0 info. The bundle is conformant."
+  }
+ },
+ "mutation:executor_without_receipt": {
+  "exit": [
+   0,
+   1
+  ],
+  "findings": [
+   {
+    "clause": "OKF-10.2-runtime-required",
+    "code": "W114",
+    "level": "warning",
+    "line": 1,
+    "message": "executor.receipt lists the fields that a run returns (section 10.2)",
+    "path": "computations/gross-margin-period.md"
+   }
+  ],
+  "renderings": {
+   "json": "{\n  \"bundle\": \"<root>\",\n  \"okf_version\": \"0.3\",\n  \"files_checked\": 17,\n  \"errors\": 0,\n  \"warnings\": 1,\n  \"info\": 0,\n  \"findings\": [\n    {\n      \"path\": \"computations/gross-margin-period.md\",\n      \"line\": 1,\n      \"level\": \"warning\",\n      \"code\": \"W114\",\n      \"clause\": \"OKF-10.2-runtime-required\",\n      \"message\": \"executor.receipt lists the fields that a run returns (section 10.2)\"\n    }\n  ]\n}",
+   "sarif": "{\n  \"$schema\": \"https://json.schemastore.org/sarif-2.1.0.json\",\n  \"version\": \"2.1.0\",\n  \"runs\": [\n    {\n      \"tool\": {\n        \"driver\": {\n          \"name\": \"knowledge\",\n          \"version\": \"0.2.0\",\n          \"informationUri\": \"https://github.com/sachncs/knowledge\",\n          \"rules\": [\n            {\n              \"id\": \"W114\",\n              \"helpUri\": \"https://github.com/open-knowledge-format/open-knowledge-format/blob/527e81aff55992be21507e97004286789126f88c/SPEC.md\"\n            }\n          ]\n        }\n      },\n      \"results\": [\n        {\n          \"ruleId\": \"W114\",\n          \"level\": \"warning\",\n          \"message\": {\n            \"text\": \"executor.receipt lists the fields that a run returns (section 10.2)\"\n          },\n          \"locations\": [\n            {\n              \"physicalLocation\": {\n                \"artifactLocation\": {\n                  \"uri\": \"computations/gross-margin-period.md\"\n                },\n                \"region\": {\n                  \"startLine\": 1\n                }\n              }\n            }\n          ],\n          \"properties\": {\n            \"clause\": \"OKF-10.2-runtime-required\"\n          }\n        }\n      ]\n    }\n  ]\n}",
+   "text": "computations/gross-margin-period.md:1: warning W114 executor.receipt lists the fields that a run returns (section 10.2)\n17 files checked: 0 errors, 1 warnings, 0 info. The bundle is conformant."
+  }
+ },
+ "mutation:footnote_without_source": {
+  "exit": [
+   0,
+   1
+  ],
+  "findings": [
+   {
+    "clause": "OKF-4.2-footnote-attribution",
+    "code": "W108",
+    "level": "warning",
+    "line": 54,
+    "message": "footnote [^ghost] has no sources entry with that id (section 5.1)",
+    "path": "metrics/gross-margin.md"
+   }
+  ],
+  "renderings": {
+   "json": "{\n  \"bundle\": \"<root>\",\n  \"okf_version\": \"0.3\",\n  \"files_checked\": 17,\n  \"errors\": 0,\n  \"warnings\": 1,\n  \"info\": 0,\n  \"findings\": [\n    {\n      \"path\": \"metrics/gross-margin.md\",\n      \"line\": 54,\n      \"level\": \"warning\",\n      \"code\": \"W108\",\n      \"clause\": \"OKF-4.2-footnote-attribution\",\n      \"message\": \"footnote [^ghost] has no sources entry with that id (section 5.1)\"\n    }\n  ]\n}",
+   "sarif": "{\n  \"$schema\": \"https://json.schemastore.org/sarif-2.1.0.json\",\n  \"version\": \"2.1.0\",\n  \"runs\": [\n    {\n      \"tool\": {\n        \"driver\": {\n          \"name\": \"knowledge\",\n          \"version\": \"0.2.0\",\n          \"informationUri\": \"https://github.com/sachncs/knowledge\",\n          \"rules\": [\n            {\n              \"id\": \"W108\",\n              \"helpUri\": \"https://github.com/open-knowledge-format/open-knowledge-format/blob/527e81aff55992be21507e97004286789126f88c/SPEC.md\"\n            }\n          ]\n        }\n      },\n      \"results\": [\n        {\n          \"ruleId\": \"W108\",\n          \"level\": \"warning\",\n          \"message\": {\n            \"text\": \"footnote [^ghost] has no sources entry with that id (section 5.1)\"\n          },\n          \"locations\": [\n            {\n              \"physicalLocation\": {\n                \"artifactLocation\": {\n                  \"uri\": \"metrics/gross-margin.md\"\n                },\n                \"region\": {\n                  \"startLine\": 54\n                }\n              }\n            }\n          ],\n          \"properties\": {\n            \"clause\": \"OKF-4.2-footnote-attribution\"\n          }\n        }\n      ]\n    }\n  ]\n}",
+   "text": "metrics/gross-margin.md:54: warning W108 footnote [^ghost] has no sources entry with that id (section 5.1)\n17 files checked: 0 errors, 1 warnings, 0 info. The bundle is conformant."
+  }
+ },
+ "mutation:frontmatter_is_a_list": {
+  "exit": [
+   1,
+   1
+  ],
+  "findings": [
+   {
+    "clause": "OKF-4-yaml-1.2-mapping",
+    "code": "E002",
+    "level": "error",
+    "line": 1,
+    "message": "frontmatter does not parse as a YAML mapping: frontmatter is not a YAML mapping (section 4)",
+    "path": "metrics/listed.md"
+   }
+  ],
+  "renderings": {
+   "json": "{\n  \"bundle\": \"<root>\",\n  \"okf_version\": \"0.3\",\n  \"files_checked\": 18,\n  \"errors\": 1,\n  \"warnings\": 0,\n  \"info\": 0,\n  \"findings\": [\n    {\n      \"path\": \"metrics/listed.md\",\n      \"line\": 1,\n      \"level\": \"error\",\n      \"code\": \"E002\",\n      \"clause\": \"OKF-4-yaml-1.2-mapping\",\n      \"message\": \"frontmatter does not parse as a YAML mapping: frontmatter is not a YAML mapping (section 4)\"\n    }\n  ]\n}",
+   "sarif": "{\n  \"$schema\": \"https://json.schemastore.org/sarif-2.1.0.json\",\n  \"version\": \"2.1.0\",\n  \"runs\": [\n    {\n      \"tool\": {\n        \"driver\": {\n          \"name\": \"knowledge\",\n          \"version\": \"0.2.0\",\n          \"informationUri\": \"https://github.com/sachncs/knowledge\",\n          \"rules\": [\n            {\n              \"id\": \"E002\",\n              \"helpUri\": \"https://github.com/open-knowledge-format/open-knowledge-format/blob/527e81aff55992be21507e97004286789126f88c/SPEC.md\"\n            }\n          ]\n        }\n      },\n      \"results\": [\n        {\n          \"ruleId\": \"E002\",\n          \"level\": \"error\",\n          \"message\": {\n            \"text\": \"frontmatter does not parse as a YAML mapping: frontmatter is not a YAML mapping (section 4)\"\n          },\n          \"locations\": [\n            {\n              \"physicalLocation\": {\n                \"artifactLocation\": {\n                  \"uri\": \"metrics/listed.md\"\n                },\n                \"region\": {\n                  \"startLine\": 1\n                }\n              }\n            }\n          ],\n          \"properties\": {\n            \"clause\": \"OKF-4-yaml-1.2-mapping\"\n          }\n        }\n      ]\n    }\n  ]\n}",
+   "text": "metrics/listed.md:1: error E002 frontmatter does not parse as a YAML mapping: frontmatter is not a YAML mapping (section 4)\n18 files checked: 1 errors, 0 warnings, 0 info. The bundle is not conformant."
+  }
+ },
+ "mutation:ga4_unterminated_frontmatter": {
+  "exit": [
+   1,
+   1
+  ],
+  "findings": [
+   {
+    "clause": "OKF-4-yaml-1.2-mapping",
+    "code": "E002",
+    "level": "error",
+    "line": 1,
+    "message": "frontmatter does not parse as a YAML mapping: the closing --- line is missing (section 4)",
+    "path": "tables/events_.md"
+   }
+  ],
+  "renderings": {
+   "json": "{\n  \"bundle\": \"<root>\",\n  \"okf_version\": \"0.3\",\n  \"files_checked\": 14,\n  \"errors\": 1,\n  \"warnings\": 0,\n  \"info\": 0,\n  \"findings\": [\n    {\n      \"path\": \"tables/events_.md\",\n      \"line\": 1,\n      \"level\": \"error\",\n      \"code\": \"E002\",\n      \"clause\": \"OKF-4-yaml-1.2-mapping\",\n      \"message\": \"frontmatter does not parse as a YAML mapping: the closing --- line is missing (section 4)\"\n    }\n  ]\n}",
+   "sarif": "{\n  \"$schema\": \"https://json.schemastore.org/sarif-2.1.0.json\",\n  \"version\": \"2.1.0\",\n  \"runs\": [\n    {\n      \"tool\": {\n        \"driver\": {\n          \"name\": \"knowledge\",\n          \"version\": \"0.2.0\",\n          \"informationUri\": \"https://github.com/sachncs/knowledge\",\n          \"rules\": [\n            {\n              \"id\": \"E002\",\n              \"helpUri\": \"https://github.com/open-knowledge-format/open-knowledge-format/blob/527e81aff55992be21507e97004286789126f88c/SPEC.md\"\n            }\n          ]\n        }\n      },\n      \"results\": [\n        {\n          \"ruleId\": \"E002\",\n          \"level\": \"error\",\n          \"message\": {\n            \"text\": \"frontmatter does not parse as a YAML mapping: the closing --- line is missing (section 4)\"\n          },\n          \"locations\": [\n            {\n              \"physicalLocation\": {\n                \"artifactLocation\": {\n                  \"uri\": \"tables/events_.md\"\n                },\n                \"region\": {\n                  \"startLine\": 1\n                }\n              }\n            }\n          ],\n          \"properties\": {\n            \"clause\": \"OKF-4-yaml-1.2-mapping\"\n          }\n        }\n      ]\n    }\n  ]\n}",
+   "text": "tables/events_.md:1: error E002 frontmatter does not parse as a YAML mapping: the closing --- line is missing (section 4)\n14 files checked: 1 errors, 0 warnings, 0 info. The bundle is not conformant."
+  }
+ },
+ "mutation:generated_without_by": {
+  "exit": [
+   0,
+   1
+  ],
+  "findings": [
+   {
+    "clause": "OKF-5.2-generated-by-required",
+    "code": "W102",
+    "level": "warning",
+    "line": 6,
+    "message": "generated is a mapping with a by field (section 5.2)",
+    "path": "metrics/gross-margin.md"
+   }
+  ],
+  "renderings": {
+   "json": "{\n  \"bundle\": \"<root>\",\n  \"okf_version\": \"0.3\",\n  \"files_checked\": 17,\n  \"errors\": 0,\n  \"warnings\": 1,\n  \"info\": 0,\n  \"findings\": [\n    {\n      \"path\": \"metrics/gross-margin.md\",\n      \"line\": 6,\n      \"level\": \"warning\",\n      \"code\": \"W102\",\n      \"clause\": \"OKF-5.2-generated-by-required\",\n      \"message\": \"generated is a mapping with a by field (section 5.2)\"\n    }\n  ]\n}",
+   "sarif": "{\n  \"$schema\": \"https://json.schemastore.org/sarif-2.1.0.json\",\n  \"version\": \"2.1.0\",\n  \"runs\": [\n    {\n      \"tool\": {\n        \"driver\": {\n          \"name\": \"knowledge\",\n          \"version\": \"0.2.0\",\n          \"informationUri\": \"https://github.com/sachncs/knowledge\",\n          \"rules\": [\n            {\n              \"id\": \"W102\",\n              \"helpUri\": \"https://github.com/open-knowledge-format/open-knowledge-format/blob/527e81aff55992be21507e97004286789126f88c/SPEC.md\"\n            }\n          ]\n        }\n      },\n      \"results\": [\n        {\n          \"ruleId\": \"W102\",\n          \"level\": \"warning\",\n          \"message\": {\n            \"text\": \"generated is a mapping with a by field (section 5.2)\"\n          },\n          \"locations\": [\n            {\n              \"physicalLocation\": {\n                \"artifactLocation\": {\n                  \"uri\": \"metrics/gross-margin.md\"\n                },\n                \"region\": {\n                  \"startLine\": 6\n                }\n              }\n            }\n          ],\n          \"properties\": {\n            \"clause\": \"OKF-5.2-generated-by-required\"\n          }\n        }\n      ]\n    }\n  ]\n}",
+   "text": "metrics/gross-margin.md:6: warning W102 generated is a mapping with a by field (section 5.2)\n17 files checked: 0 errors, 1 warnings, 0 info. The bundle is conformant."
+  }
+ },
+ "mutation:license_not_spdx": {
+  "exit": [
+   0,
+   1
+  ],
+  "findings": [
+   {
+    "clause": "OKF-6-resolve-both-forms",
+    "code": "W116",
+    "level": "warning",
+    "line": 1,
+    "message": "license 'see legal' is not an SPDX expression or a file in the bundle (section 8.1)",
+    "path": "index.md"
+   }
+  ],
+  "renderings": {
+   "json": "{\n  \"bundle\": \"<root>\",\n  \"okf_version\": \"0.3\",\n  \"files_checked\": 17,\n  \"errors\": 0,\n  \"warnings\": 1,\n  \"info\": 0,\n  \"findings\": [\n    {\n      \"path\": \"index.md\",\n      \"line\": 1,\n      \"level\": \"warning\",\n      \"code\": \"W116\",\n      \"clause\": \"OKF-6-resolve-both-forms\",\n      \"message\": \"license 'see legal' is not an SPDX expression or a file in the bundle (section 8.1)\"\n    }\n  ]\n}",
+   "sarif": "{\n  \"$schema\": \"https://json.schemastore.org/sarif-2.1.0.json\",\n  \"version\": \"2.1.0\",\n  \"runs\": [\n    {\n      \"tool\": {\n        \"driver\": {\n          \"name\": \"knowledge\",\n          \"version\": \"0.2.0\",\n          \"informationUri\": \"https://github.com/sachncs/knowledge\",\n          \"rules\": [\n            {\n              \"id\": \"W116\",\n              \"helpUri\": \"https://github.com/open-knowledge-format/open-knowledge-format/blob/527e81aff55992be21507e97004286789126f88c/SPEC.md\"\n            }\n          ]\n        }\n      },\n      \"results\": [\n        {\n          \"ruleId\": \"W116\",\n          \"level\": \"warning\",\n          \"message\": {\n            \"text\": \"license 'see legal' is not an SPDX expression or a file in the bundle (section 8.1)\"\n          },\n          \"locations\": [\n            {\n              \"physicalLocation\": {\n                \"artifactLocation\": {\n                  \"uri\": \"index.md\"\n                },\n                \"region\": {\n                  \"startLine\": 1\n                }\n              }\n            }\n          ],\n          \"properties\": {\n            \"clause\": \"OKF-6-resolve-both-forms\"\n          }\n        }\n      ]\n    }\n  ]\n}",
+   "text": "index.md:1: warning W116 license 'see legal' is not an SPDX expression or a file in the bundle (section 8.1)\n17 files checked: 0 errors, 1 warnings, 0 info. The bundle is conformant."
+  }
+ },
+ "mutation:log_dates_out_of_order": {
+  "exit": [
+   0,
+   1
+  ],
+  "findings": [
+   {
+    "clause": "OKF-9-date-headings",
+    "code": "W118",
+    "level": "warning",
+    "line": 7,
+    "message": "log.md puts the newest date first (section 9); 2026-11-23 follows 2026-10-28",
+    "path": "log.md"
+   }
+  ],
+  "renderings": {
+   "json": "{\n  \"bundle\": \"<root>\",\n  \"okf_version\": \"0.3\",\n  \"files_checked\": 17,\n  \"errors\": 0,\n  \"warnings\": 1,\n  \"info\": 0,\n  \"findings\": [\n    {\n      \"path\": \"log.md\",\n      \"line\": 7,\n      \"level\": \"warning\",\n      \"code\": \"W118\",\n      \"clause\": \"OKF-9-date-headings\",\n      \"message\": \"log.md puts the newest date first (section 9); 2026-11-23 follows 2026-10-28\"\n    }\n  ]\n}",
+   "sarif": "{\n  \"$schema\": \"https://json.schemastore.org/sarif-2.1.0.json\",\n  \"version\": \"2.1.0\",\n  \"runs\": [\n    {\n      \"tool\": {\n        \"driver\": {\n          \"name\": \"knowledge\",\n          \"version\": \"0.2.0\",\n          \"informationUri\": \"https://github.com/sachncs/knowledge\",\n          \"rules\": [\n            {\n              \"id\": \"W118\",\n              \"helpUri\": \"https://github.com/open-knowledge-format/open-knowledge-format/blob/527e81aff55992be21507e97004286789126f88c/SPEC.md\"\n            }\n          ]\n        }\n      },\n      \"results\": [\n        {\n          \"ruleId\": \"W118\",\n          \"level\": \"warning\",\n          \"message\": {\n            \"text\": \"log.md puts the newest date first (section 9); 2026-11-23 follows 2026-10-28\"\n          },\n          \"locations\": [\n            {\n              \"physicalLocation\": {\n                \"artifactLocation\": {\n                  \"uri\": \"log.md\"\n                },\n                \"region\": {\n                  \"startLine\": 7\n                }\n              }\n            }\n          ],\n          \"properties\": {\n            \"clause\": \"OKF-9-date-headings\"\n          }\n        }\n      ]\n    }\n  ]\n}",
+   "text": "log.md:7: warning W118 log.md puts the newest date first (section 9); 2026-11-23 follows 2026-10-28\n17 files checked: 0 errors, 1 warnings, 0 info. The bundle is conformant."
+  }
+ },
+ "mutation:log_frontmatter": {
+  "exit": [
+   1,
+   1
+  ],
+  "findings": [
+   {
+    "clause": "OKF-9-no-frontmatter",
+    "code": "E006",
+    "level": "error",
+    "line": 1,
+    "message": "log.md has no frontmatter (section 9)",
+    "path": "log.md"
+   }
+  ],
+  "renderings": {
+   "json": "{\n  \"bundle\": \"<root>\",\n  \"okf_version\": \"0.3\",\n  \"files_checked\": 17,\n  \"errors\": 1,\n  \"warnings\": 0,\n  \"info\": 0,\n  \"findings\": [\n    {\n      \"path\": \"log.md\",\n      \"line\": 1,\n      \"level\": \"error\",\n      \"code\": \"E006\",\n      \"clause\": \"OKF-9-no-frontmatter\",\n      \"message\": \"log.md has no frontmatter (section 9)\"\n    }\n  ]\n}",
+   "sarif": "{\n  \"$schema\": \"https://json.schemastore.org/sarif-2.1.0.json\",\n  \"version\": \"2.1.0\",\n  \"runs\": [\n    {\n      \"tool\": {\n        \"driver\": {\n          \"name\": \"knowledge\",\n          \"version\": \"0.2.0\",\n          \"informationUri\": \"https://github.com/sachncs/knowledge\",\n          \"rules\": [\n            {\n              \"id\": \"E006\",\n              \"helpUri\": \"https://github.com/open-knowledge-format/open-knowledge-format/blob/527e81aff55992be21507e97004286789126f88c/SPEC.md\"\n            }\n          ]\n        }\n      },\n      \"results\": [\n        {\n          \"ruleId\": \"E006\",\n          \"level\": \"error\",\n          \"message\": {\n            \"text\": \"log.md has no frontmatter (section 9)\"\n          },\n          \"locations\": [\n            {\n              \"physicalLocation\": {\n                \"artifactLocation\": {\n                  \"uri\": \"log.md\"\n                },\n                \"region\": {\n                  \"startLine\": 1\n                }\n              }\n            }\n          ],\n          \"properties\": {\n            \"clause\": \"OKF-9-no-frontmatter\"\n          }\n        }\n      ]\n    }\n  ]\n}",
+   "text": "log.md:1: error E006 log.md has no frontmatter (section 9)\n17 files checked: 1 errors, 0 warnings, 0 info. The bundle is not conformant."
+  }
+ },
+ "mutation:malformed_usage_window": {
+  "exit": [
+   0,
+   1
+  ],
+  "findings": [
+   {
+    "clause": "OKF-5-accept-timestamp-forms",
+    "code": "W101",
+    "level": "warning",
+    "line": 11,
+    "message": "usage_window is a { from, to } mapping of timestamps (section 5.1)",
+    "path": "metrics/revenue.md"
+   }
+  ],
+  "renderings": {
+   "json": "{\n  \"bundle\": \"<root>\",\n  \"okf_version\": \"0.3\",\n  \"files_checked\": 17,\n  \"errors\": 0,\n  \"warnings\": 1,\n  \"info\": 0,\n  \"findings\": [\n    {\n      \"path\": \"metrics/revenue.md\",\n      \"line\": 11,\n      \"level\": \"warning\",\n      \"code\": \"W101\",\n      \"clause\": \"OKF-5-accept-timestamp-forms\",\n      \"message\": \"usage_window is a { from, to } mapping of timestamps (section 5.1)\"\n    }\n  ]\n}",
+   "sarif": "{\n  \"$schema\": \"https://json.schemastore.org/sarif-2.1.0.json\",\n  \"version\": \"2.1.0\",\n  \"runs\": [\n    {\n      \"tool\": {\n        \"driver\": {\n          \"name\": \"knowledge\",\n          \"version\": \"0.2.0\",\n          \"informationUri\": \"https://github.com/sachncs/knowledge\",\n          \"rules\": [\n            {\n              \"id\": \"W101\",\n              \"helpUri\": \"https://github.com/open-knowledge-format/open-knowledge-format/blob/527e81aff55992be21507e97004286789126f88c/SPEC.md\"\n            }\n          ]\n        }\n      },\n      \"results\": [\n        {\n          \"ruleId\": \"W101\",\n          \"level\": \"warning\",\n          \"message\": {\n            \"text\": \"usage_window is a { from, to } mapping of timestamps (section 5.1)\"\n          },\n          \"locations\": [\n            {\n              \"physicalLocation\": {\n                \"artifactLocation\": {\n                  \"uri\": \"metrics/revenue.md\"\n                },\n                \"region\": {\n                  \"startLine\": 11\n                }\n              }\n            }\n          ],\n          \"properties\": {\n            \"clause\": \"OKF-5-accept-timestamp-forms\"\n          }\n        }\n      ]\n    }\n  ]\n}",
+   "text": "metrics/revenue.md:11: warning W101 usage_window is a { from, to } mapping of timestamps (section 5.1)\n17 files checked: 0 errors, 1 warnings, 0 info. The bundle is conformant."
+  }
+ },
+ "mutation:markdown_without_frontmatter": {
+  "exit": [
+   0,
+   1
+  ],
+  "findings": [
+   {
+    "clause": "OKF-3.2-warn-non-concept-md",
+    "code": "W120",
+    "level": "warning",
+    "line": 1,
+    "message": "not a concept: the file has no frontmatter (section 3.2)",
+    "path": "README.md"
+   }
+  ],
+  "renderings": {
+   "json": "{\n  \"bundle\": \"<root>\",\n  \"okf_version\": \"0.3\",\n  \"files_checked\": 18,\n  \"errors\": 0,\n  \"warnings\": 1,\n  \"info\": 0,\n  \"findings\": [\n    {\n      \"path\": \"README.md\",\n      \"line\": 1,\n      \"level\": \"warning\",\n      \"code\": \"W120\",\n      \"clause\": \"OKF-3.2-warn-non-concept-md\",\n      \"message\": \"not a concept: the file has no frontmatter (section 3.2)\"\n    }\n  ]\n}",
+   "sarif": "{\n  \"$schema\": \"https://json.schemastore.org/sarif-2.1.0.json\",\n  \"version\": \"2.1.0\",\n  \"runs\": [\n    {\n      \"tool\": {\n        \"driver\": {\n          \"name\": \"knowledge\",\n          \"version\": \"0.2.0\",\n          \"informationUri\": \"https://github.com/sachncs/knowledge\",\n          \"rules\": [\n            {\n              \"id\": \"W120\",\n              \"helpUri\": \"https://github.com/open-knowledge-format/open-knowledge-format/blob/527e81aff55992be21507e97004286789126f88c/SPEC.md\"\n            }\n          ]\n        }\n      },\n      \"results\": [\n        {\n          \"ruleId\": \"W120\",\n          \"level\": \"warning\",\n          \"message\": {\n            \"text\": \"not a concept: the file has no frontmatter (section 3.2)\"\n          },\n          \"locations\": [\n            {\n              \"physicalLocation\": {\n                \"artifactLocation\": {\n                  \"uri\": \"README.md\"\n                },\n                \"region\": {\n                  \"startLine\": 1\n                }\n              }\n            }\n          ],\n          \"properties\": {\n            \"clause\": \"OKF-3.2-warn-non-concept-md\"\n          }\n        }\n      ]\n    }\n  ]\n}",
+   "text": "README.md:1: warning W120 not a concept: the file has no frontmatter (section 3.2)\n18 files checked: 0 errors, 1 warnings, 0 info. The bundle is conformant."
+  }
+ },
+ "mutation:markdown_without_type": {
+  "exit": [
+   0,
+   1
+  ],
+  "findings": [
+   {
+    "clause": "OKF-3.2-warn-non-concept-md",
+    "code": "W120",
+    "level": "warning",
+    "line": 1,
+    "message": "not a concept: the frontmatter has no non-empty type (section 3.2)",
+    "path": "metrics/notes.md"
+   }
+  ],
+  "renderings": {
+   "json": "{\n  \"bundle\": \"<root>\",\n  \"okf_version\": \"0.3\",\n  \"files_checked\": 18,\n  \"errors\": 0,\n  \"warnings\": 1,\n  \"info\": 0,\n  \"findings\": [\n    {\n      \"path\": \"metrics/notes.md\",\n      \"line\": 1,\n      \"level\": \"warning\",\n      \"code\": \"W120\",\n      \"clause\": \"OKF-3.2-warn-non-concept-md\",\n      \"message\": \"not a concept: the frontmatter has no non-empty type (section 3.2)\"\n    }\n  ]\n}",
+   "sarif": "{\n  \"$schema\": \"https://json.schemastore.org/sarif-2.1.0.json\",\n  \"version\": \"2.1.0\",\n  \"runs\": [\n    {\n      \"tool\": {\n        \"driver\": {\n          \"name\": \"knowledge\",\n          \"version\": \"0.2.0\",\n          \"informationUri\": \"https://github.com/sachncs/knowledge\",\n          \"rules\": [\n            {\n              \"id\": \"W120\",\n              \"helpUri\": \"https://github.com/open-knowledge-format/open-knowledge-format/blob/527e81aff55992be21507e97004286789126f88c/SPEC.md\"\n            }\n          ]\n        }\n      },\n      \"results\": [\n        {\n          \"ruleId\": \"W120\",\n          \"level\": \"warning\",\n          \"message\": {\n            \"text\": \"not a concept: the frontmatter has no non-empty type (section 3.2)\"\n          },\n          \"locations\": [\n            {\n              \"physicalLocation\": {\n                \"artifactLocation\": {\n                  \"uri\": \"metrics/notes.md\"\n                },\n                \"region\": {\n                  \"startLine\": 1\n                }\n              }\n            }\n          ],\n          \"properties\": {\n            \"clause\": \"OKF-3.2-warn-non-concept-md\"\n          }\n        }\n      ]\n    }\n  ]\n}",
+   "text": "metrics/notes.md:1: warning W120 not a concept: the frontmatter has no non-empty type (section 3.2)\n18 files checked: 0 errors, 1 warnings, 0 info. The bundle is conformant."
+  }
+ },
+ "mutation:missing_attester": {
+  "exit": [
+   0,
+   0
+  ],
+  "findings": [
+   {
+    "clause": "OKF-10.2-no-attested-without-runtime-attester",
+    "code": "I205",
+    "level": "info",
+    "line": 1,
+    "message": "without an attester, consumers cannot show values from this computation as attested (section 10.2)",
+    "path": "computations/gross-margin-period.md"
+   }
+  ],
+  "renderings": {
+   "json": "{\n  \"bundle\": \"<root>\",\n  \"okf_version\": \"0.3\",\n  \"files_checked\": 17,\n  \"errors\": 0,\n  \"warnings\": 0,\n  \"info\": 1,\n  \"findings\": [\n    {\n      \"path\": \"computations/gross-margin-period.md\",\n      \"line\": 1,\n      \"level\": \"info\",\n      \"code\": \"I205\",\n      \"clause\": \"OKF-10.2-no-attested-without-runtime-attester\",\n      \"message\": \"without an attester, consumers cannot show values from this computation as attested (section 10.2)\"\n    }\n  ]\n}",
+   "sarif": "{\n  \"$schema\": \"https://json.schemastore.org/sarif-2.1.0.json\",\n  \"version\": \"2.1.0\",\n  \"runs\": [\n    {\n      \"tool\": {\n        \"driver\": {\n          \"name\": \"knowledge\",\n          \"version\": \"0.2.0\",\n          \"informationUri\": \"https://github.com/sachncs/knowledge\",\n          \"rules\": [\n            {\n              \"id\": \"I205\",\n              \"helpUri\": \"https://github.com/open-knowledge-format/open-knowledge-format/blob/527e81aff55992be21507e97004286789126f88c/SPEC.md\"\n            }\n          ]\n        }\n      },\n      \"results\": [\n        {\n          \"ruleId\": \"I205\",\n          \"level\": \"note\",\n          \"message\": {\n            \"text\": \"without an attester, consumers cannot show values from this computation as attested (section 10.2)\"\n          },\n          \"locations\": [\n            {\n              \"physicalLocation\": {\n                \"artifactLocation\": {\n                  \"uri\": \"computations/gross-margin-period.md\"\n                },\n                \"region\": {\n                  \"startLine\": 1\n                }\n              }\n            }\n          ],\n          \"properties\": {\n            \"clause\": \"OKF-10.2-no-attested-without-runtime-attester\"\n          }\n        }\n      ]\n    }\n  ]\n}",
+   "text": "computations/gross-margin-period.md:1: info I205 without an attester, consumers cannot show values from this computation as attested (section 10.2)\n17 files checked: 0 errors, 0 warnings, 1 info. The bundle is conformant."
+  }
+ },
+ "mutation:missing_resource_path": {
+  "exit": [
+   0,
+   1
+  ],
+  "findings": [
+   {
+    "clause": "OKF-6-resolve-both-forms",
+    "code": "W116",
+    "level": "warning",
+    "line": 3,
+    "message": "resource '/tables/missing.md' does not resolve to a file in the bundle (section 6.2)",
+    "path": "metrics/gross-margin.md"
+   }
+  ],
+  "renderings": {
+   "json": "{\n  \"bundle\": \"<root>\",\n  \"okf_version\": \"0.3\",\n  \"files_checked\": 17,\n  \"errors\": 0,\n  \"warnings\": 1,\n  \"info\": 0,\n  \"findings\": [\n    {\n      \"path\": \"metrics/gross-margin.md\",\n      \"line\": 3,\n      \"level\": \"warning\",\n      \"code\": \"W116\",\n      \"clause\": \"OKF-6-resolve-both-forms\",\n      \"message\": \"resource '/tables/missing.md' does not resolve to a file in the bundle (section 6.2)\"\n    }\n  ]\n}",
+   "sarif": "{\n  \"$schema\": \"https://json.schemastore.org/sarif-2.1.0.json\",\n  \"version\": \"2.1.0\",\n  \"runs\": [\n    {\n      \"tool\": {\n        \"driver\": {\n          \"name\": \"knowledge\",\n          \"version\": \"0.2.0\",\n          \"informationUri\": \"https://github.com/sachncs/knowledge\",\n          \"rules\": [\n            {\n              \"id\": \"W116\",\n              \"helpUri\": \"https://github.com/open-knowledge-format/open-knowledge-format/blob/527e81aff55992be21507e97004286789126f88c/SPEC.md\"\n            }\n          ]\n        }\n      },\n      \"results\": [\n        {\n          \"ruleId\": \"W116\",\n          \"level\": \"warning\",\n          \"message\": {\n            \"text\": \"resource '/tables/missing.md' does not resolve to a file in the bundle (section 6.2)\"\n          },\n          \"locations\": [\n            {\n              \"physicalLocation\": {\n                \"artifactLocation\": {\n                  \"uri\": \"metrics/gross-margin.md\"\n                },\n                \"region\": {\n                  \"startLine\": 3\n                }\n              }\n            }\n          ],\n          \"properties\": {\n            \"clause\": \"OKF-6-resolve-both-forms\"\n          }\n        }\n      ]\n    }\n  ]\n}",
+   "text": "metrics/gross-margin.md:3: warning W116 resource '/tables/missing.md' does not resolve to a file in the bundle (section 6.2)\n17 files checked: 0 errors, 1 warnings, 0 info. The bundle is conformant."
+  }
+ },
+ "mutation:no_computation_section": {
+  "exit": [
+   0,
+   1
+  ],
+  "findings": [
+   {
+    "clause": "OKF-10.3-locate-computation",
+    "code": "W112",
+    "level": "warning",
+    "line": 1,
+    "message": "no computation: no computation field and no fenced block in a Computation section, so the concept is not attestable (section 10.3)",
+    "path": "computations/gross-margin-period.md"
+   }
+  ],
+  "renderings": {
+   "json": "{\n  \"bundle\": \"<root>\",\n  \"okf_version\": \"0.3\",\n  \"files_checked\": 17,\n  \"errors\": 0,\n  \"warnings\": 1,\n  \"info\": 0,\n  \"findings\": [\n    {\n      \"path\": \"computations/gross-margin-period.md\",\n      \"line\": 1,\n      \"level\": \"warning\",\n      \"code\": \"W112\",\n      \"clause\": \"OKF-10.3-locate-computation\",\n      \"message\": \"no computation: no computation field and no fenced block in a Computation section, so the concept is not attestable (section 10.3)\"\n    }\n  ]\n}",
+   "sarif": "{\n  \"$schema\": \"https://json.schemastore.org/sarif-2.1.0.json\",\n  \"version\": \"2.1.0\",\n  \"runs\": [\n    {\n      \"tool\": {\n        \"driver\": {\n          \"name\": \"knowledge\",\n          \"version\": \"0.2.0\",\n          \"informationUri\": \"https://github.com/sachncs/knowledge\",\n          \"rules\": [\n            {\n              \"id\": \"W112\",\n              \"helpUri\": \"https://github.com/open-knowledge-format/open-knowledge-format/blob/527e81aff55992be21507e97004286789126f88c/SPEC.md\"\n            }\n          ]\n        }\n      },\n      \"results\": [\n        {\n          \"ruleId\": \"W112\",\n          \"level\": \"warning\",\n          \"message\": {\n            \"text\": \"no computation: no computation field and no fenced block in a Computation section, so the concept is not attestable (section 10.3)\"\n          },\n          \"locations\": [\n            {\n              \"physicalLocation\": {\n                \"artifactLocation\": {\n                  \"uri\": \"computations/gross-margin-period.md\"\n                },\n                \"region\": {\n                  \"startLine\": 1\n                }\n              }\n            }\n          ],\n          \"properties\": {\n            \"clause\": \"OKF-10.3-locate-computation\"\n          }\n        }\n      ]\n    }\n  ]\n}",
+   "text": "computations/gross-margin-period.md:1: warning W112 no computation: no computation field and no fenced block in a Computation section, so the concept is not attestable (section 10.3)\n17 files checked: 0 errors, 1 warnings, 0 info. The bundle is conformant."
+  }
+ },
+ "mutation:numeric_title": {
+  "exit": [
+   0,
+   1
+  ],
+  "findings": [
+   {
+    "clause": "OKF-4-quote-ambiguous-scalars",
+    "code": "W117",
+    "level": "warning",
+    "line": 3,
+    "message": "quote title: it parses as int, not a string (section 4)",
+    "path": "metrics/gross-margin.md"
+   }
+  ],
+  "renderings": {
+   "json": "{\n  \"bundle\": \"<root>\",\n  \"okf_version\": \"0.3\",\n  \"files_checked\": 17,\n  \"errors\": 0,\n  \"warnings\": 1,\n  \"info\": 0,\n  \"findings\": [\n    {\n      \"path\": \"metrics/gross-margin.md\",\n      \"line\": 3,\n      \"level\": \"warning\",\n      \"code\": \"W117\",\n      \"clause\": \"OKF-4-quote-ambiguous-scalars\",\n      \"message\": \"quote title: it parses as int, not a string (section 4)\"\n    }\n  ]\n}",
+   "sarif": "{\n  \"$schema\": \"https://json.schemastore.org/sarif-2.1.0.json\",\n  \"version\": \"2.1.0\",\n  \"runs\": [\n    {\n      \"tool\": {\n        \"driver\": {\n          \"name\": \"knowledge\",\n          \"version\": \"0.2.0\",\n          \"informationUri\": \"https://github.com/sachncs/knowledge\",\n          \"rules\": [\n            {\n              \"id\": \"W117\",\n              \"helpUri\": \"https://github.com/open-knowledge-format/open-knowledge-format/blob/527e81aff55992be21507e97004286789126f88c/SPEC.md\"\n            }\n          ]\n        }\n      },\n      \"results\": [\n        {\n          \"ruleId\": \"W117\",\n          \"level\": \"warning\",\n          \"message\": {\n            \"text\": \"quote title: it parses as int, not a string (section 4)\"\n          },\n          \"locations\": [\n            {\n              \"physicalLocation\": {\n                \"artifactLocation\": {\n                  \"uri\": \"metrics/gross-margin.md\"\n                },\n                \"region\": {\n                  \"startLine\": 3\n                }\n              }\n            }\n          ],\n          \"properties\": {\n            \"clause\": \"OKF-4-quote-ambiguous-scalars\"\n          }\n        }\n      ]\n    }\n  ]\n}",
+   "text": "metrics/gross-margin.md:3: warning W117 quote title: it parses as int, not a string (section 4)\n17 files checked: 0 errors, 1 warnings, 0 info. The bundle is conformant."
+  }
+ },
+ "mutation:octal_title": {
+  "exit": [
+   0,
+   1
+  ],
+  "findings": [
+   {
+    "clause": "OKF-4-quote-ambiguous-scalars",
+    "code": "W117",
+    "level": "warning",
+    "line": 3,
+    "message": "quote title: it parses as OctalInt, not a string (section 4)",
+    "path": "metrics/gross-margin.md"
+   }
+  ],
+  "renderings": {
+   "json": "{\n  \"bundle\": \"<root>\",\n  \"okf_version\": \"0.3\",\n  \"files_checked\": 17,\n  \"errors\": 0,\n  \"warnings\": 1,\n  \"info\": 0,\n  \"findings\": [\n    {\n      \"path\": \"metrics/gross-margin.md\",\n      \"line\": 3,\n      \"level\": \"warning\",\n      \"code\": \"W117\",\n      \"clause\": \"OKF-4-quote-ambiguous-scalars\",\n      \"message\": \"quote title: it parses as OctalInt, not a string (section 4)\"\n    }\n  ]\n}",
+   "sarif": "{\n  \"$schema\": \"https://json.schemastore.org/sarif-2.1.0.json\",\n  \"version\": \"2.1.0\",\n  \"runs\": [\n    {\n      \"tool\": {\n        \"driver\": {\n          \"name\": \"knowledge\",\n          \"version\": \"0.2.0\",\n          \"informationUri\": \"https://github.com/sachncs/knowledge\",\n          \"rules\": [\n            {\n              \"id\": \"W117\",\n              \"helpUri\": \"https://github.com/open-knowledge-format/open-knowledge-format/blob/527e81aff55992be21507e97004286789126f88c/SPEC.md\"\n            }\n          ]\n        }\n      },\n      \"results\": [\n        {\n          \"ruleId\": \"W117\",\n          \"level\": \"warning\",\n          \"message\": {\n            \"text\": \"quote title: it parses as OctalInt, not a string (section 4)\"\n          },\n          \"locations\": [\n            {\n              \"physicalLocation\": {\n                \"artifactLocation\": {\n                  \"uri\": \"metrics/gross-margin.md\"\n                },\n                \"region\": {\n                  \"startLine\": 3\n                }\n              }\n            }\n          ],\n          \"properties\": {\n            \"clause\": \"OKF-4-quote-ambiguous-scalars\"\n          }\n        }\n      ]\n    }\n  ]\n}",
+   "text": "metrics/gross-margin.md:3: warning W117 quote title: it parses as OctalInt, not a string (section 4)\n17 files checked: 0 errors, 1 warnings, 0 info. The bundle is conformant."
+  }
+ },
+ "mutation:offsetless_timestamp": {
+  "exit": [
+   0,
+   1
+  ],
+  "findings": [
+   {
+    "clause": "OKF-5-reject-offsetless-datetime",
+    "code": "W101",
+    "level": "warning",
+    "line": 6,
+    "message": "generated.at is an RFC 3339 date-time with an offset, such as 2026-06-30T14:00:00Z, or a date such as 2026-06-30 (section 5); found '2026-06-30T14:00:00'",
+    "path": "metrics/gross-margin.md"
+   }
+  ],
+  "renderings": {
+   "json": "{\n  \"bundle\": \"<root>\",\n  \"okf_version\": \"0.3\",\n  \"files_checked\": 17,\n  \"errors\": 0,\n  \"warnings\": 1,\n  \"info\": 0,\n  \"findings\": [\n    {\n      \"path\": \"metrics/gross-margin.md\",\n      \"line\": 6,\n      \"level\": \"warning\",\n      \"code\": \"W101\",\n      \"clause\": \"OKF-5-reject-offsetless-datetime\",\n      \"message\": \"generated.at is an RFC 3339 date-time with an offset, such as 2026-06-30T14:00:00Z, or a date such as 2026-06-30 (section 5); found '2026-06-30T14:00:00'\"\n    }\n  ]\n}",
+   "sarif": "{\n  \"$schema\": \"https://json.schemastore.org/sarif-2.1.0.json\",\n  \"version\": \"2.1.0\",\n  \"runs\": [\n    {\n      \"tool\": {\n        \"driver\": {\n          \"name\": \"knowledge\",\n          \"version\": \"0.2.0\",\n          \"informationUri\": \"https://github.com/sachncs/knowledge\",\n          \"rules\": [\n            {\n              \"id\": \"W101\",\n              \"helpUri\": \"https://github.com/open-knowledge-format/open-knowledge-format/blob/527e81aff55992be21507e97004286789126f88c/SPEC.md\"\n            }\n          ]\n        }\n      },\n      \"results\": [\n        {\n          \"ruleId\": \"W101\",\n          \"level\": \"warning\",\n          \"message\": {\n            \"text\": \"generated.at is an RFC 3339 date-time with an offset, such as 2026-06-30T14:00:00Z, or a date such as 2026-06-30 (section 5); found '2026-06-30T14:00:00'\"\n          },\n          \"locations\": [\n            {\n              \"physicalLocation\": {\n                \"artifactLocation\": {\n                  \"uri\": \"metrics/gross-margin.md\"\n                },\n                \"region\": {\n                  \"startLine\": 6\n                }\n              }\n            }\n          ],\n          \"properties\": {\n            \"clause\": \"OKF-5-reject-offsetless-datetime\"\n          }\n        }\n      ]\n    }\n  ]\n}",
+   "text": "metrics/gross-margin.md:6: warning W101 generated.at is an RFC 3339 date-time with an offset, such as 2026-06-30T14:00:00Z, or a date such as 2026-06-30 (section 5); found '2026-06-30T14:00:00'\n17 files checked: 0 errors, 1 warnings, 0 info. The bundle is conformant."
+  }
+ },
+ "mutation:parameter_missing_type": {
+  "exit": [
+   0,
+   1
+  ],
+  "findings": [
+   {
+    "clause": "OKF-10.2-runtime-required",
+    "code": "W113",
+    "level": "warning",
+    "line": 1,
+    "message": "parameters[1] needs name and type (section 10.2)",
+    "path": "computations/gross-margin-period.md"
+   }
+  ],
+  "renderings": {
+   "json": "{\n  \"bundle\": \"<root>\",\n  \"okf_version\": \"0.3\",\n  \"files_checked\": 17,\n  \"errors\": 0,\n  \"warnings\": 1,\n  \"info\": 0,\n  \"findings\": [\n    {\n      \"path\": \"computations/gross-margin-period.md\",\n      \"line\": 1,\n      \"level\": \"warning\",\n      \"code\": \"W113\",\n      \"clause\": \"OKF-10.2-runtime-required\",\n      \"message\": \"parameters[1] needs name and type (section 10.2)\"\n    }\n  ]\n}",
+   "sarif": "{\n  \"$schema\": \"https://json.schemastore.org/sarif-2.1.0.json\",\n  \"version\": \"2.1.0\",\n  \"runs\": [\n    {\n      \"tool\": {\n        \"driver\": {\n          \"name\": \"knowledge\",\n          \"version\": \"0.2.0\",\n          \"informationUri\": \"https://github.com/sachncs/knowledge\",\n          \"rules\": [\n            {\n              \"id\": \"W113\",\n              \"helpUri\": \"https://github.com/open-knowledge-format/open-knowledge-format/blob/527e81aff55992be21507e97004286789126f88c/SPEC.md\"\n            }\n          ]\n        }\n      },\n      \"results\": [\n        {\n          \"ruleId\": \"W113\",\n          \"level\": \"warning\",\n          \"message\": {\n            \"text\": \"parameters[1] needs name and type (section 10.2)\"\n          },\n          \"locations\": [\n            {\n              \"physicalLocation\": {\n                \"artifactLocation\": {\n                  \"uri\": \"computations/gross-margin-period.md\"\n                },\n                \"region\": {\n                  \"startLine\": 1\n                }\n              }\n            }\n          ],\n          \"properties\": {\n            \"clause\": \"OKF-10.2-runtime-required\"\n          }\n        }\n      ]\n    }\n  ]\n}",
+   "text": "computations/gross-margin-period.md:1: warning W113 parameters[1] needs name and type (section 10.2)\n17 files checked: 0 errors, 1 warnings, 0 info. The bundle is conformant."
+  }
+ },
+ "mutation:passed_stale_after": {
+  "exit": [
+   0,
+   0
+  ],
+  "findings": [
+   {
+    "clause": "OKF-5.5-stale-comparison",
+    "code": "I201",
+    "level": "info",
+    "line": 10,
+    "message": "the concept is stale: stale_after 2026-11-01T00:00:00Z has passed (section 5.5)",
+    "path": "metrics/gross-margin.md"
+   }
+  ],
+  "renderings": {
+   "json": "{\n  \"bundle\": \"<root>\",\n  \"okf_version\": \"0.3\",\n  \"files_checked\": 17,\n  \"errors\": 0,\n  \"warnings\": 0,\n  \"info\": 1,\n  \"findings\": [\n    {\n      \"path\": \"metrics/gross-margin.md\",\n      \"line\": 10,\n      \"level\": \"info\",\n      \"code\": \"I201\",\n      \"clause\": \"OKF-5.5-stale-comparison\",\n      \"message\": \"the concept is stale: stale_after 2026-11-01T00:00:00Z has passed (section 5.5)\"\n    }\n  ]\n}",
+   "sarif": "{\n  \"$schema\": \"https://json.schemastore.org/sarif-2.1.0.json\",\n  \"version\": \"2.1.0\",\n  \"runs\": [\n    {\n      \"tool\": {\n        \"driver\": {\n          \"name\": \"knowledge\",\n          \"version\": \"0.2.0\",\n          \"informationUri\": \"https://github.com/sachncs/knowledge\",\n          \"rules\": [\n            {\n              \"id\": \"I201\",\n              \"helpUri\": \"https://github.com/open-knowledge-format/open-knowledge-format/blob/527e81aff55992be21507e97004286789126f88c/SPEC.md\"\n            }\n          ]\n        }\n      },\n      \"results\": [\n        {\n          \"ruleId\": \"I201\",\n          \"level\": \"note\",\n          \"message\": {\n            \"text\": \"the concept is stale: stale_after 2026-11-01T00:00:00Z has passed (section 5.5)\"\n          },\n          \"locations\": [\n            {\n              \"physicalLocation\": {\n                \"artifactLocation\": {\n                  \"uri\": \"metrics/gross-margin.md\"\n                },\n                \"region\": {\n                  \"startLine\": 10\n                }\n              }\n            }\n          ],\n          \"properties\": {\n            \"clause\": \"OKF-5.5-stale-comparison\"\n          }\n        }\n      ]\n    }\n  ]\n}",
+   "text": "metrics/gross-margin.md:10: info I201 the concept is stale: stale_after 2026-11-01T00:00:00Z has passed (section 5.5)\n17 files checked: 0 errors, 0 warnings, 1 info. The bundle is conformant."
+  }
+ },
+ "mutation:scalar_tags_with_comma": {
+  "exit": [
+   0,
+   1
+  ],
+  "findings": [
+   {
+    "clause": "OKF-11.2-single-item-list",
+    "code": "W110",
+    "level": "warning",
+    "line": 5,
+    "message": "write tags as a YAML list (sections 4.1 and 11.2); consumers read it as the single tag 'finance, margin'",
+    "path": "metrics/gross-margin.md"
+   }
+  ],
+  "renderings": {
+   "json": "{\n  \"bundle\": \"<root>\",\n  \"okf_version\": \"0.3\",\n  \"files_checked\": 17,\n  \"errors\": 0,\n  \"warnings\": 1,\n  \"info\": 0,\n  \"findings\": [\n    {\n      \"path\": \"metrics/gross-margin.md\",\n      \"line\": 5,\n      \"level\": \"warning\",\n      \"code\": \"W110\",\n      \"clause\": \"OKF-11.2-single-item-list\",\n      \"message\": \"write tags as a YAML list (sections 4.1 and 11.2); consumers read it as the single tag 'finance, margin'\"\n    }\n  ]\n}",
+   "sarif": "{\n  \"$schema\": \"https://json.schemastore.org/sarif-2.1.0.json\",\n  \"version\": \"2.1.0\",\n  \"runs\": [\n    {\n      \"tool\": {\n        \"driver\": {\n          \"name\": \"knowledge\",\n          \"version\": \"0.2.0\",\n          \"informationUri\": \"https://github.com/sachncs/knowledge\",\n          \"rules\": [\n            {\n              \"id\": \"W110\",\n              \"helpUri\": \"https://github.com/open-knowledge-format/open-knowledge-format/blob/527e81aff55992be21507e97004286789126f88c/SPEC.md\"\n            }\n          ]\n        }\n      },\n      \"results\": [\n        {\n          \"ruleId\": \"W110\",\n          \"level\": \"warning\",\n          \"message\": {\n            \"text\": \"write tags as a YAML list (sections 4.1 and 11.2); consumers read it as the single tag 'finance, margin'\"\n          },\n          \"locations\": [\n            {\n              \"physicalLocation\": {\n                \"artifactLocation\": {\n                  \"uri\": \"metrics/gross-margin.md\"\n                },\n                \"region\": {\n                  \"startLine\": 5\n                }\n              }\n            }\n          ],\n          \"properties\": {\n            \"clause\": \"OKF-11.2-single-item-list\"\n          }\n        }\n      ]\n    }\n  ]\n}",
+   "text": "metrics/gross-margin.md:5: warning W110 write tags as a YAML list (sections 4.1 and 11.2); consumers read it as the single tag 'finance, margin'\n17 files checked: 0 errors, 1 warnings, 0 info. The bundle is conformant."
+  }
+ },
+ "mutation:source_without_resource": {
+  "exit": [
+   0,
+   1
+  ],
+  "findings": [
+   {
+    "clause": "OKF-5.1-source-needs-resource",
+    "code": "W106",
+    "level": "warning",
+    "line": 11,
+    "message": "sources[0] needs a resource; consumers ignore it (section 5.1)",
+    "path": "metrics/revenue.md"
+   },
+   {
+    "clause": "OKF-4.2-footnote-attribution",
+    "code": "W108",
+    "level": "warning",
+    "line": 20,
+    "message": "footnote [^revenue-policy] has no sources entry with that id (section 5.1)",
+    "path": "metrics/revenue.md"
+   }
+  ],
+  "renderings": {
+   "json": "{\n  \"bundle\": \"<root>\",\n  \"okf_version\": \"0.3\",\n  \"files_checked\": 17,\n  \"errors\": 0,\n  \"warnings\": 2,\n  \"info\": 0,\n  \"findings\": [\n    {\n      \"path\": \"metrics/revenue.md\",\n      \"line\": 11,\n      \"level\": \"warning\",\n      \"code\": \"W106\",\n      \"clause\": \"OKF-5.1-source-needs-resource\",\n      \"message\": \"sources[0] needs a resource; consumers ignore it (section 5.1)\"\n    },\n    {\n      \"path\": \"metrics/revenue.md\",\n      \"line\": 20,\n      \"level\": \"warning\",\n      \"code\": \"W108\",\n      \"clause\": \"OKF-4.2-footnote-attribution\",\n      \"message\": \"footnote [^revenue-policy] has no sources entry with that id (section 5.1)\"\n    }\n  ]\n}",
+   "sarif": "{\n  \"$schema\": \"https://json.schemastore.org/sarif-2.1.0.json\",\n  \"version\": \"2.1.0\",\n  \"runs\": [\n    {\n      \"tool\": {\n        \"driver\": {\n          \"name\": \"knowledge\",\n          \"version\": \"0.2.0\",\n          \"informationUri\": \"https://github.com/sachncs/knowledge\",\n          \"rules\": [\n            {\n              \"id\": \"W106\",\n              \"helpUri\": \"https://github.com/open-knowledge-format/open-knowledge-format/blob/527e81aff55992be21507e97004286789126f88c/SPEC.md\"\n            },\n            {\n              \"id\": \"W108\",\n              \"helpUri\": \"https://github.com/open-knowledge-format/open-knowledge-format/blob/527e81aff55992be21507e97004286789126f88c/SPEC.md\"\n            }\n          ]\n        }\n      },\n      \"results\": [\n        {\n          \"ruleId\": \"W106\",\n          \"level\": \"warning\",\n          \"message\": {\n            \"text\": \"sources[0] needs a resource; consumers ignore it (section 5.1)\"\n          },\n          \"locations\": [\n            {\n              \"physicalLocation\": {\n                \"artifactLocation\": {\n                  \"uri\": \"metrics/revenue.md\"\n                },\n                \"region\": {\n                  \"startLine\": 11\n                }\n              }\n            }\n          ],\n          \"properties\": {\n            \"clause\": \"OKF-5.1-source-needs-resource\"\n          }\n        },\n        {\n          \"ruleId\": \"W108\",\n          \"level\": \"warning\",\n          \"message\": {\n            \"text\": \"footnote [^revenue-policy] has no sources entry with that id (section 5.1)\"\n          },\n          \"locations\": [\n            {\n              \"physicalLocation\": {\n                \"artifactLocation\": {\n                  \"uri\": \"metrics/revenue.md\"\n                },\n                \"region\": {\n                  \"startLine\": 20\n                }\n              }\n            }\n          ],\n          \"properties\": {\n            \"clause\": \"OKF-4.2-footnote-attribution\"\n          }\n        }\n      ]\n    }\n  ]\n}",
+   "text": "metrics/revenue.md:11: warning W106 sources[0] needs a resource; consumers ignore it (section 5.1)\nmetrics/revenue.md:20: warning W108 footnote [^revenue-policy] has no sources entry with that id (section 5.1)\n17 files checked: 0 errors, 2 warnings, 0 info. The bundle is conformant."
+  }
+ },
+ "mutation:stackoverflow_broken_link": {
+  "exit": [
+   0,
+   1
+  ],
+  "findings": [
+   {
+    "clause": "OKF-6.1-accept-broken-links",
+    "code": "W115",
+    "level": "warning",
+    "line": 76,
+    "message": "link target '../archive/badges.md' is not in the bundle (section 6.1)",
+    "path": "tables/badges.md"
+   }
+  ],
+  "renderings": {
+   "json": "{\n  \"bundle\": \"<root>\",\n  \"okf_version\": \"0.3\",\n  \"files_checked\": 32,\n  \"errors\": 0,\n  \"warnings\": 1,\n  \"info\": 0,\n  \"findings\": [\n    {\n      \"path\": \"tables/badges.md\",\n      \"line\": 76,\n      \"level\": \"warning\",\n      \"code\": \"W115\",\n      \"clause\": \"OKF-6.1-accept-broken-links\",\n      \"message\": \"link target '../archive/badges.md' is not in the bundle (section 6.1)\"\n    }\n  ]\n}",
+   "sarif": "{\n  \"$schema\": \"https://json.schemastore.org/sarif-2.1.0.json\",\n  \"version\": \"2.1.0\",\n  \"runs\": [\n    {\n      \"tool\": {\n        \"driver\": {\n          \"name\": \"knowledge\",\n          \"version\": \"0.2.0\",\n          \"informationUri\": \"https://github.com/sachncs/knowledge\",\n          \"rules\": [\n            {\n              \"id\": \"W115\",\n              \"helpUri\": \"https://github.com/open-knowledge-format/open-knowledge-format/blob/527e81aff55992be21507e97004286789126f88c/SPEC.md\"\n            }\n          ]\n        }\n      },\n      \"results\": [\n        {\n          \"ruleId\": \"W115\",\n          \"level\": \"warning\",\n          \"message\": {\n            \"text\": \"link target '../archive/badges.md' is not in the bundle (section 6.1)\"\n          },\n          \"locations\": [\n            {\n              \"physicalLocation\": {\n                \"artifactLocation\": {\n                  \"uri\": \"tables/badges.md\"\n                },\n                \"region\": {\n                  \"startLine\": 76\n                }\n              }\n            }\n          ],\n          \"properties\": {\n            \"clause\": \"OKF-6.1-accept-broken-links\"\n          }\n        }\n      ]\n    }\n  ]\n}",
+   "text": "tables/badges.md:76: warning W115 link target '../archive/badges.md' is not in the bundle (section 6.1)\n32 files checked: 0 errors, 1 warnings, 0 info. The bundle is conformant."
+  }
+ },
+ "mutation:strip_root_index_frontmatter": {
+  "exit": [
+   0,
+   1
+  ],
+  "findings": [
+   {
+    "clause": "OKF-8.1-declare-version",
+    "code": "W125",
+    "level": "warning",
+    "line": 1,
+    "message": "give the root index.md frontmatter with okf_version: \"0.3\" (section 8.1)",
+    "path": "index.md"
+   }
+  ],
+  "renderings": {
+   "json": "{\n  \"bundle\": \"<root>\",\n  \"okf_version\": null,\n  \"files_checked\": 17,\n  \"errors\": 0,\n  \"warnings\": 1,\n  \"info\": 0,\n  \"findings\": [\n    {\n      \"path\": \"index.md\",\n      \"line\": 1,\n      \"level\": \"warning\",\n      \"code\": \"W125\",\n      \"clause\": \"OKF-8.1-declare-version\",\n      \"message\": \"give the root index.md frontmatter with okf_version: \\\"0.3\\\" (section 8.1)\"\n    }\n  ]\n}",
+   "sarif": "{\n  \"$schema\": \"https://json.schemastore.org/sarif-2.1.0.json\",\n  \"version\": \"2.1.0\",\n  \"runs\": [\n    {\n      \"tool\": {\n        \"driver\": {\n          \"name\": \"knowledge\",\n          \"version\": \"0.2.0\",\n          \"informationUri\": \"https://github.com/sachncs/knowledge\",\n          \"rules\": [\n            {\n              \"id\": \"W125\",\n              \"helpUri\": \"https://github.com/open-knowledge-format/open-knowledge-format/blob/527e81aff55992be21507e97004286789126f88c/SPEC.md\"\n            }\n          ]\n        }\n      },\n      \"results\": [\n        {\n          \"ruleId\": \"W125\",\n          \"level\": \"warning\",\n          \"message\": {\n            \"text\": \"give the root index.md frontmatter with okf_version: \\\"0.3\\\" (section 8.1)\"\n          },\n          \"locations\": [\n            {\n              \"physicalLocation\": {\n                \"artifactLocation\": {\n                  \"uri\": \"index.md\"\n                },\n                \"region\": {\n                  \"startLine\": 1\n                }\n              }\n            }\n          ],\n          \"properties\": {\n            \"clause\": \"OKF-8.1-declare-version\"\n          }\n        }\n      ]\n    }\n  ]\n}",
+   "text": "index.md:1: warning W125 give the root index.md frontmatter with okf_version: \"0.3\" (section 8.1)\n17 files checked: 0 errors, 1 warnings, 0 info. The bundle is conformant."
+  }
+ },
+ "mutation:subdir_index_frontmatter": {
+  "exit": [
+   1,
+   1
+  ],
+  "findings": [
+   {
+    "clause": "OKF-8-subdir-index-no-frontmatter",
+    "code": "E004",
+    "level": "error",
+    "line": 1,
+    "message": "an index.md below the bundle root has no frontmatter (section 8)",
+    "path": "metrics/index.md"
+   }
+  ],
+  "renderings": {
+   "json": "{\n  \"bundle\": \"<root>\",\n  \"okf_version\": \"0.3\",\n  \"files_checked\": 17,\n  \"errors\": 1,\n  \"warnings\": 0,\n  \"info\": 0,\n  \"findings\": [\n    {\n      \"path\": \"metrics/index.md\",\n      \"line\": 1,\n      \"level\": \"error\",\n      \"code\": \"E004\",\n      \"clause\": \"OKF-8-subdir-index-no-frontmatter\",\n      \"message\": \"an index.md below the bundle root has no frontmatter (section 8)\"\n    }\n  ]\n}",
+   "sarif": "{\n  \"$schema\": \"https://json.schemastore.org/sarif-2.1.0.json\",\n  \"version\": \"2.1.0\",\n  \"runs\": [\n    {\n      \"tool\": {\n        \"driver\": {\n          \"name\": \"knowledge\",\n          \"version\": \"0.2.0\",\n          \"informationUri\": \"https://github.com/sachncs/knowledge\",\n          \"rules\": [\n            {\n              \"id\": \"E004\",\n              \"helpUri\": \"https://github.com/open-knowledge-format/open-knowledge-format/blob/527e81aff55992be21507e97004286789126f88c/SPEC.md\"\n            }\n          ]\n        }\n      },\n      \"results\": [\n        {\n          \"ruleId\": \"E004\",\n          \"level\": \"error\",\n          \"message\": {\n            \"text\": \"an index.md below the bundle root has no frontmatter (section 8)\"\n          },\n          \"locations\": [\n            {\n              \"physicalLocation\": {\n                \"artifactLocation\": {\n                  \"uri\": \"metrics/index.md\"\n                },\n                \"region\": {\n                  \"startLine\": 1\n                }\n              }\n            }\n          ],\n          \"properties\": {\n            \"clause\": \"OKF-8-subdir-index-no-frontmatter\"\n          }\n        }\n      ]\n    }\n  ]\n}",
+   "text": "metrics/index.md:1: error E004 an index.md below the bundle root has no frontmatter (section 8)\n17 files checked: 1 errors, 0 warnings, 0 info. The bundle is not conformant."
+  }
+ },
+ "mutation:superseded_without_deprecated": {
+  "exit": [
+   0,
+   1
+  ],
+  "findings": [
+   {
+    "clause": "OKF-5.4-superseded-only-deprecated",
+    "code": "W123",
+    "level": "warning",
+    "line": 10,
+    "message": "superseded_by has a meaning only with status: deprecated (section 5.4)",
+    "path": "metrics/gross-margin.md"
+   }
+  ],
+  "renderings": {
+   "json": "{\n  \"bundle\": \"<root>\",\n  \"okf_version\": \"0.3\",\n  \"files_checked\": 17,\n  \"errors\": 0,\n  \"warnings\": 1,\n  \"info\": 0,\n  \"findings\": [\n    {\n      \"path\": \"metrics/gross-margin.md\",\n      \"line\": 10,\n      \"level\": \"warning\",\n      \"code\": \"W123\",\n      \"clause\": \"OKF-5.4-superseded-only-deprecated\",\n      \"message\": \"superseded_by has a meaning only with status: deprecated (section 5.4)\"\n    }\n  ]\n}",
+   "sarif": "{\n  \"$schema\": \"https://json.schemastore.org/sarif-2.1.0.json\",\n  \"version\": \"2.1.0\",\n  \"runs\": [\n    {\n      \"tool\": {\n        \"driver\": {\n          \"name\": \"knowledge\",\n          \"version\": \"0.2.0\",\n          \"informationUri\": \"https://github.com/sachncs/knowledge\",\n          \"rules\": [\n            {\n              \"id\": \"W123\",\n              \"helpUri\": \"https://github.com/open-knowledge-format/open-knowledge-format/blob/527e81aff55992be21507e97004286789126f88c/SPEC.md\"\n            }\n          ]\n        }\n      },\n      \"results\": [\n        {\n          \"ruleId\": \"W123\",\n          \"level\": \"warning\",\n          \"message\": {\n            \"text\": \"superseded_by has a meaning only with status: deprecated (section 5.4)\"\n          },\n          \"locations\": [\n            {\n              \"physicalLocation\": {\n                \"artifactLocation\": {\n                  \"uri\": \"metrics/gross-margin.md\"\n                },\n                \"region\": {\n                  \"startLine\": 10\n                }\n              }\n            }\n          ],\n          \"properties\": {\n            \"clause\": \"OKF-5.4-superseded-only-deprecated\"\n          }\n        }\n      ]\n    }\n  ]\n}",
+   "text": "metrics/gross-margin.md:10: warning W123 superseded_by has a meaning only with status: deprecated (section 5.4)\n17 files checked: 0 errors, 1 warnings, 0 info. The bundle is conformant."
+  }
+ },
+ "mutation:two_fences_in_computation": {
+  "exit": [
+   0,
+   1
+  ],
+  "findings": [
+   {
+    "clause": "OKF-10.3-locate-computation",
+    "code": "W126",
+    "level": "warning",
+    "line": 1,
+    "message": "put exactly one fenced block in the Computation section; consumers use the first of 2 (section 10.3)",
+    "path": "computations/gross-margin-period.md"
+   }
+  ],
+  "renderings": {
+   "json": "{\n  \"bundle\": \"<root>\",\n  \"okf_version\": \"0.3\",\n  \"files_checked\": 17,\n  \"errors\": 0,\n  \"warnings\": 1,\n  \"info\": 0,\n  \"findings\": [\n    {\n      \"path\": \"computations/gross-margin-period.md\",\n      \"line\": 1,\n      \"level\": \"warning\",\n      \"code\": \"W126\",\n      \"clause\": \"OKF-10.3-locate-computation\",\n      \"message\": \"put exactly one fenced block in the Computation section; consumers use the first of 2 (section 10.3)\"\n    }\n  ]\n}",
+   "sarif": "{\n  \"$schema\": \"https://json.schemastore.org/sarif-2.1.0.json\",\n  \"version\": \"2.1.0\",\n  \"runs\": [\n    {\n      \"tool\": {\n        \"driver\": {\n          \"name\": \"knowledge\",\n          \"version\": \"0.2.0\",\n          \"informationUri\": \"https://github.com/sachncs/knowledge\",\n          \"rules\": [\n            {\n              \"id\": \"W126\",\n              \"helpUri\": \"https://github.com/open-knowledge-format/open-knowledge-format/blob/527e81aff55992be21507e97004286789126f88c/SPEC.md\"\n            }\n          ]\n        }\n      },\n      \"results\": [\n        {\n          \"ruleId\": \"W126\",\n          \"level\": \"warning\",\n          \"message\": {\n            \"text\": \"put exactly one fenced block in the Computation section; consumers use the first of 2 (section 10.3)\"\n          },\n          \"locations\": [\n            {\n              \"physicalLocation\": {\n                \"artifactLocation\": {\n                  \"uri\": \"computations/gross-margin-period.md\"\n                },\n                \"region\": {\n                  \"startLine\": 1\n                }\n              }\n            }\n          ],\n          \"properties\": {\n            \"clause\": \"OKF-10.3-locate-computation\"\n          }\n        }\n      ]\n    }\n  ]\n}",
+   "text": "computations/gross-margin-period.md:1: warning W126 put exactly one fenced block in the Computation section; consumers use the first of 2 (section 10.3)\n17 files checked: 0 errors, 1 warnings, 0 info. The bundle is conformant."
+  }
+ },
+ "mutation:underscored_number_title": {
+  "exit": [
+   0,
+   0
+  ],
+  "findings": [],
+  "renderings": {
+   "json": "{\n  \"bundle\": \"<root>\",\n  \"okf_version\": \"0.3\",\n  \"files_checked\": 17,\n  \"errors\": 0,\n  \"warnings\": 0,\n  \"info\": 0,\n  \"findings\": []\n}",
+   "sarif": "{\n  \"$schema\": \"https://json.schemastore.org/sarif-2.1.0.json\",\n  \"version\": \"2.1.0\",\n  \"runs\": [\n    {\n      \"tool\": {\n        \"driver\": {\n          \"name\": \"knowledge\",\n          \"version\": \"0.2.0\",\n          \"informationUri\": \"https://github.com/sachncs/knowledge\",\n          \"rules\": []\n        }\n      },\n      \"results\": []\n    }\n  ]\n}",
+   "text": "17 files checked: 0 errors, 0 warnings, 0 info. The bundle is conformant."
+  }
+ },
+ "mutation:unknown_key_without_prefix": {
+  "exit": [
+   0,
+   0
+  ],
+  "findings": [
+   {
+    "clause": "OKF-4.1-extension-prefix",
+    "code": "I203",
+    "level": "info",
+    "line": 1,
+    "message": "extension keys without the x- prefix: owner (section 4.1)",
+    "path": "metrics/gross-margin.md"
+   }
+  ],
+  "renderings": {
+   "json": "{\n  \"bundle\": \"<root>\",\n  \"okf_version\": \"0.3\",\n  \"files_checked\": 17,\n  \"errors\": 0,\n  \"warnings\": 0,\n  \"info\": 1,\n  \"findings\": [\n    {\n      \"path\": \"metrics/gross-margin.md\",\n      \"line\": 1,\n      \"level\": \"info\",\n      \"code\": \"I203\",\n      \"clause\": \"OKF-4.1-extension-prefix\",\n      \"message\": \"extension keys without the x- prefix: owner (section 4.1)\"\n    }\n  ]\n}",
+   "sarif": "{\n  \"$schema\": \"https://json.schemastore.org/sarif-2.1.0.json\",\n  \"version\": \"2.1.0\",\n  \"runs\": [\n    {\n      \"tool\": {\n        \"driver\": {\n          \"name\": \"knowledge\",\n          \"version\": \"0.2.0\",\n          \"informationUri\": \"https://github.com/sachncs/knowledge\",\n          \"rules\": [\n            {\n              \"id\": \"I203\",\n              \"helpUri\": \"https://github.com/open-knowledge-format/open-knowledge-format/blob/527e81aff55992be21507e97004286789126f88c/SPEC.md\"\n            }\n          ]\n        }\n      },\n      \"results\": [\n        {\n          \"ruleId\": \"I203\",\n          \"level\": \"note\",\n          \"message\": {\n            \"text\": \"extension keys without the x- prefix: owner (section 4.1)\"\n          },\n          \"locations\": [\n            {\n              \"physicalLocation\": {\n                \"artifactLocation\": {\n                  \"uri\": \"metrics/gross-margin.md\"\n                },\n                \"region\": {\n                  \"startLine\": 1\n                }\n              }\n            }\n          ],\n          \"properties\": {\n            \"clause\": \"OKF-4.1-extension-prefix\"\n          }\n        }\n      ]\n    }\n  ]\n}",
+   "text": "metrics/gross-margin.md:1: info I203 extension keys without the x- prefix: owner (section 4.1)\n17 files checked: 0 errors, 0 warnings, 1 info. The bundle is conformant."
+  }
+ },
+ "mutation:unknown_status": {
+  "exit": [
+   0,
+   1
+  ],
+  "findings": [
+   {
+    "clause": "OKF-5.4-absent-status-stable",
+    "code": "W105",
+    "level": "warning",
+    "line": 9,
+    "message": "status is draft, stable, or deprecated; consumers treat 'retired' as not current (section 5.4)",
+    "path": "metrics/gross-margin.md"
+   }
+  ],
+  "renderings": {
+   "json": "{\n  \"bundle\": \"<root>\",\n  \"okf_version\": \"0.3\",\n  \"files_checked\": 17,\n  \"errors\": 0,\n  \"warnings\": 1,\n  \"info\": 0,\n  \"findings\": [\n    {\n      \"path\": \"metrics/gross-margin.md\",\n      \"line\": 9,\n      \"level\": \"warning\",\n      \"code\": \"W105\",\n      \"clause\": \"OKF-5.4-absent-status-stable\",\n      \"message\": \"status is draft, stable, or deprecated; consumers treat 'retired' as not current (section 5.4)\"\n    }\n  ]\n}",
+   "sarif": "{\n  \"$schema\": \"https://json.schemastore.org/sarif-2.1.0.json\",\n  \"version\": \"2.1.0\",\n  \"runs\": [\n    {\n      \"tool\": {\n        \"driver\": {\n          \"name\": \"knowledge\",\n          \"version\": \"0.2.0\",\n          \"informationUri\": \"https://github.com/sachncs/knowledge\",\n          \"rules\": [\n            {\n              \"id\": \"W105\",\n              \"helpUri\": \"https://github.com/open-knowledge-format/open-knowledge-format/blob/527e81aff55992be21507e97004286789126f88c/SPEC.md\"\n            }\n          ]\n        }\n      },\n      \"results\": [\n        {\n          \"ruleId\": \"W105\",\n          \"level\": \"warning\",\n          \"message\": {\n            \"text\": \"status is draft, stable, or deprecated; consumers treat 'retired' as not current (section 5.4)\"\n          },\n          \"locations\": [\n            {\n              \"physicalLocation\": {\n                \"artifactLocation\": {\n                  \"uri\": \"metrics/gross-margin.md\"\n                },\n                \"region\": {\n                  \"startLine\": 9\n                }\n              }\n            }\n          ],\n          \"properties\": {\n            \"clause\": \"OKF-5.4-absent-status-stable\"\n          }\n        }\n      ]\n    }\n  ]\n}",
+   "text": "metrics/gross-margin.md:9: warning W105 status is draft, stable, or deprecated; consumers treat 'retired' as not current (section 5.4)\n17 files checked: 0 errors, 1 warnings, 0 info. The bundle is conformant."
+  }
+ },
+ "mutation:unparseable_stale_after": {
+  "exit": [
+   0,
+   1
+  ],
+  "findings": [
+   {
+    "clause": "OKF-5.5-unparseable-not-fresh",
+    "code": "W101",
+    "level": "warning",
+    "line": 10,
+    "message": "stale_after does not parse, so consumers never treat the concept as fresh (section 5.5); found 'next spring'",
+    "path": "metrics/gross-margin.md"
+   }
+  ],
+  "renderings": {
+   "json": "{\n  \"bundle\": \"<root>\",\n  \"okf_version\": \"0.3\",\n  \"files_checked\": 17,\n  \"errors\": 0,\n  \"warnings\": 1,\n  \"info\": 0,\n  \"findings\": [\n    {\n      \"path\": \"metrics/gross-margin.md\",\n      \"line\": 10,\n      \"level\": \"warning\",\n      \"code\": \"W101\",\n      \"clause\": \"OKF-5.5-unparseable-not-fresh\",\n      \"message\": \"stale_after does not parse, so consumers never treat the concept as fresh (section 5.5); found 'next spring'\"\n    }\n  ]\n}",
+   "sarif": "{\n  \"$schema\": \"https://json.schemastore.org/sarif-2.1.0.json\",\n  \"version\": \"2.1.0\",\n  \"runs\": [\n    {\n      \"tool\": {\n        \"driver\": {\n          \"name\": \"knowledge\",\n          \"version\": \"0.2.0\",\n          \"informationUri\": \"https://github.com/sachncs/knowledge\",\n          \"rules\": [\n            {\n              \"id\": \"W101\",\n              \"helpUri\": \"https://github.com/open-knowledge-format/open-knowledge-format/blob/527e81aff55992be21507e97004286789126f88c/SPEC.md\"\n            }\n          ]\n        }\n      },\n      \"results\": [\n        {\n          \"ruleId\": \"W101\",\n          \"level\": \"warning\",\n          \"message\": {\n            \"text\": \"stale_after does not parse, so consumers never treat the concept as fresh (section 5.5); found 'next spring'\"\n          },\n          \"locations\": [\n            {\n              \"physicalLocation\": {\n                \"artifactLocation\": {\n                  \"uri\": \"metrics/gross-margin.md\"\n                },\n                \"region\": {\n                  \"startLine\": 10\n                }\n              }\n            }\n          ],\n          \"properties\": {\n            \"clause\": \"OKF-5.5-unparseable-not-fresh\"\n          }\n        }\n      ]\n    }\n  ]\n}",
+   "text": "metrics/gross-margin.md:10: warning W101 stale_after does not parse, so consumers never treat the concept as fresh (section 5.5); found 'next spring'\n17 files checked: 0 errors, 1 warnings, 0 info. The bundle is conformant."
+  }
+ },
+ "mutation:unquote_okf_version": {
+  "exit": [
+   0,
+   1
+  ],
+  "findings": [
+   {
+    "clause": "OKF-4-quote-ambiguous-scalars",
+    "code": "W117",
+    "level": "warning",
+    "line": 1,
+    "message": "quote okf_version as a string, for example \"0.3\" (section 8.1); found 0.3",
+    "path": "index.md"
+   }
+  ],
+  "renderings": {
+   "json": "{\n  \"bundle\": \"<root>\",\n  \"okf_version\": \"0.3\",\n  \"files_checked\": 17,\n  \"errors\": 0,\n  \"warnings\": 1,\n  \"info\": 0,\n  \"findings\": [\n    {\n      \"path\": \"index.md\",\n      \"line\": 1,\n      \"level\": \"warning\",\n      \"code\": \"W117\",\n      \"clause\": \"OKF-4-quote-ambiguous-scalars\",\n      \"message\": \"quote okf_version as a string, for example \\\"0.3\\\" (section 8.1); found 0.3\"\n    }\n  ]\n}",
+   "sarif": "{\n  \"$schema\": \"https://json.schemastore.org/sarif-2.1.0.json\",\n  \"version\": \"2.1.0\",\n  \"runs\": [\n    {\n      \"tool\": {\n        \"driver\": {\n          \"name\": \"knowledge\",\n          \"version\": \"0.2.0\",\n          \"informationUri\": \"https://github.com/sachncs/knowledge\",\n          \"rules\": [\n            {\n              \"id\": \"W117\",\n              \"helpUri\": \"https://github.com/open-knowledge-format/open-knowledge-format/blob/527e81aff55992be21507e97004286789126f88c/SPEC.md\"\n            }\n          ]\n        }\n      },\n      \"results\": [\n        {\n          \"ruleId\": \"W117\",\n          \"level\": \"warning\",\n          \"message\": {\n            \"text\": \"quote okf_version as a string, for example \\\"0.3\\\" (section 8.1); found 0.3\"\n          },\n          \"locations\": [\n            {\n              \"physicalLocation\": {\n                \"artifactLocation\": {\n                  \"uri\": \"index.md\"\n                },\n                \"region\": {\n                  \"startLine\": 1\n                }\n              }\n            }\n          ],\n          \"properties\": {\n            \"clause\": \"OKF-4-quote-ambiguous-scalars\"\n          }\n        }\n      ]\n    }\n  ]\n}",
+   "text": "index.md:1: warning W117 quote okf_version as a string, for example \"0.3\" (section 8.1); found 0.3\n17 files checked: 0 errors, 1 warnings, 0 info. The bundle is conformant."
+  }
+ },
+ "mutation:unterminated_frontmatter": {
+  "exit": [
+   1,
+   1
+  ],
+  "findings": [
+   {
+    "clause": "OKF-4-yaml-1.2-mapping",
+    "code": "E002",
+    "level": "error",
+    "line": 1,
+    "message": "frontmatter does not parse as a YAML mapping: the closing --- line is missing (section 4)",
+    "path": "metrics/open.md"
+   }
+  ],
+  "renderings": {
+   "json": "{\n  \"bundle\": \"<root>\",\n  \"okf_version\": \"0.3\",\n  \"files_checked\": 18,\n  \"errors\": 1,\n  \"warnings\": 0,\n  \"info\": 0,\n  \"findings\": [\n    {\n      \"path\": \"metrics/open.md\",\n      \"line\": 1,\n      \"level\": \"error\",\n      \"code\": \"E002\",\n      \"clause\": \"OKF-4-yaml-1.2-mapping\",\n      \"message\": \"frontmatter does not parse as a YAML mapping: the closing --- line is missing (section 4)\"\n    }\n  ]\n}",
+   "sarif": "{\n  \"$schema\": \"https://json.schemastore.org/sarif-2.1.0.json\",\n  \"version\": \"2.1.0\",\n  \"runs\": [\n    {\n      \"tool\": {\n        \"driver\": {\n          \"name\": \"knowledge\",\n          \"version\": \"0.2.0\",\n          \"informationUri\": \"https://github.com/sachncs/knowledge\",\n          \"rules\": [\n            {\n              \"id\": \"E002\",\n              \"helpUri\": \"https://github.com/open-knowledge-format/open-knowledge-format/blob/527e81aff55992be21507e97004286789126f88c/SPEC.md\"\n            }\n          ]\n        }\n      },\n      \"results\": [\n        {\n          \"ruleId\": \"E002\",\n          \"level\": \"error\",\n          \"message\": {\n            \"text\": \"frontmatter does not parse as a YAML mapping: the closing --- line is missing (section 4)\"\n          },\n          \"locations\": [\n            {\n              \"physicalLocation\": {\n                \"artifactLocation\": {\n                  \"uri\": \"metrics/open.md\"\n                },\n                \"region\": {\n                  \"startLine\": 1\n                }\n              }\n            }\n          ],\n          \"properties\": {\n            \"clause\": \"OKF-4-yaml-1.2-mapping\"\n          }\n        }\n      ]\n    }\n  ]\n}",
+   "text": "metrics/open.md:1: error E002 frontmatter does not parse as a YAML mapping: the closing --- line is missing (section 4)\n18 files checked: 1 errors, 0 warnings, 0 info. The bundle is not conformant."
+  }
+ },
+ "mutation:usage_count_without_window": {
+  "exit": [
+   0,
+   1
+  ],
+  "findings": [
+   {
+    "clause": "OKF-5.1-source-needs-resource",
+    "code": "W109",
+    "level": "warning",
+    "line": 11,
+    "message": "sources[0].usage_count needs a usage_window that gives its period (section 5.1)",
+    "path": "metrics/revenue.md"
+   }
+  ],
+  "renderings": {
+   "json": "{\n  \"bundle\": \"<root>\",\n  \"okf_version\": \"0.3\",\n  \"files_checked\": 17,\n  \"errors\": 0,\n  \"warnings\": 1,\n  \"info\": 0,\n  \"findings\": [\n    {\n      \"path\": \"metrics/revenue.md\",\n      \"line\": 11,\n      \"level\": \"warning\",\n      \"code\": \"W109\",\n      \"clause\": \"OKF-5.1-source-needs-resource\",\n      \"message\": \"sources[0].usage_count needs a usage_window that gives its period (section 5.1)\"\n    }\n  ]\n}",
+   "sarif": "{\n  \"$schema\": \"https://json.schemastore.org/sarif-2.1.0.json\",\n  \"version\": \"2.1.0\",\n  \"runs\": [\n    {\n      \"tool\": {\n        \"driver\": {\n          \"name\": \"knowledge\",\n          \"version\": \"0.2.0\",\n          \"informationUri\": \"https://github.com/sachncs/knowledge\",\n          \"rules\": [\n            {\n              \"id\": \"W109\",\n              \"helpUri\": \"https://github.com/open-knowledge-format/open-knowledge-format/blob/527e81aff55992be21507e97004286789126f88c/SPEC.md\"\n            }\n          ]\n        }\n      },\n      \"results\": [\n        {\n          \"ruleId\": \"W109\",\n          \"level\": \"warning\",\n          \"message\": {\n            \"text\": \"sources[0].usage_count needs a usage_window that gives its period (section 5.1)\"\n          },\n          \"locations\": [\n            {\n              \"physicalLocation\": {\n                \"artifactLocation\": {\n                  \"uri\": \"metrics/revenue.md\"\n                },\n                \"region\": {\n                  \"startLine\": 11\n                }\n              }\n            }\n          ],\n          \"properties\": {\n            \"clause\": \"OKF-5.1-source-needs-resource\"\n          }\n        }\n      ]\n    }\n  ]\n}",
+   "text": "metrics/revenue.md:11: warning W109 sources[0].usage_count needs a usage_window that gives its period (section 5.1)\n17 files checked: 0 errors, 1 warnings, 0 info. The bundle is conformant."
+  }
+ },
+ "mutation:verification_older_than_generation": {
+  "exit": [
+   0,
+   0
+  ],
+  "findings": [
+   {
+    "clause": "OKF-5.3-current-events-only",
+    "code": "I204",
+    "level": "info",
+    "line": 7,
+    "message": "no verification is current: each verified event is older than generated.at, so consumers read the concept as unverified (section 5.3)",
+    "path": "metrics/gross-margin.md"
+   }
+  ],
+  "renderings": {
+   "json": "{\n  \"bundle\": \"<root>\",\n  \"okf_version\": \"0.3\",\n  \"files_checked\": 17,\n  \"errors\": 0,\n  \"warnings\": 0,\n  \"info\": 1,\n  \"findings\": [\n    {\n      \"path\": \"metrics/gross-margin.md\",\n      \"line\": 7,\n      \"level\": \"info\",\n      \"code\": \"I204\",\n      \"clause\": \"OKF-5.3-current-events-only\",\n      \"message\": \"no verification is current: each verified event is older than generated.at, so consumers read the concept as unverified (section 5.3)\"\n    }\n  ]\n}",
+   "sarif": "{\n  \"$schema\": \"https://json.schemastore.org/sarif-2.1.0.json\",\n  \"version\": \"2.1.0\",\n  \"runs\": [\n    {\n      \"tool\": {\n        \"driver\": {\n          \"name\": \"knowledge\",\n          \"version\": \"0.2.0\",\n          \"informationUri\": \"https://github.com/sachncs/knowledge\",\n          \"rules\": [\n            {\n              \"id\": \"I204\",\n              \"helpUri\": \"https://github.com/open-knowledge-format/open-knowledge-format/blob/527e81aff55992be21507e97004286789126f88c/SPEC.md\"\n            }\n          ]\n        }\n      },\n      \"results\": [\n        {\n          \"ruleId\": \"I204\",\n          \"level\": \"note\",\n          \"message\": {\n            \"text\": \"no verification is current: each verified event is older than generated.at, so consumers read the concept as unverified (section 5.3)\"\n          },\n          \"locations\": [\n            {\n              \"physicalLocation\": {\n                \"artifactLocation\": {\n                  \"uri\": \"metrics/gross-margin.md\"\n                },\n                \"region\": {\n                  \"startLine\": 7\n                }\n              }\n            }\n          ],\n          \"properties\": {\n            \"clause\": \"OKF-5.3-current-events-only\"\n          }\n        }\n      ]\n    }\n  ]\n}",
+   "text": "metrics/gross-margin.md:7: info I204 no verification is current: each verified event is older than generated.at, so consumers read the concept as unverified (section 5.3)\n17 files checked: 0 errors, 0 warnings, 1 info. The bundle is conformant."
+  }
+ },
+ "mutation:verified_missing_at": {
+  "exit": [
+   0,
+   1
+  ],
+  "findings": [
+   {
+    "clause": "OKF-5.2-verified-needs-by-and-at",
+    "code": "W104",
+    "level": "warning",
+    "line": 7,
+    "message": "verified[0] needs by and at; consumers ignore it (section 5.2)",
+    "path": "metrics/gross-margin.md"
+   }
+  ],
+  "renderings": {
+   "json": "{\n  \"bundle\": \"<root>\",\n  \"okf_version\": \"0.3\",\n  \"files_checked\": 17,\n  \"errors\": 0,\n  \"warnings\": 1,\n  \"info\": 0,\n  \"findings\": [\n    {\n      \"path\": \"metrics/gross-margin.md\",\n      \"line\": 7,\n      \"level\": \"warning\",\n      \"code\": \"W104\",\n      \"clause\": \"OKF-5.2-verified-needs-by-and-at\",\n      \"message\": \"verified[0] needs by and at; consumers ignore it (section 5.2)\"\n    }\n  ]\n}",
+   "sarif": "{\n  \"$schema\": \"https://json.schemastore.org/sarif-2.1.0.json\",\n  \"version\": \"2.1.0\",\n  \"runs\": [\n    {\n      \"tool\": {\n        \"driver\": {\n          \"name\": \"knowledge\",\n          \"version\": \"0.2.0\",\n          \"informationUri\": \"https://github.com/sachncs/knowledge\",\n          \"rules\": [\n            {\n              \"id\": \"W104\",\n              \"helpUri\": \"https://github.com/open-knowledge-format/open-knowledge-format/blob/527e81aff55992be21507e97004286789126f88c/SPEC.md\"\n            }\n          ]\n        }\n      },\n      \"results\": [\n        {\n          \"ruleId\": \"W104\",\n          \"level\": \"warning\",\n          \"message\": {\n            \"text\": \"verified[0] needs by and at; consumers ignore it (section 5.2)\"\n          },\n          \"locations\": [\n            {\n              \"physicalLocation\": {\n                \"artifactLocation\": {\n                  \"uri\": \"metrics/gross-margin.md\"\n                },\n                \"region\": {\n                  \"startLine\": 7\n                }\n              }\n            }\n          ],\n          \"properties\": {\n            \"clause\": \"OKF-5.2-verified-needs-by-and-at\"\n          }\n        }\n      ]\n    }\n  ]\n}",
+   "text": "metrics/gross-margin.md:7: warning W104 verified[0] needs by and at; consumers ignore it (section 5.2)\n17 files checked: 0 errors, 1 warnings, 0 info. The bundle is conformant."
+  }
+ },
+ "mutation:yes_as_status": {
+  "exit": [
+   0,
+   1
+  ],
+  "findings": [
+   {
+    "clause": "OKF-5.4-absent-status-stable",
+    "code": "W105",
+    "level": "warning",
+    "line": 9,
+    "message": "status is draft, stable, or deprecated; consumers treat 'yes' as not current (section 5.4)",
+    "path": "metrics/gross-margin.md"
+   }
+  ],
+  "renderings": {
+   "json": "{\n  \"bundle\": \"<root>\",\n  \"okf_version\": \"0.3\",\n  \"files_checked\": 17,\n  \"errors\": 0,\n  \"warnings\": 1,\n  \"info\": 0,\n  \"findings\": [\n    {\n      \"path\": \"metrics/gross-margin.md\",\n      \"line\": 9,\n      \"level\": \"warning\",\n      \"code\": \"W105\",\n      \"clause\": \"OKF-5.4-absent-status-stable\",\n      \"message\": \"status is draft, stable, or deprecated; consumers treat 'yes' as not current (section 5.4)\"\n    }\n  ]\n}",
+   "sarif": "{\n  \"$schema\": \"https://json.schemastore.org/sarif-2.1.0.json\",\n  \"version\": \"2.1.0\",\n  \"runs\": [\n    {\n      \"tool\": {\n        \"driver\": {\n          \"name\": \"knowledge\",\n          \"version\": \"0.2.0\",\n          \"informationUri\": \"https://github.com/sachncs/knowledge\",\n          \"rules\": [\n            {\n              \"id\": \"W105\",\n              \"helpUri\": \"https://github.com/open-knowledge-format/open-knowledge-format/blob/527e81aff55992be21507e97004286789126f88c/SPEC.md\"\n            }\n          ]\n        }\n      },\n      \"results\": [\n        {\n          \"ruleId\": \"W105\",\n          \"level\": \"warning\",\n          \"message\": {\n            \"text\": \"status is draft, stable, or deprecated; consumers treat 'yes' as not current (section 5.4)\"\n          },\n          \"locations\": [\n            {\n              \"physicalLocation\": {\n                \"artifactLocation\": {\n                  \"uri\": \"metrics/gross-margin.md\"\n                },\n                \"region\": {\n                  \"startLine\": 9\n                }\n              }\n            }\n          ],\n          \"properties\": {\n            \"clause\": \"OKF-5.4-absent-status-stable\"\n          }\n        }\n      ]\n    }\n  ]\n}",
+   "text": "metrics/gross-margin.md:9: warning W105 status is draft, stable, or deprecated; consumers treat 'yes' as not current (section 5.4)\n17 files checked: 0 errors, 1 warnings, 0 info. The bundle is conformant."
+  }
+ }
+}
