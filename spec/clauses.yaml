@@ -1,0 +1,426 @@
+# Normative clauses of OKF v0.3, one entry per requirement.
+#
+# Written by hand from spec/okf-v0.3/SPEC.md. Each clause has:
+#   id:      stable identifier, OKF-<section>-<slug>
+#   section: section of SPEC.md
+#   level:   MUST | MUST NOT | SHOULD | SHOULD NOT | MAY | RULE
+#            (RULE marks a definitional statement with no keyword that the
+#            conformance or trust outcome still depends on)
+#   role:    producer | consumer | bundle | validator
+#   scope:   in  -> at least one test in tests/conformance must cite it
+#            out -> deliberately not implemented; `why` says why
+#   text:    the requirement, paraphrased tightly
+#
+# tests/conformance/test_clause_coverage.py fails when an in-scope clause has
+# no test, or when a test cites an id that is not listed here.
+
+clauses:
+  # --- 3. Bundle structure -------------------------------------------------
+  - id: OKF-3.1-reserved-not-concept
+    section: "3.1"
+    level: MUST NOT
+    role: consumer
+    scope: in
+    text: Consumers do not treat index.md or log.md as concepts, whatever frontmatter they contain.
+  - id: OKF-3.1-reserved-not-produced
+    section: "3.1"
+    level: MUST NOT
+    role: producer
+    scope: in
+    text: Producers do not use index.md or log.md as concept filenames.
+  - id: OKF-3.2-concept-needs-type
+    section: "3.2"
+    level: RULE
+    role: consumer
+    scope: in
+    text: A non-reserved .md file is a concept only if its frontmatter has a non-empty type.
+  - id: OKF-3.2-warn-non-concept-md
+    section: "3.2"
+    level: SHOULD
+    role: validator
+    scope: in
+    text: Validators warn about .md files without frontmatter or without type.
+  - id: OKF-3.2-non-md-is-asset
+    section: "3.2"
+    level: RULE
+    role: consumer
+    scope: in
+    text: A file whose name does not end in .md is an asset, not a concept.
+  - id: OKF-3.2-dot-paths-excluded
+    section: "3.2"
+    level: RULE
+    role: consumer
+    scope: in
+    text: Files and directories whose names start with a dot are not part of the bundle.
+  - id: OKF-3.2-no-symlink-escape
+    section: "3.2"
+    level: RULE
+    role: consumer
+    scope: in
+    text: Consumers do not follow symbolic links that leave the bundle root.
+
+  # --- 4. Concept documents ------------------------------------------------
+  - id: OKF-4-starts-with-delimiter
+    section: "4"
+    level: MUST
+    role: producer
+    scope: in
+    text: A concept file starts with a line that is exactly ---.
+  - id: OKF-4-yaml-1.2-mapping
+    section: "4"
+    level: MUST
+    role: bundle
+    scope: in
+    text: Frontmatter parses as a YAML 1.2 mapping with the core schema.
+  - id: OKF-4-no-duplicate-keys
+    section: "4"
+    level: MUST NOT
+    role: producer
+    scope: in
+    text: Producers do not write duplicate keys; consumers may reject them.
+  - id: OKF-4-quote-ambiguous-scalars
+    section: "4"
+    level: SHOULD
+    role: producer
+    scope: in
+    text: Producers quote values that look like numbers or booleans.
+  - id: OKF-4-no-custom-tags
+    section: "4"
+    level: SHOULD NOT
+    role: producer
+    scope: in
+    text: Producers do not use custom YAML tags.
+  - id: OKF-4-minimal-reserialization
+    section: "4"
+    level: SHOULD NOT
+    role: producer
+    scope: in
+    text: A producer that modifies a file does not re-serialize values it did not change.
+  - id: OKF-4.1-accept-unknown-type
+    section: "4.1"
+    level: MUST
+    role: consumer
+    scope: in
+    text: Consumers accept unknown type values.
+  - id: OKF-4.1-type-only-is-conformant
+    section: "4.1"
+    level: RULE
+    role: consumer
+    scope: in
+    text: A concept with only type is fully conformant.
+  - id: OKF-4.1-accept-unknown-keys
+    section: "4.1"
+    level: MUST NOT
+    role: consumer
+    scope: in
+    text: Consumers do not reject documents that contain unknown keys, at any level.
+  - id: OKF-4.1-preserve-unknown-keys
+    section: "4.1"
+    level: MUST
+    role: producer
+    scope: in
+    text: A producer that modifies a file keeps the keys it does not know.
+  - id: OKF-4.1-extension-prefix
+    section: "4.1"
+    level: SHOULD
+    role: producer
+    scope: in
+    text: Producers name their own keys x-<producer>-<name>.
+  - id: OKF-4.2-footnote-attribution
+    section: "4.2"
+    level: RULE
+    role: producer
+    scope: in
+    text: Per-claim attribution uses a footnote whose label is a sources[].id, not a body citation list.
+
+  # --- 5. Provenance, trust, lifecycle -------------------------------------
+  - id: OKF-5-accept-timestamp-forms
+    section: "5"
+    level: MUST
+    role: consumer
+    scope: in
+    text: Consumers accept quoted and YAML-native timestamps, date-time with offset or date only (start of day UTC).
+  - id: OKF-5-reject-offsetless-datetime
+    section: "5"
+    level: RULE
+    role: consumer
+    scope: in
+    text: A date-time without an offset is not a valid timestamp.
+  - id: OKF-5-datetime-for-trust
+    section: "5"
+    level: SHOULD
+    role: producer
+    scope: in
+    text: Producers use the date-time form for generated.at and verified[].at.
+  - id: OKF-5.1-source-needs-resource
+    section: "5.1"
+    level: RULE
+    role: consumer
+    scope: in
+    text: A sources entry without resource is ignored.
+  - id: OKF-5.1-source-id-when-cited
+    section: "5.1"
+    level: SHOULD
+    role: producer
+    scope: in
+    text: A sources entry has an id when the body cites it.
+  - id: OKF-5.2-generated-by-required
+    section: "5.2"
+    level: RULE
+    role: consumer
+    scope: in
+    text: generated requires by.
+  - id: OKF-5.2-verified-needs-by-and-at
+    section: "5.2"
+    level: RULE
+    role: consumer
+    scope: in
+    text: A verified event without both by and at is ignored.
+  - id: OKF-5.2-verified-bare-mapping
+    section: "5.2"
+    level: MUST
+    role: consumer
+    scope: in
+    text: Consumers treat a bare verified mapping as a list with one item.
+  - id: OKF-5.2-trivial-edit-keeps-generated-at
+    section: "5.2"
+    level: RULE
+    role: producer
+    scope: in
+    text: A trivial edit (format, whitespace, link repair) does not change generated.at.
+  - id: OKF-5.3-current-events-only
+    section: "5.3"
+    level: MUST
+    role: consumer
+    scope: in
+    text: Trust tiers are calculated only from events whose at is at or after generated.at, or all events when generated is absent.
+  - id: OKF-5.3-tier-order
+    section: "5.3"
+    level: RULE
+    role: consumer
+    scope: in
+    text: No current event is unverified; only non-human current events is machine-confirmed; a current human event is human-reviewed.
+  - id: OKF-5.3-keep-history
+    section: "5.3"
+    level: RULE
+    role: producer
+    scope: in
+    text: Earlier verification events stay in the file as history.
+  - id: OKF-5.4-absent-status-stable
+    section: "5.4"
+    level: RULE
+    role: consumer
+    scope: in
+    text: An absent status means stable; an unknown status is not stable.
+  - id: OKF-5.4-superseded-only-deprecated
+    section: "5.4"
+    level: RULE
+    role: consumer
+    scope: in
+    text: superseded_by has a meaning only with status deprecated.
+  - id: OKF-5.4-follow-superseded
+    section: "5.4"
+    level: SHOULD
+    role: consumer
+    scope: in
+    text: Consumers that filter to current knowledge follow superseded_by to the replacement.
+  - id: OKF-5.4-retire-not-delete
+    section: "5.4"
+    level: RULE
+    role: producer
+    scope: in
+    text: To retire or move a concept, keep the file with status deprecated (and superseded_by when a replacement exists).
+  - id: OKF-5.5-stale-comparison
+    section: "5.5"
+    level: RULE
+    role: consumer
+    scope: in
+    text: A concept is stale when now >= stale_after.
+  - id: OKF-5.5-no-invented-stale-after
+    section: "5.5"
+    level: RULE
+    role: producer
+    scope: in
+    text: Producers omit stale_after when no review date is known.
+  - id: OKF-5.5-unparseable-not-fresh
+    section: "5.5"
+    level: MUST NOT
+    role: consumer
+    scope: in
+    text: Consumers do not treat an unparseable stale_after as fresh.
+
+  # --- 6. Links and paths --------------------------------------------------
+  - id: OKF-6-resolve-both-forms
+    section: "6"
+    level: MUST
+    role: consumer
+    scope: in
+    text: Consumers resolve both root-relative (/x) and file-relative (x) forms.
+  - id: OKF-6-scheme-is-external
+    section: "6"
+    level: RULE
+    role: consumer
+    scope: in
+    text: A value with a URI scheme is an absolute URL.
+  - id: OKF-6-no-read-outside-root
+    section: "6"
+    level: MUST NOT
+    role: consumer
+    scope: in
+    text: Consumers do not read values that resolve outside the bundle root from the file system.
+  - id: OKF-6-percent-encoding
+    section: "6"
+    level: MUST
+    role: producer
+    scope: in
+    text: Link targets and path values with spaces or reserved characters are percent-encoded.
+  - id: OKF-6.1-accept-broken-links
+    section: "6.1"
+    level: MUST
+    role: consumer
+    scope: in
+    text: Consumers accept broken links.
+  - id: OKF-6.1-only-markdown-links
+    section: "6.1"
+    level: RULE
+    role: consumer
+    scope: in
+    text: Only [text](target) and reference-style links are links; wikilinks are not.
+  - id: OKF-6.2-v02-root-fallback
+    section: "6.2"
+    level: MAY
+    role: consumer
+    scope: in
+    text: For bundles declaring okf_version 0.2 or earlier (or none), a bare path field that does not resolve from its file may resolve from the root.
+
+  # --- 7. Actors -----------------------------------------------------------
+  - id: OKF-7-actor-forms
+    section: "7"
+    level: RULE
+    role: consumer
+    scope: in
+    text: An actor is <producer>/<version> or <scheme>:<id>.
+  - id: OKF-7-unknown-scheme-non-human
+    section: "7"
+    level: MUST
+    role: consumer
+    scope: in
+    text: Consumers accept unknown schemes and treat them as non-human.
+  - id: OKF-7-human-scheme-for-people
+    section: "7"
+    level: MUST
+    role: producer
+    scope: in
+    text: Producers use human:<id> for content a person wrote or confirmed, and only then.
+
+  # --- 8. Index files ------------------------------------------------------
+  - id: OKF-8-subdir-index-no-frontmatter
+    section: "8"
+    level: RULE
+    role: bundle
+    scope: in
+    text: An index.md below the bundle root has no frontmatter.
+  - id: OKF-8-entry-description
+    section: "8"
+    level: SHOULD
+    role: producer
+    scope: in
+    text: Index entries include the linked concept's description.
+  - id: OKF-8.1-keep-root-frontmatter
+    section: "8.1"
+    level: MUST
+    role: producer
+    scope: in
+    text: A producer that regenerates the root index.md keeps its existing frontmatter.
+  - id: OKF-8.1-declare-version
+    section: "8.1"
+    level: SHOULD
+    role: producer
+    scope: in
+    text: Producers put a root index.md with okf_version in each bundle.
+
+  # --- 9. Log files --------------------------------------------------------
+  - id: OKF-9-date-headings
+    section: "9"
+    level: MUST
+    role: bundle
+    scope: in
+    text: log.md date headings use YYYY-MM-DD.
+  - id: OKF-9-no-frontmatter
+    section: "9"
+    level: RULE
+    role: bundle
+    scope: in
+    text: log.md has no frontmatter.
+
+  # --- 10. Attested computations -------------------------------------------
+  - id: OKF-10.2-runtime-required
+    section: "10.2"
+    level: RULE
+    role: validator
+    scope: in
+    text: An Attested Computation requires runtime.
+  - id: OKF-10.2-no-attested-without-runtime-attester
+    section: "10.2"
+    level: MUST NOT
+    role: consumer
+    scope: in
+    text: Consumers do not show a value as attested when the concept has no runtime or no attester.
+  - id: OKF-10.3-locate-computation
+    section: "10.3"
+    level: MUST
+    role: consumer
+    scope: in
+    text: The computation is the computation file, else the first fenced block in the Computation section; when missing, the concept is not attestable.
+  - id: OKF-10.3-agent-no-edit-computation
+    section: "10.3"
+    level: MUST NOT
+    role: producer
+    scope: in
+    text: An agent supplies only parameter values; it does not write or edit the computation.
+  - id: OKF-10.5-runtime-protocol
+    section: "10.5"
+    level: RULE
+    role: consumer
+    scope: out
+    why: Informative section; the receipt and verdict wire formats are deferred to a later OKF version (12.2). knowledge does not run computations.
+
+  # --- 11. Conformance -----------------------------------------------------
+  - id: OKF-11.2-empty-is-absent
+    section: "11.2"
+    level: RULE
+    role: consumer
+    scope: in
+    text: A null value, an empty string, and an empty list are the same as an absent key.
+  - id: OKF-11.2-single-item-list
+    section: "11.2"
+    level: MUST
+    role: consumer
+    scope: in
+    text: Where a field is a list, one item is accepted as a one-item list; a scalar tags value is not split at commas.
+  - id: OKF-11.2-keep-unknown-vocabulary
+    section: "11.2"
+    level: RULE
+    role: consumer
+    scope: in
+    text: A defined key with an out-of-vocabulary value keeps the value and may warn.
+  - id: OKF-11.2-no-reject-bundle
+    section: "11.2"
+    level: MUST NOT
+    role: consumer
+    scope: in
+    text: Consumers do not reject a bundle for missing optional fields, unknown types, unknown extension keys, broken links, or missing index.md files.
+
+  # --- 12. Versioning ------------------------------------------------------
+  - id: OKF-12-best-effort-unknown-version
+    section: "12"
+    level: SHOULD
+    role: consumer
+    scope: in
+    text: A consumer that does not know the declared version tries best-effort consumption.
+  - id: OKF-B-legacy-timestamp
+    section: "B.1"
+    level: MAY
+    role: consumer
+    scope: in
+    text: When generated is absent, consumers may use a legacy v0.1 timestamp.
