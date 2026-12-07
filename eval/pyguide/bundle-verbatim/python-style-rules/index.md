@@ -6,7 +6,7 @@
 * [Indentation](indentation.md) - Indent your code blocks with 4 spaces.
 * [Blank Lines](blank-lines.md) - Two blank lines between top-level definitions, be they function or class definitions.
 * [Whitespace](whitespace.md) - Follow standard typographic rules for the use of spaces around punctuation.
-* [Shebang Line](shebang-line.md) - Most.py files do not need to start with a #! line.
+* [Shebang Line](shebang-line.md) - Most .py files do not need to start with a #! line.
 * [Comments and Docstrings](comments-and-docstrings.md) - Be sure to use the right style for module, function, method docstrings and inline comments.
 * [Strings](strings.md) - Use an f-string, the % operator, or the format method for formatting strings, even when the parameters are all strings.
 * [Files, Sockets, and similar Stateful Resources](files-sockets-and-similar-stateful-resources.md) - Explicitly close files and sockets when done with them.
