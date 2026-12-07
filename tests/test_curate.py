@@ -241,9 +241,7 @@ def test_status_has_no_current_version_for_a_retired_concept(tmp_path: Path) -> 
 
 
 def test_deprecate_logs_and_marks_the_index(tmp_path: Path) -> None:
-    write(
-        tmp_path, {"index.md": ROOT_INDEX + "\n* [Plain](plain.md)\n", "plain.md": concept_text()}
-    )
+    write(tmp_path, {"index.md": ROOT_INDEX + "\n* [Tabs](plain.md)\n", "plain.md": concept_text()})
 
     Curator(tmp_path, now=NOW).deprecate("plain")
 
