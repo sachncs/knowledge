@@ -16,8 +16,9 @@ from typing import Any
 
 from ruamel.yaml import YAML
 from ruamel.yaml.comments import CommentedMap, CommentedSeq
-from ruamel.yaml.constructor import DuplicateKeyError
+from ruamel.yaml.constructor import DuplicateKeyError, RoundTripConstructor
 from ruamel.yaml.error import YAMLError
+from ruamel.yaml.nodes import ScalarNode
 from ruamel.yaml.scalarstring import DoubleQuotedScalarString
 
 DELIMITER = "---"
@@ -30,6 +31,51 @@ AMBIGUOUS_SCALAR = re.compile(
     r"|y|Y|yes|Yes|YES|n|N|no|No|NO|true|True|TRUE|false|False|FALSE"
     r"|on|On|ON|off|Off|OFF|null|Null|NULL|~"
     r"|\d{4}-\d{2}-\d{2}(?:[Tt ].*)?)$"
+)
+
+
+CORE_INT = re.compile(r"^(?:[-+]?[0-9]+|0o[0-7]+|0x[0-9a-fA-F]+)$")
+CORE_FLOAT = re.compile(
+    r"^(?:[-+]?(?:\.[0-9]+|[0-9]+(?:\.[0-9]*)?)(?:[eE][-+]?[0-9]+)?"
+    r"|[-+]?\.(?:inf|Inf|INF)|\.(?:nan|NaN|NAN))$"
+)
+
+
+class CoreSchemaConstructor(RoundTripConstructor):
+    """Builds values by the YAML 1.2 core schema, which SPEC.md §4 requires.
+
+    ruamel's round-trip loader goes beyond the core schema: it builds
+    timestamps and accepts ``1_000`` as an integer. Under the core schema
+    both are plain strings, so a title such as ``2026-05-22`` stays text.
+    """
+
+    def construct_core_timestamp(self, node: ScalarNode) -> Any:
+        """Keeps an implicit timestamp as the string it was written as."""
+        return self.construct_scalar(node)
+
+    def construct_core_int(self, node: ScalarNode) -> Any:
+        """Builds an int only for core-schema integer forms."""
+        text = str(self.construct_scalar(node))
+        if CORE_INT.match(text):
+            return super().construct_yaml_int(node)
+        return text
+
+    def construct_core_float(self, node: ScalarNode) -> Any:
+        """Builds a float only for core-schema float forms."""
+        text = str(self.construct_scalar(node))
+        if CORE_FLOAT.match(text):
+            return super().construct_yaml_float(node)
+        return text
+
+
+CoreSchemaConstructor.add_constructor(
+    "tag:yaml.org,2002:timestamp", CoreSchemaConstructor.construct_core_timestamp
+)
+CoreSchemaConstructor.add_constructor(
+    "tag:yaml.org,2002:int", CoreSchemaConstructor.construct_core_int
+)
+CoreSchemaConstructor.add_constructor(
+    "tag:yaml.org,2002:float", CoreSchemaConstructor.construct_core_float
 )
 
 
@@ -47,6 +93,7 @@ class FrontmatterState(enum.Enum):
 def yaml_engine() -> YAML:
     """Returns a ruamel engine configured for OKF frontmatter."""
     engine = YAML(typ="rt")
+    engine.Constructor = CoreSchemaConstructor
     engine.version = (1, 2)
     engine.preserve_quotes = True
     engine.allow_duplicate_keys = False
@@ -122,6 +169,7 @@ class Document:
         for key, value in frontmatter.items():
             document.set(key, value)
         document.body = body
+        document.body_dirty = True
         return document
 
     def parse(self) -> None:

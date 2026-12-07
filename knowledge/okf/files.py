@@ -36,6 +36,19 @@ if TYPE_CHECKING:
 ATTESTED_COMPUTATION = "Attested Computation"
 SPDX_PATTERN = re.compile(r"^[A-Za-z0-9.+-]+( (AND|OR|WITH) [A-Za-z0-9.+-]+)*$")
 LOG_DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+
+
+def is_calendar_date(text: str) -> bool:
+    """Whether text is a real ``YYYY-MM-DD`` date (§9)."""
+    if not LOG_DATE.match(text):
+        return False
+    try:
+        dt.date.fromisoformat(text)
+    except ValueError:
+        return False
+    return True
+
+
 KNOWN_KEYS = frozenset(
     {
         "type",
@@ -267,17 +280,18 @@ class LogFile(MarkdownFile):
         if self.document.has_frontmatter:
             findings.error("E006", "OKF-9-no-frontmatter", "log.md has no frontmatter (section 9)")
         dates: list[tuple[int, str]] = []
-        for number, line in enumerate(self.document.text.splitlines(), start=1):
-            if not line.startswith("## "):
+        offset = self.document.body_line
+        for heading in Body(self.document.body).headings:
+            if heading.level != 2:
                 continue
-            heading = line[3:].strip()
-            if LOG_DATE.match(heading):
-                dates.append((number, heading))
+            number = heading.line + offset
+            if is_calendar_date(heading.text):
+                dates.append((number, heading.text))
             else:
                 findings.error(
                     "E005",
                     "OKF-9-date-headings",
-                    f"a log.md date heading must be YYYY-MM-DD (section 9); found {heading!r}",
+                    f"a log.md date heading must be YYYY-MM-DD (section 9); found {heading.text!r}",
                     number,
                 )
         for (_, newer), (number, older) in zip(dates, dates[1:], strict=False):
@@ -336,11 +350,12 @@ class Concept(MarkdownFile):
 
     @property
     def generated_at(self) -> dt.datetime | None:
-        """``generated.at``, or the legacy v0.1 ``timestamp`` (Appendix B)."""
+        """``generated.at``; in bundles declaring 0.2 or earlier (or nothing),
+        the legacy v0.1 ``timestamp`` when ``generated`` is absent (§12.1)."""
         generated = self.document.get("generated")
         if isinstance(generated, dict) and not is_blank(generated.get("by")):
             return Timestamp.parse(generated.get("at"))
-        if is_blank(generated):
+        if is_blank(generated) and self.bundle.allows_root_fallback:
             return Timestamp.parse(self.document.get("timestamp"))
         return None
 
@@ -446,7 +461,7 @@ class Concept(MarkdownFile):
         """Warns about defined string keys that parsed as another type."""
         for key in ("type", "title", "description", "status"):
             value = self.document.get(key)
-            if value is not None and not isinstance(value, str):
+            if not is_blank(value) and not isinstance(value, str):
                 findings.warn(
                     "W117",
                     "OKF-4-quote-ambiguous-scalars",

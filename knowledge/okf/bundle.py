@@ -135,7 +135,8 @@ class Bundle:
 
     @property
     def allows_root_fallback(self) -> bool:
-        """Whether the v0.2 root fallback applies (§6.2, §12.1)."""
+        """Whether pre-v0.3 fallbacks apply: the v0.2 root fallback (§6.2) and
+        the v0.1 ``timestamp`` (Appendix B), per §12.1."""
         declared = self.version_tuple
         return declared is None or declared <= (0, 2)
 
@@ -165,7 +166,11 @@ class Bundle:
             return Resolution("found", candidate)
         if field and self.allows_root_fallback and not clean.startswith("/"):
             alternative = Path(os.path.normpath(self.root / clean))
-            if self.contains(alternative) and alternative.exists():
+            if (
+                self.contains(alternative)
+                and alternative.exists()
+                and self.contains(alternative.resolve())
+            ):
                 return Resolution("fallback", alternative)
         return Resolution("missing")
 
