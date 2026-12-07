@@ -10,7 +10,7 @@ export interface Props {
 
 const {
   title = "knowledge — LLM-powered OKF bundle creation",
-  description = "An alpha Python SDK that extracts heading-level concepts from URLs and local HTML or Markdown files into linked Markdown bundles.",
+  description = "A Python tool that compiles documents into OKF v0.3 knowledge bundles with quote-checked provenance, lints bundles against the spec, and keeps them current without overwriting human edits.",
   ogImage = "/og-image.png",
 } = Astro.props;
 
@@ -76,7 +76,7 @@ const ogURL = new URL(`${basePath}${ogImage}`, baseURL).toString();
         operatingSystem: "Linux, macOS, Windows",
         description,
         url: canonicalURL,
-        softwareVersion: "0.1.0",
+        softwareVersion: "0.2.0",
         license: "https://opensource.org/licenses/MIT",
         author: {
           "@type": "Person",

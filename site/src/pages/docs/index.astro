@@ -11,12 +11,12 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 const docs = `${base}/docs`;
 ---
 
-<DocsLayout frontmatter={{ title: "Documentation", description: "Guides, tutorials, and reference for knowledge, the SDK and CLI for linked Markdown bundles." }} headings={headings}>
+<DocsLayout frontmatter={{ title: "Documentation", description: "Guides, tutorials, and reference for knowledge, the CLI and Python API that compile, lint, and curate OKF v0.3 bundles." }} headings={headings}>
   <section class="docs-hero">
     <div class="hero-copy">
       <p class="eyebrow">KNOWLEDGE / DOCUMENTATION</p>
       <h1>Make your docs work like a knowledge base.</h1>
-      <p class="hero-lede">Start with a source. Extract useful concepts into a linked Markdown bundle you can review, maintain, and version.</p>
+      <p class="hero-lede">Start with a source. Compile it into an OKF v0.3 bundle of linked Markdown concepts, check it against the spec, and keep it in step with the source as it changes.</p>
       <div class="hero-actions"><a class="button button-primary" href={`${docs}/getting-started/`}>Get started <span aria-hidden="true">→</span></a><a class="button button-secondary" href={`${docs}/cli/`}>Browse the CLI</a></div>
     </div>
     <aside class="bundle-card" aria-label="Example knowledge bundle">
@@ -34,24 +34,24 @@ const docs = `${base}/docs`;
     </aside>
   </section>
 
-  <div class="release-row"><a href={`${base}/`}>← Product home</a><span>Alpha release · v0.1.0</span></div>
+  <div class="release-row"><a href={`${base}/`}>← Product home</a><span>Alpha release · v0.2.0</span></div>
 
   <section class="link-section" id="start-here">
-    <div class="section-heading"><p class="eyebrow">01 / START HERE</p><h2>Make your first bundle.</h2><p>Install the SDK, choose a model provider, and run your first extraction.</p></div>
+    <div class="section-heading"><p class="eyebrow">01 / START HERE</p><h2>Make your first bundle.</h2><p>Install the package, build a bundle offline with no API key, and lint it.</p></div>
     <div class="guide-grid guide-grid-three">
-      <a class="guide-card" href={`${docs}/getting-started/`}><span class="card-index">01</span><strong>Getting started <span aria-hidden="true">↗</span></strong><small>Install, configure, and create a bundle.</small></a>
-      <a class="guide-card" href={`${docs}/concepts/`}><span class="card-index">02</span><strong>Core concepts <span aria-hidden="true">↗</span></strong><small>See how source sections become linked concepts.</small></a>
-      <a class="guide-card" href={`${docs}/tutorials/`}><span class="card-index">03</span><strong>Tutorials <span aria-hidden="true">↗</span></strong><small>Follow workflows from source to update.</small></a>
+      <a class="guide-card" href={`${docs}/getting-started/`}><span class="card-index">01</span><strong>Getting started <span aria-hidden="true">↗</span></strong><small>Install, build, lint, and review a bundle.</small></a>
+      <a class="guide-card" href={`${docs}/concepts/`}><span class="card-index">02</span><strong>Core concepts <span aria-hidden="true">↗</span></strong><small>Concept ids, provenance, trust tiers, and the merge rules.</small></a>
+      <a class="guide-card" href={`${docs}/tutorials/`}><span class="card-index">03</span><strong>Tutorials <span aria-hidden="true">↗</span></strong><small>Build, update, review, and retire concepts.</small></a>
     </div>
   </section>
 
   <section class="link-section" id="reference">
     <div class="section-heading"><p class="eyebrow">02 / REFERENCE</p><h2>Look up a detail.</h2></div>
     <div class="guide-grid guide-grid-two">
-      <a class="guide-card compact" href={`${docs}/cli/`}><strong>CLI reference <span aria-hidden="true">↗</span></strong><small>Commands, flags, and examples.</small></a>
-      <a class="guide-card compact" href={`${docs}/api/`}><strong>Python API <span aria-hidden="true">↗</span></strong><small>Classes and functions in the SDK.</small></a>
-      <a class="guide-card compact" href={`${docs}/configuration/`}><strong>Configuration <span aria-hidden="true">↗</span></strong><small>Providers, credentials, and settings.</small></a>
-      <a class="guide-card compact" href={`${docs}/architecture/`}><strong>Architecture <span aria-hidden="true">↗</span></strong><small>How reading, extraction, and writing fit.</small></a>
+      <a class="guide-card compact" href={`${docs}/cli/`}><strong>CLI reference <span aria-hidden="true">↗</span></strong><small>Commands, options, and exit status.</small></a>
+      <a class="guide-card compact" href={`${docs}/api/`}><strong>Python API <span aria-hidden="true">↗</span></strong><small>The Knowledge class and its result types.</small></a>
+      <a class="guide-card compact" href={`${docs}/configuration/`}><strong>Configuration <span aria-hidden="true">↗</span></strong><small>Models, credentials, the cache, CI, and pre-commit.</small></a>
+      <a class="guide-card compact" href={`${docs}/architecture/`}><strong>Architecture <span aria-hidden="true">↗</span></strong><small>How sectioning, extraction, merging, and linting fit.</small></a>
     </div>
   </section>
 
@@ -61,10 +61,10 @@ const docs = `${base}/docs`;
   </section>
 
   <section class="quickstart" id="quick-start">
-    <div><p class="eyebrow">QUICK START</p><h2>Ready to try it?</h2><p>Install the package, set a provider key, and point it at a documentation page.</p></div>
+    <div><p class="eyebrow">QUICK START</p><h2>Ready to try it?</h2><p>Install the package, build a bundle offline, and lint it. Drop --offline to draft each concept with a model.</p></div>
     <pre><code>pip install knowledge
-export OPENAI_API_KEY="your-api-key"
-knowledge create https://example.com/docs.html ./docs-bundle</code></pre>
+knowledge build pyguide.md ./pyguide --offline
+knowledge lint ./pyguide</code></pre>
   </section>
 </DocsLayout>
 

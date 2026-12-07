@@ -152,7 +152,7 @@ Shows what a consumer would conclude about each concept.
 $ knowledge status pyguide/
 CONCEPT                                        TIER               FRESHNESS  STATUS      ATTESTABLE
 python-language-rules/conditional-expressions  machine-confirmed  unknown    deprecated  no -> python-language-rules/ternary-expressions
-python-language-rules/lambda-functions         machine-confirmed  unknown    deprecated  no
+python-language-rules/lambda-functions         machine-confirmed  unknown    deprecated  no -> (no current version)
 python-language-rules/ternary-expressions      machine-confirmed  unknown    stable      no
 python-style-rules/naming                      human-reviewed     unknown    stable      no
 ```

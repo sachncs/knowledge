@@ -125,7 +125,7 @@ from `<a id="...">` / `<a name="...">` lines directly above a Markdown
 heading. Plain Markdown headings get no fragment.
 
 For a local source without `--source-url`, `resource` is a path relative to
-the bundle root. Prefer `--source-url` so the bundle points at the published
+the concept file's directory (§6), for example `../../pyguide.md#naming`. Prefer `--source-url` so the bundle points at the published
 document.
 
 ## Quote-checked verification
