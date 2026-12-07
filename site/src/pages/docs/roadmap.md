@@ -4,35 +4,43 @@ layout: ../../layouts/DocsLayout.astro
 
 # Roadmap
 
-## v0.1.0 — Current (pre-release)
+## Done
 
-- Core Pydantic models: `Concept`, `KnowledgeGraph` (frozen/immutable).
-- OKF v0.1 bundle serializer (`BundleSerializer`) with YAML frontmatter,
-  tag-based subdirectory grouping, and structural validation.
-- LLM-powered extraction (`LLMExtractor`) via litellm with HTML/Markdown
-  heading splitting.
-- Resilient URL fetching with retries, size limits, and charset detection.
-- `Knowledge` SDK class (create, create_bundle, update, remove).
-- CLI (`knowledge` command) with create, update, remove subcommands.
-- Bundle validation (link resolution, orphan detection, absolute URL skipping).
-- Concept ID slug validation (`^[a-z][a-z0-9-]*$`).
-- Test suite: 66+ tests.
-- GitHub Actions CI (ruff, mypy, pytest with coverage, build).
-- MkDocs documentation skeleton.
-- Architecture Decision Records (ADR-001, ADR-002).
+### v0.2.0: OKF v0.3 compiler and linter
 
-## v0.2.0 — Planned
+- Compiler (`build`, `update`) with deterministic sectioning, heading-path
+  concept ids, `sources`, `generated`, and quote-checked verification.
+- Merge on update: unchanged sections are left alone, hand edits become
+  conflicts, removed sections are deprecated, unknown keys are kept.
+- Linter (`lint`) with upstream-compatible finding codes, clause ids, and
+  text, JSON, and SARIF output.
+- Curation commands: `status`, `verify`, `deprecate`, `migrate`.
+- Offline verbatim extractor and a replayable draft cache.
+- GitHub Action and pre-commit hooks.
+- Conformance tests per spec clause, a differential test against upstream
+  `validate.py`, property tests, and a history replay.
 
-- Property-based testing (Hypothesis).
-- PDF source reader.
-- Configurable pass ordering.
-- Expanded bundle validation (description non-empty, glossary completeness,
-  cross-reference consistency).
-- Community-contributed features and bugfixes.
+### v0.1.0
 
-## v1.0.0 — Stable Release
+- First release: OKF v0.1 bundles from a single LLM pass. Replaced by v0.2.0.
 
-- Stable public API (semver 1.0).
-- PyPI release with automated publishing workflow.
-- Comprehensive user documentation with tutorials.
-- Benchmark regression tracking.
+## Next
+
+These were deliberately left out of v0.2.0 (see ADR-003).
+
+- **PDF sources.** Read PDF documents in addition to Markdown and HTML, with
+  stable section anchors for `sources[].resource`.
+- **More providers, tested.** Any litellm model id works today, but only the
+  Anthropic default and the offline extractor are exercised in the evaluation.
+  Add recorded evaluations for other providers and local models.
+- **Typed relations.** OKF v0.3 defers typed relationships between concepts
+  (§12.2). Experiment with them under `x-knowledge-*` extension keys and
+  follow the spec if it adds them.
+- **Attestation executor.** `knowledge` lints Attested Computation concepts
+  (§10) but does not run them. A runtime that executes a computation and
+  records an attester event is future work.
+
+## Later
+
+- v1.0: a stable public API under semantic versioning, after the OKF spec
+  itself reaches 1.0.

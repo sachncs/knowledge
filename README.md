@@ -1,325 +1,254 @@
 <p align="center">
   <h1 align="center">knowledge</h1>
-  <p align="center">LLM-powered OKF bundle creation from documentation sources.</p>
+  <p align="center">Compile, lint, and curate OKF v0.3 knowledge bundles with verified provenance.</p>
   <p align="center">
-    <a href="#installation"><img src="https://img.shields.io/badge/python-3.12%20%7C%203.13-blue" alt="Python"></a>
+    <a href="#install"><img src="https://img.shields.io/badge/python-3.12%20%7C%203.13-blue" alt="Python"></a>
     <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green" alt="License"></a>
     <a href="https://github.com/sachncs/knowledge/actions"><img src="https://img.shields.io/github/actions/workflow/status/sachncs/knowledge/ci.yml?branch=master" alt="CI"></a>
     <a href="https://pypi.org/project/knowledge/"><img src="https://img.shields.io/pypi/v/knowledge" alt="PyPI"></a>
-    <a href="https://github.com/sachncs/knowledge/stargazers"><img src="https://img.shields.io/github/stars/sachncs/knowledge" alt="Stars"></a>
     <a href="SECURITY.md"><img src="https://img.shields.io/badge/security-policy-blue" alt="Security"></a>
     <a href="https://sachncs.github.io/knowledge/"><img src="https://img.shields.io/badge/site-sachncs.github.io%2Fknowledge-indigo" alt="Site"></a>
   </p>
 </p>
 
-**knowledge** is a Python SDK that downloads a URL (or reads a local file),
-splits the document into sections by headings, sends each section to an LLM
-for structured concept extraction, and writes the results as an
-[**OKF v0.1**](https://sachncs.github.io/knowledge/decisions/0002-okf-v0-1-bundle-format/)
-directory bundle.
+`knowledge` turns a Markdown or HTML document into an
+[Open Knowledge Format (OKF) v0.3](spec/okf-v0.3/SPEC.md) bundle: a directory
+of Markdown concept files that an AI agent can read. It then keeps the bundle
+in step with its source, checks it against the spec, and records who reviewed
+what.
 
----
+It has three parts:
 
-## Features
+- **Compiler** (`build`, `update`). Splits the source by headings, writes one
+  concept per section, and records where each concept came from. On later runs
+  it merges instead of overwriting.
+- **Linter** (`lint`). Checks any OKF bundle, not only ones this tool wrote.
+  Every finding cites a clause of the spec. Text, JSON, and SARIF output.
+- **Curation** (`status`, `verify`, `deprecate`, `migrate`). Shows the trust
+  tier and freshness of each concept, records human review, and retires
+  concepts without deleting them.
 
-- **LLM-Powered Extraction** — Routes any provider that
-  [litellm](https://litellm.ai) supports (OpenAI, Anthropic, Ollama,
-  vLLM, Google Gemini, AWS Bedrock, Azure OpenAI, and others) through
-  a single interface.
-- **OKF v0.1 Bundles** — Standard directory-based format with `index.md`,
-  per-concept Markdown files, YAML frontmatter, and tag-based subdirectory
-  grouping.
-- **Section-Aware Splitting** — Handles both HTML (`<h2>`–`<h4>`) and Markdown
-  (`##`) headings, extracting one concept per section.
-- **Resilient Fetching** — Retries with exponential backoff, size limits (50 MiB),
-  charset detection, and HTTP error classification.
-- **CLI + Python API** — Use the `knowledge` CLI or import the SDK directly.
-- **Bundle Validation** — Structural consistency checks (link resolution, orphan
-  detection).
-- **Immutable Models** — `Concept` and `KnowledgeGraph` are frozen Pydantic
-  objects; every mutation returns a new instance.
+## Why
 
----
+An agent skill can write a bundle once. Teams that keep a bundle in a
+repository need more than that:
 
-## Installation
+- **Reproducible output.** Sectioning and concept ids are deterministic.
+  Model drafts are cached by section content, so a committed cache replays a
+  model build with no API calls.
+- **Safe updates.** Unchanged sections are not rewritten. Hand edits are
+  reported as conflicts and never overwritten. Removed sections are deprecated,
+  not deleted.
+- **Checkable provenance.** Each concept names its source section. A concept
+  is marked machine-confirmed only when every quote the extractor cited is
+  found verbatim in that section. Human review is a separate, explicit step.
 
-### From PyPI
+See [ADR-003](site/src/pages/docs/decisions/0003-okf-v0-3-compiler-and-linter.md)
+for the design decision.
+
+## Install
+
+Python 3.12 or later.
 
 ```bash
 pip install knowledge
+# or the latest code:
+pip install "git+https://github.com/sachncs/knowledge@master"
 ```
 
-### From source
+## Quickstart
+
+Build a bundle without a model. `--offline` copies each section verbatim, so
+no API key is needed:
+
+```console
+$ knowledge build pyguide.md pyguide/ --offline --license CC-BY-3.0 \
+    --source-url https://google.github.io/styleguide/pyguide.html
+added       background
+added       python-language-rules/lint
+added       python-language-rules/imports
+...
+added       parting-words
+40 added, 0 regenerated, 0 retired, 0 conflict, 0 unchanged; 44 file(s) written
+
+$ knowledge lint pyguide/
+44 files checked: 0 errors, 0 warnings, 0 info. The bundle is conformant.
+
+$ knowledge verify pyguide/ python-style-rules/naming --by human:ana
+verified python-style-rules/naming: human-reviewed
+
+$ knowledge status pyguide/
+CONCEPT                                     TIER               FRESHNESS  STATUS      ATTESTABLE
+background                                  machine-confirmed  unknown    stable      no
+...
+python-style-rules/naming                   human-reviewed     unknown    stable      no
+```
+
+To have a model rewrite each section instead, drop `--offline` and set the
+provider's API key in the environment:
 
 ```bash
-git clone https://github.com/sachncs/knowledge.git
-cd knowledge
-pip install -e .
+export ANTHROPIC_API_KEY=...        # read from the environment; never put keys in files
+knowledge build https://google.github.io/styleguide/pyguide.html pyguide/
 ```
 
-### With dev dependencies
+The default model is `anthropic/claude-sonnet-5-5`. Override it with
+`--model` or `$KNOWLEDGE_MODEL`. Any [litellm](https://docs.litellm.ai/)
+model id works, with that provider's usual environment variable.
 
-```bash
-pip install -e ".[dev]"
-```
+When the source changes, run `knowledge update` with the same arguments.
+`knowledge update --check` writes nothing and exits 1 if the bundle is out of
+date.
 
+## What a concept looks like
+
+```markdown
+---
+type: Reference
+title: Naming
+description: ...
+tags:
+  - python style rules
+generated: {by: knowledge/0.2.0, at: "2026-12-07T19:36:42Z"}
+verified:
+  - {by: process:knowledge-quotecheck, at: "2026-12-07T19:36:42Z"}
+  - {by: human:ana, at: "2026-12-07T19:36:55Z"}
+sources:
+  - id: google-python-style-guide
+    resource: https://google.github.io/styleguide/pyguide.html#naming
+    title: 'Google Python Style Guide: Naming'
+x-knowledge-provenance:
+  section: [...]
+  digest: 5d43...      # SHA-256 of the section's heading path and text
+  text: a1bf...        # SHA-256 of the section's text alone (detects moves)
+  links: 356d...       # SHA-256 of where the section's fragment links point
+  body: 7666...        # SHA-256 of title, description, and body as written
+  extractor: knowledge/0.2.0
+  quotes: {found: 46, missing: 0}
 ---
 
-## Quick Start
-
-### CLI
-
-```bash
-# Create a bundle from a URL
-knowledge create https://google.github.io/styleguide/pyguide.html style-guide/
-
-# Use a different LLM model
-knowledge --model claude-3-opus-20240229 create https://example.com/docs.html ./bundle
-
-# Update an existing bundle by re-extracting from source
-knowledge update https://example.com/docs.html ./bundle
-
-# Remove specific concepts by ID
-knowledge remove obsolete-section outdated-topic ./bundle
+`module_name`, `package_name`, `ClassName`, ...[^google-python-style-guide]
 ```
 
-### Python API
+The concept id (`python-style-rules/naming`) comes from the heading path.
+`x-knowledge-provenance` is an OKF extension key the compiler uses to decide,
+on the next run, whether the section or the concept changed.
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `knowledge build SOURCE BUNDLE` | Compile a URL or file into a bundle, merging with what is there. |
+| `knowledge update SOURCE BUNDLE [--check]` | Same as `build`. `--check` writes nothing and exits 1 if changes are pending. |
+| `knowledge lint BUNDLE [--format text\|json\|sarif] [--strict] [--now T]` | Check a bundle against OKF v0.3. Exits 1 on errors, or on warnings with `--strict`. |
+| `knowledge status BUNDLE [--json] [--current] [--now T]` | Trust tier, freshness, lifecycle status, and attestability per concept. |
+| `knowledge verify BUNDLE CONCEPT... --by human:<id>` | Record that someone confirmed a concept against its sources. |
+| `knowledge deprecate BUNDLE CONCEPT... [--superseded-by PATH \| --purge]` | Retire a concept (`status: deprecated`), or delete its file with `--purge`. |
+| `knowledge migrate BUNDLE` | Upgrade a bundle written by knowledge 0.1 to OKF v0.3. |
+
+Main `build`/`update` options: `--offline`, `--model`, `--depth`, `--license`,
+`--title`, `--description`, `--source-url`, `--source-modified`, `--cache`,
+`--workers`, `--review-every DAYS`, `--now`. Exit status is 0 on success, 1
+for findings, pending changes, or conflicts, and 2 for usage or runtime
+errors. See the [CLI reference](site/src/pages/docs/cli.md).
+
+## Python API
 
 ```python
 from knowledge import Knowledge
 
-k = Knowledge(model="gpt-4o")
+k = Knowledge(offline=True)              # or Knowledge(model="anthropic/claude-sonnet-5-5")
+result = k.build("guide.md", "bundle", license="CC-BY-4.0")
+print(result.summary())                  # 3 added, 0 regenerated, 0 retired, 0 conflict, 0 unchanged
 
-# Return an in-memory KnowledgeGraph
-graph = k.create("https://google.github.io/styleguide/pyguide.html")
-print(graph.concepts)  # Dict[str, Concept]
+report = k.lint("bundle")
+print(report.is_conformant)              # True
 
-# Write an OKF bundle to disk
-count = k.create_bundle("https://google.github.io/styleguide/pyguide.html", "style-guide/")
-print(f"Wrote {count} concept files")
+k.verify("bundle", "releases/versioning", by="human:ana")
+for row in k.status("bundle"):
+    print(row.concept_id, row.tier)      # releases/versioning human-reviewed
 
-# Update an existing bundle
-k.update("https://google.github.io/styleguide/pyguide.html", "style-guide/")
-
-# Remove specific concepts
-k.remove(["deprecated-section"], "style-guide/")
+pending = k.check("guide.md", "bundle")  # [] when the bundle is current
 ```
 
----
+See the [Python API reference](site/src/pages/docs/api.md).
 
-## Configuration
+## CI
 
-### LLM Provider
+The repository ships a composite GitHub Action that lints a bundle, uploads a
+SARIF report for code scanning, and optionally fails when the bundle is out of
+date with its source:
 
-Set the API key for your provider as an environment variable:
-
-| Provider   | Env Variable       | Example Model String              |
-|------------|--------------------|------------------------------------|
-| OpenAI     | `OPENAI_API_KEY`   | `gpt-4o`                           |
-| Anthropic  | `ANTHROPIC_API_KEY`| `claude-3-opus-20240229`           |
-| Ollama     | `OLLAMA_HOST`      | `ollama/llama3` (default `http://localhost:11434`) |
-| vLLM       | *(custom endpoint)*| `open-mistral-nemo` (set `api_base` in litellm) |
-
-Pass the model via the `--model` CLI flag or `Knowledge(model=...)`.
-
-### HTTP Client
-
-| Setting              | Env Variable               | Default    |
-|----------------------|----------------------------|------------|
-| Max body size        | `KNOWLEDGE_MAX_BODY_SIZE`  | 50 MiB     |
-| Request timeout      | `KNOWLEDGE_REQUEST_TIMEOUT`| 30 s       |
-| Max retries          | `KNOWLEDGE_MAX_RETRIES`    | 3          |
-
-See [`.env.example`](.env.example) for all options.
-
----
-
-## API
-
-| Symbol | Type | Description |
-|--------|------|-------------|
-| `Knowledge` | class | Top-level SDK; constructed with optional `model=`, `temperature=`, etc. |
-| `Knowledge.create(source)` | method | Return an in-memory `KnowledgeGraph` from `source` (URL or file path) |
-| `Knowledge.create_bundle(source, output_dir)` | method | Write an OKF v0.1 bundle to `output_dir` |
-| `Knowledge.update(source, bundle_dir)` | method | **Destructive.** Re-extracts and *overwrites* every file in the bundle; manual edits are lost. |
-| `Knowledge.remove(concept_ids, bundle_dir)` | method | Delete concepts by ID from a bundle. Unknown IDs are reported via `Knowledge.remove_with_unknowns()`. |
-| `Concept` | model | Immutable Pydantic concept with title, summary, body, tags |
-| `KnowledgeGraph` | model | Immutable Pydantic graph keyed by concept ID |
-| `BundleSerializer` | class | OKF v0.1 directory serialiser |
-| `KnowledgeBundleManager` | class | Lifecycle manager (create / update / remove) |
-| `LLMExtractor` | class | litellm-backed structured extraction worker |
-| `fetch_url` | function | Resilient HTTP GET (retries, charset detection, size limits) |
-
----
-
-## Examples
-
-```bash
-# Convert a Markdown README into an OKF bundle indexed by section
-knowledge create https://raw.githubusercontent.com/sachncs/knowledge/master/README.md knowledge-self/
-
-# Convert local HTML
-knowledge create ./docs/getting-started.html ./docs-bundle/
-
-# Refresh the bundle after the source has changed
-knowledge update https://google.github.io/styleguide/pyguide.html style-guide/
-
-# Trim a bundle
-knowledge remove deprecated-section outdated-topic ./bundle/
+```yaml
+permissions:
+  contents: read
+  security-events: write
+steps:
+  - uses: actions/checkout@v4
+  - uses: sachncs/knowledge@master
+    with:
+      bundle: pyguide
+      source: docs/pyguide.md
+      source-url: https://google.github.io/styleguide/pyguide.html
+      strict: "true"
+  - uses: github/codeql-action/upload-sarif@v3
+    if: always()
+    with:
+      sarif_file: knowledge.sarif
 ```
 
----
+And a [pre-commit](https://pre-commit.com/) hook:
 
-## Project Structure
-
-```
-knowledge/
-├── knowledge/              # SDK package
-│   ├── __init__.py         # Public API exports
-│   ├── cli.py              # CLI (argparse)
-│   ├── sdk.py              # Knowledge class, fetch_url
-│   ├── models.py           # Concept, KnowledgeGraph (Pydantic)
-│   ├── exceptions.py       # KnowledgeError hierarchy
-│   ├── version.py          # PEP 440 version
-│   ├── kmd/                # Bundle serialization
-│   │   ├── __init__.py
-│   │   └── bundle.py       # BundleSerializer
-│   └── llm/                # LLM extraction
-│       ├── __init__.py
-│       ├── extractor.py    # LLMExtractor
-│       └── manager.py      # KnowledgeBundleManager
-├── tests/                  # Test suite
-│   ├── test_sdk.py         # 35 tests
-│   ├── test_bundle.py      # 14 tests
-│   ├── test_cli.py         # 14 tests
-│   └── test_import.py      # 3 tests
-├── site/src/pages/docs/    # Product and documentation pages
-├── pyproject.toml          # Build & tool config
-└── .github/                # CI, templates
+```yaml
+repos:
+  - repo: https://github.com/sachncs/knowledge
+    rev: master
+    hooks:
+      - id: knowledge-lint          # or knowledge-lint-strict
+        args: [pyguide]
 ```
 
----
+## How it is tested
+
+- **Conformance tests, one or more per spec clause.**
+  [`spec/clauses.yaml`](spec/clauses.yaml) lists every normative clause of
+  OKF v0.3. A coverage test fails if an in-scope clause has no test, or if a
+  test cites a clause that does not exist.
+- **Differential test against upstream `validate.py`.** The linter reuses the
+  upstream finding codes (`E0xx`, `W1xx`, `I2xx`), so both tools are run on
+  the upstream example bundles and on single-mutation copies of them, and
+  their findings are compared. Codes `K301` and `K302` are checks only this
+  tool makes.
+- **Property tests** (Hypothesis) for lossless frontmatter round-trips and
+  trust-tier invariants, such as "a later `generated.at` never raises the
+  tier".
+- **History replay.** [`scripts/replay_history.py`](scripts/replay_history.py)
+  replays recent commits of the Google Python Style Guide through
+  `knowledge update` and checks that each step changes exactly the concepts
+  whose sections changed, lints clean, is idempotent, and matches a fresh
+  build.
+
+For extraction quality on a real document, see [BENCHMARK.md](BENCHMARK.md).
 
 ## Development
 
 ```bash
-# Install with dev dependencies
 pip install -e ".[dev]"
-
-# Run tests
 pytest
-
-# Lint
-ruff check knowledge/ tests/
-
-# Format
-ruff format knowledge/ tests/
-
-# Type check
+ruff check knowledge/ tests/ && ruff format --check knowledge/ tests/
 mypy knowledge/
-
-# All checks
-pytest && ruff check knowledge/ tests/ && mypy knowledge/
 ```
 
-### Code Style
+See [CONTRIBUTING.md](CONTRIBUTING.md). Documentation pages live in
+[`site/src/pages/docs/`](site/src/pages/docs/) and are published at
+<https://sachncs.github.io/knowledge/>.
 
-- Line length: 100
-- Quotes: double (`"`)
-- Formatting: ruff (auto-format with `ruff format`)
-- Type hints: required on all public signatures
-- No semi-private naming (`_foo`) — all identifiers are public
+## Project links
 
-### Commit Conventions
-
-We use [Conventional Commits](https://www.conventionalcommits.org/):
-
-```
-feat: add markdown heading detection
-fix: handle oversized Content-Length header
-docs: add API reference
-refactor: extract yaml_escape to static method
-test: add round-trip serialization tests
-chore: update ruff config
-```
-
----
-
-## Testing
-
-```bash
-pytest                                       # full suite
-pytest --cov=knowledge tests/                # with coverage
-```
-
----
-
-## Build
-
-```bash
-python -m build                              # sdist + wheel
-hatch build                                  # equivalent
-```
-
----
-
-## Release
-
-Versions follow [Semantic Versioning](https://semver.org/). Releases are
-tagged via `version:X.Y.Z` commits in [CHANGELOG.md](CHANGELOG.md) and
-published to PyPI via the CI workflow (`release.yml`).
-
----
-
-## Tech Stack
-
-| Category       | Technology                                  |
-|----------------|---------------------------------------------|
-| Language       | Python 3.12+                                |
-| LLM Interface  | [litellm](https://litellm.ai)               |
-| Validation     | [Pydantic](https://docs.pydantic.dev/) 2+   |
-| Build          | [Hatchling](https://hatch.pypa.io/)         |
-| Lint/Format    | [ruff](https://docs.astral.sh/ruff/)        |
-| Type Check     | [mypy](https://mypy-lang.org/) (strict)     |
-| Testing        | [pytest](https://docs.pytest.org/) + pytest-cov |
-| Docs           | Astro Markdown pages |
-
----
-
-## Roadmap
-
-See [ROADMAP.md](ROADMAP.md) for planned features and milestones.
-
-- **v0.1.0** — Current pre-release: core extraction, serialization, CLI
-- **v0.2.0** — Property-based testing, PDF support, configurable pass ordering
-- **v1.0.0** — Stable API, PyPI release, full OKF v0.1 compliance
-
----
-
-## Contributing
-
-We welcome contributions! See [CONTRIBUTING.md](CONTRIBUTING.md) for:
-
-- Development setup
-- Pull request process
-- Coding standards
-- Test expectations
-
-## Code of Conduct
-
-This project follows the [Contributor Covenant v2.1](CODE_OF_CONDUCT.md).
-By participating you agree to abide by its terms.
-
-## Security
-
-Report vulnerabilities to **sachncs@gmail.com** — see [SECURITY.md](SECURITY.md).
-
-## Documentation
-
-The product landing page is published at <https://sachncs.github.io/knowledge/>.
-Documentation pages live in [`site/src/pages/docs/`](site/src/pages/docs/) and
-are part of the Astro site. Run `cd site && npm ci && npm run dev` to preview
-them locally. See the [Contributing](CONTRIBUTING.md) guide for details.
+- [CHANGELOG.md](CHANGELOG.md), [ROADMAP.md](ROADMAP.md)
+- [SECURITY.md](SECURITY.md), [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)
+- The vendored spec: [`spec/okf-v0.3/SPEC.md`](spec/okf-v0.3/SPEC.md)
+  (Apache-2.0, pinned to upstream commit `527e81a`)
 
 ## License
 

@@ -8,95 +8,142 @@ layout: ../../layouts/DocsLayout.astro
 
 ### What is an OKF bundle?
 
-OKF (Open Knowledge Format) v0.1 is a directory-based format for storing structured knowledge. A bundle consists of an `index.md` at the root, per-concept Markdown files with YAML frontmatter, and optional subdirectory indexes for tag-grouped concepts.
+A directory of Markdown files with YAML frontmatter that describes knowledge
+for AI agents: one file per concept, plus `index.md` files that list them.
+OKF v0.3 adds standard fields for provenance (`sources`), trust (`generated`,
+`verified`), and lifecycle (`status`, `superseded_by`, `stale_after`). The
+spec is vendored in
+[`spec/okf-v0.3/SPEC.md`](https://github.com/sachncs/knowledge/blob/master/spec/okf-v0.3/SPEC.md).
+See [Concepts](/knowledge/docs/concepts/).
 
-See [ADR-002](/knowledge/docs/decisions/0002-okf-v0-1-bundle-format/) for the full specification, or [Concepts](/knowledge/docs/concepts/) for a worked overview.
+### How is this different from an agent skill that writes bundles?
 
-### Which LLM providers are supported?
-
-Any provider that [litellm](https://litellm.ai) supports. As of litellm 1.99+ this includes OpenAI, Anthropic, Google Gemini, AWS Bedrock, Azure OpenAI, Ollama, vLLM, NVIDIA NIM, and many others. The exact list evolves with litellm — pass the model string you would use with litellm directly to `knowledge --model <model>`.
+A skill run is not reproducible and does not know what changed since the last
+run. `knowledge` is a compiler: the same source gives the same concept ids,
+unchanged sections are not rewritten, hand edits are not overwritten, and
+"machine-confirmed" means a deterministic quote check passed. It also lints
+any bundle, including ones a skill wrote. See
+[ADR-003](/knowledge/docs/decisions/0003-okf-v0-3-compiler-and-linter/).
 
 ### Do I need an API key?
 
-Yes, if you use a cloud provider. For local models via Ollama, no API key is needed — start the Ollama daemon and pass `ollama/<model-name>`.
+Only to draft concepts with a model. `--offline` copies sections verbatim
+with no model. `lint`, `status`, `verify`, `deprecate`, `migrate`, and
+`update --check` never call a model. A build whose drafts are all in the
+cache makes no API calls either.
 
-## Usage
+### Which models work?
 
-### Can I process local files?
+Any [litellm](https://docs.litellm.ai/) model id, passed with `--model` or
+`$KNOWLEDGE_MODEL`. The default is `anthropic/claude-sonnet-5-5`. Only the
+default and `--offline` are covered by the project's evaluation.
 
-Yes. Pass a file path instead of a URL:
+### Where do I put the API key?
 
-```bash
-knowledge create ./my-document.html ./output-bundle
-```
+In the environment, for example `export ANTHROPIC_API_KEY=...`, or a CI
+secret mapped to that variable. Never in a file in the repository.
 
-See [Run the SDK without network access](/knowledge/docs/tutorials/local-files/) for details.
+## Building
 
-### How are documents split?
+### Which sources are supported?
 
-The extractor looks for HTML `<h1>`–`<h6>` tags first. If none are found, it falls back to Markdown `#`–`######` headings. If neither is found, the entire content is treated as a single section.
+Markdown and HTML, from a file path or an HTTP(S) URL. PDF is on the
+[roadmap](/knowledge/docs/roadmap/).
 
-### Can I choose which concepts to extract?
+### How are concept ids chosen?
 
-Not directly during extraction — the LLM processes each heading section and returns one concept per section. After extraction, you can curate the bundle with `knowledge remove <concept-id>... <bundle-dir>`. See [Curate a bundle by removing concepts](/knowledge/docs/tutorials/curate-bundle/).
+From the heading path, slugified, with leading section numbers removed:
+`## 3 Python Style Rules` / `### 3.16 Naming` becomes
+`python-style-rules/naming`. The model does not choose ids.
 
-### Is the extraction deterministic?
+### Why is one concept so long?
 
-With `temperature=0.0` (the default), the same input plus model should produce consistent results. Output can still vary slightly between model versions or provider rollouts.
+`--depth` (default 2) sets how many heading levels become concepts. Deeper
+headings are merged into their parent as subheadings. Use `--depth 3` for
+smaller concepts. Changing depth changes ids, so choose it before you start
+curating.
 
-### Can I use `knowledge` programmatically without the CLI?
+### Why is a concept unverified?
 
-Yes — the `Knowledge` class is the canonical entry point. The CLI is a thin wrapper. See [Python API](/knowledge/docs/api/).
+The quote check did not find every quote the extractor cited in the section,
+or the extractor gave no quotes. This happens when a model paraphrases inside
+a quote. The concept is still written. Check
+`x-knowledge-provenance.quotes` for the counts, then review it and run
+`knowledge verify CONCEPT --by human:<you>` if it is correct.
 
-## Bundles
+### Can I rebuild a model bundle without paying for it again?
 
-### Can I edit concept files by hand?
+Yes, if you keep the draft cache (`BUNDLE/.knowledge/cache/`, or `--cache`).
+Commit it, and a rebuild with the same model, `--now`, and options produces
+the same files with no API calls.
 
-Yes. Concept files are plain Markdown with simple YAML frontmatter. Edit them with any text editor, then re-validate with `knowledge create --validate <src> <bundle>` (validation does not modify files).
+### Why does `sources[].resource` have no `#anchor`?
 
-> **Warning.**
->
-> Hand-edited concept files are overwritten the next time you run `knowledge update`. Back them up first.
->
+The heading has no explicit anchor. Markdown headings get one only from an
+`<a id="...">` line directly above them; HTML headings from their `id`.
 
-### Can I write a bundle without calling the LLM?
+### Why does `sources[].resource` contain a long relative path?
 
-Yes. Use `BundleSerializer.serialize(graph, output_dir)` directly. Build a `KnowledgeGraph` from your own data and serialise it — no LLM, no network.
+For a local source without `--source-url`, the compiler records the path of
+the file relative to each concept's directory (SPEC.md section 6), so nested
+concepts get more `../` segments. Pass `--source-url` with the public URL of
+the document instead.
 
-### How do I add new tags to a concept?
+## Updating
 
-Edit the concept's `.md` file directly. The `tags` field is a list in the YAML frontmatter:
+### Will `update` overwrite my edits?
 
-```markdown
----
-id: getting-started
-title: "Getting Started"
-type: concept
-tags: ["guide", "tutorial"]
----
-```
+No. If you edited a concept's title, description, or body and its source
+section has not changed, the concept is left alone. If the section has also
+changed, `update` reports a `conflict`, writes nothing for that concept, and
+exits 1. See [Resolving a conflict](/knowledge/docs/concepts/#resolving-a-conflict).
 
-If you are using a `path_map`, adding a tag whose key matches the map will move the concept into the corresponding subdirectory the next time `knowledge create` runs.
+### What happens to my own frontmatter keys?
 
-## Development
+They are kept, with their values and position. Use the `x-` prefix for your
+own keys (§4.1); `lint` reports unprefixed unknown keys as info `I203`.
 
-### How do I add a new feature?
+### What happens when a section is removed from the source?
 
-1. Open an issue describing the feature.
-2. Fork the repo and create a feature branch.
-3. Implement the change with tests.
-4. Run all checks (`pytest`, `ruff check`, `ruff format --check`, `mypy`).
-5. Open a pull request.
+Its concept gets `status: deprecated` and stays in the bundle, so links to it
+keep working. If the text moved to a new section, `superseded_by` points to
+the new concept. Use `knowledge status --current` to list only current
+concepts.
 
-See [Contributing](/knowledge/docs/contributing/) for the full contribution guide.
+### Why did my human review disappear after an update?
 
-### How is the project tested?
+It did not disappear; it is no longer current. When a concept is regenerated,
+`generated.at` moves forward and earlier `verified` events stop counting
+(§5.3). The concept drops to machine-confirmed until someone verifies the new
+content.
 
-- `pytest` with `pytest-cov` for coverage.
-- `ruff check` and `ruff format --check` for linting and formatting.
-- `mypy --strict` with the `pydantic` plugin for type checking.
-- No network calls in tests — every LLM and HTTP call is mocked.
+### Will `update` undo a deprecation I made by hand?
 
-### Where do I report a bug?
+No. A concept you deprecated with `knowledge deprecate` stays deprecated,
+even if its section changes and the concept is regenerated. Only concepts
+the compiler retired itself are revived when their section returns to the
+source.
 
-Open a [GitHub issue](https://github.com/sachncs/knowledge/issues). For security vulnerabilities, see [the security policy](/knowledge/docs/security/) — do not open a public issue.
+## Linting
+
+### Can I lint bundles that `knowledge` did not write?
+
+Yes. `lint` checks any directory against OKF v0.3.
+
+### How do the finding codes relate to upstream `validate.py`?
+
+`E`, `W`, and `I` codes are the upstream codes for the same check, and a
+differential test compares the two tools on the upstream example bundles.
+`K301` and `K302` are extra checks. Every finding also names its clause in
+`spec/clauses.yaml`.
+
+### What makes a bundle non-conformant?
+
+Errors only. Warnings and info do not, unless you pass `--strict`, which
+makes the command exit 1 on warnings.
+
+### I have a bundle from knowledge 0.1. What do I do?
+
+Run `knowledge migrate BUNDLE`. It sets `okf_version: "0.3"` and removes
+frontmatter from subdirectory index files. To recompile from the source with
+0.2, build into a new directory.

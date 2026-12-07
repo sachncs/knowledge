@@ -4,138 +4,130 @@ layout: ../../layouts/DocsLayout.astro
 
 # Architecture
 
-`knowledge` follows a layered design: the `Knowledge` class is a thin public facade that delegates work to a LLM-extraction layer and an OKF-serialization layer. Domain models sit underneath both.
+`knowledge` is a compiler, a linter, and a small set of curation operations
+over one bundle model. The design decision is recorded in
+[ADR-003](/knowledge/docs/decisions/0003-okf-v0-3-compiler-and-linter/).
 
-## Layered overview
+## Modules
 
-```mermaid
-flowchart TB
-    subgraph CLI["CLI (knowledge.cli)"]
-        cmd_create[cmd_create]
-        cmd_update[cmd_update]
-        cmd_remove[cmd_remove]
-    end
-
-    subgraph SDK["Public SDK (knowledge.sdk)"]
-        Knowledge[Knowledge]
-        fetch_url[fetch_url]
-    end
-
-    subgraph LLM["LLM layer (knowledge.llm)"]
-        LLMExtractor[LLMExtractor]
-        KnowledgeBundleManager[KnowledgeBundleManager]
-    end
-
-    subgraph KMD["Serialization layer (knowledge.kmd)"]
-        BundleSerializer[BundleSerializer]
-    end
-
-    subgraph Models["Domain models (knowledge.models)"]
-        Concept[Concept]
-        KnowledgeGraph[KnowledgeGraph]
-    end
-
-    CLI --> SDK
-    SDK --> LLM
-    LLM --> KMD
-    LLM --> Models
-    KMD --> Models
+```text
+knowledge.cli        argparse commands (build, update, lint, status, verify, deprecate, migrate)
+knowledge.sdk        Knowledge: the same operations as Python methods
+   |
+   +-- knowledge.compiler   Outline, Compiler, Change classes (plan / apply)
+   |      |
+   |      +-- knowledge.sources   Fetcher, Source (Markdown, HTML), Section
+   |      +-- knowledge.extract   Extractor, VerbatimExtractor, LlmExtractor,
+   |                              CachedExtractor, QuoteCheck
+   +-- knowledge.curate     Curator (verify, deprecate, purge, status), Migrator
+   |
+   +-- knowledge.okf        the OKF v0.3 model, used by everything above
+          document.py   lossless frontmatter + body (ruamel.yaml, YAML 1.2)
+          files.py      BundleFile kinds: Concept, AttestedComputation,
+                        RootIndex, IndexFile, LogFile, Asset; each checks itself
+          bundle.py     Bundle: file discovery, link and path resolution
+          values.py     Actor, Timestamp, Status, TrustTier, Verification
+          lint.py       Linter, Report, text / JSON / SARIF reporters
+          findings.py   Finding, Severity
 ```
 
-The CLI and the SDK are interchangeable entry points: the CLI parses arguments and calls the SDK, and the SDK exposes every operation as a plain Python method.
+The CLI and the SDK are thin. All behavior lives in `compiler`, `curate`, and
+`okf`.
 
-## Data flow
+## Build pipeline
 
-### Create
-
-```mermaid
-sequenceDiagram
-    participant U as User
-    participant K as Knowledge
-    participant F as fetch_url
-    participant E as LLMExtractor
-    participant S as BundleSerializer
-
-    U->>K: create(source, output)
-    K->>F: read_source(source)
-    F-->>K: raw text
-    K->>E: extract(raw)
-    loop per section
-        E->>E: split_sections(raw)
-        E->>E: litellm.completion(...)
-        E-->>E: Concept
-    end
-    E-->>K: KnowledgeGraph
-    K->>S: serialize(graph, output)
-    S-->>U: bundle on disk
+```text
+SOURCE --Fetcher--> Fetched --Source.open--> sections()
+     --Outline.plan--> planned concepts (id, merged section)
+     --Compiler.plan--> one Change per concept (compares with the bundle on disk)
+     --Compiler.apply--> drafts (CachedExtractor, in parallel) -> files
+                         -> index.md files regenerated, log.md appended
 ```
 
-### Update
+1. **Fetch.** `Fetcher` reads a file, or an HTTP(S) URL with retries on
+   network errors, 429, and 5xx (exponential backoff), a timeout, and a size
+   limit.
+2. **Section.** `MarkdownSource` (markdown-it) or `HtmlSource` (lxml) yields
+   `Section` objects: heading path, level, text, anchors, and a digest of the
+   normalized path and text.
+3. **Outline.** `Outline(depth)` groups sections into planned concepts and
+   derives ids from heading slugs.
+4. **Plan.** `Compiler.plan` loads concepts on disk that carry
+   `x-knowledge-provenance` and returns an `Added`, `Unchanged`,
+   `Regenerated`, `Conflict`, or `Retired` change for each. A pass over the
+   retired concepts links them to new ones with the same or near-identical
+   text (`superseded_by`).
+   Planning never calls the extractor; `update --check` stops here.
+5. **Apply.** Changes that need a draft (`Added`, `Regenerated`) are drafted
+   concurrently (`--workers`). Each change then applies itself. `Conflict`
+   and `Unchanged` write nothing.
+6. **Indexes and log.** Every `index.md` is regenerated. Root metadata keys
+   are added only when absent. Changes are appended to the root `log.md`
+   under the build date.
 
-`update` follows the same flow as `create` but writes back to an existing directory. The directory is **completely replaced**: every concept file is regenerated and any stale `.md` file (in directories the serializer owns) is removed.
+A file is written only if its text changed, which is why an unchanged rebuild
+reports `0 file(s) written`.
 
-> **Warning.**
->
-> Hand-edited concept files are lost on `update`. If you need to keep manual edits, run `update` and then `remove` the regenerated concepts you want to discard.
->
+The merge policy is the set of `Change` classes. To change what happens in a
+situation, change the class that `Compiler.compare` returns for it.
 
-### Remove
+## Extraction and the quote check
 
-```mermaid
-sequenceDiagram
-    participant U as User
-    participant M as KnowledgeBundleManager
-    participant R as read_bundle
-    participant S as BundleSerializer
+An `Extractor` turns a section into a `Draft`: `description`, `type`, `tags`,
+`body`, and `claims` (statement plus verbatim quote).
 
-    U->>M: remove_with_unknowns(ids, dir)
-    M->>R: parse every concept file
-    R-->>M: KnowledgeGraph
-    M->>M: identify unknown IDs
-    M->>S: serialize(graph - ids, dir)
-    S-->>U: updated bundle + warning
-```
+- `VerbatimExtractor` copies the section. Each paragraph is a claim that
+  quotes itself. Its `generated.by` is `knowledge/<version>`.
+- `LlmExtractor` sends one prompt per section through litellm and parses a
+  JSON reply, retrying once on unusable output. Its `generated.by` is
+  `knowledge/<version>+<model>`.
+- `CachedExtractor` wraps either one and stores drafts by
+  `sha256(fingerprint, section digest)`.
 
-`remove_with_unknowns` returns `(written_count, unknown_ids)` so callers can detect typos. The CLI surfaces unknown IDs as a warning and exits with status code `2`.
+`QuoteCheck` is independent of the extractor. It normalizes the section and
+each quote and checks containment. Only if every quote is found does the
+compiler add a `process:knowledge-quotecheck` event. The extractor never
+writes `verified` itself.
 
-## Why section-based extraction?
+## Bundle model
 
-Most documentation is structured by headings: `<h2>` for chapters, `<h3>` for sections, `<h4>` for sub-topics. Splitting on headings gives natural concept boundaries, keeps each prompt within common context windows, and avoids truncation of long documents.
+`knowledge.okf` is shared by the compiler, the linter, and curation:
 
-The extractor falls back to the next strategy when the previous one finds nothing:
+- `Document` keeps the original frontmatter text and edits it through a
+  round-trip YAML parser, so unknown keys, key order, comments, and untouched
+  values survive a save. Duplicate keys and non-mapping frontmatter are
+  detected and reported, not silently fixed.
+- Each `BundleFile` subclass knows its own checks (`check(now)`), so the
+  linter is a loop plus two bundle-wide checks (root index presence and case
+  collisions).
+- `Bundle` resolves links and path fields both relative to the file and from
+  the bundle root, as §6 requires.
 
-1. HTML `<h1>`–`<h6>` (with HTML comments stripped first).
-2. Markdown `#`–`######` (ATX-style, with optional trailing `#` and Setext underlines).
-3. Treat the entire document as a single section named `Document`.
+## Curation
 
-## Why frozen Pydantic models?
+`Curator` changes only lifecycle and trust fields: `verify` appends to
+`verified`, `deprecate` sets `status` and `superseded_by`. It never touches
+the body or `generated`, so a human verification stays current until the
+content is regenerated.
 
-`Concept` and `KnowledgeGraph` are `frozen=True`. Every mutation returns a **new** instance. The benefits:
+`Migrator` upgrades 0.1 bundles: it sets `okf_version` on the root index and
+strips frontmatter from subdirectory indexes. It does not touch concepts.
 
-- **Thread safety.** Graphs can be shared without defensive copies.
-- **Predictable pipelines.** A stage never silently mutates its inputs.
-- **Cheap snapshots.** Use the graph as a key in caches or as a test fixture without surprises.
+## Testing
 
-The cost is occasional O(n) copies for `add_concept` and `remove_concept`. For the expected bundle sizes (< 1000 concepts) this is negligible; if your bundles grow significantly, batch construction at init time is faster than incremental updates.
+| Layer | How |
+|---|---|
+| Spec clauses | `spec/clauses.yaml` lists each normative clause. Tests in `tests/conformance/` are marked with the clause they prove; a coverage test fails on an in-scope clause with no test. |
+| Linter vs upstream | `tests/differential/` runs the upstream `validate.py` (vendored from the pinned spec commit) and `knowledge lint` on the upstream example bundles and on single-mutation copies, and compares `(path, code)` multisets. |
+| Frontmatter and trust | `tests/property/` uses Hypothesis for round-trip and trust-tier invariants. |
+| Updates over real history | `scripts/replay_history.py` replays recent commits of the Google Python Style Guide through `update` and checks each step against an independent diff of the outline, lint, idempotence, and a fresh build. |
+| Unit and CLI | `tests/test_*.py`. |
 
-## Why no PyYAML dependency?
+Extraction quality is measured separately; see
+[Benchmark](/knowledge/docs/benchmark/).
 
-Frontmatter is written and parsed using a simple line-based convention rather than a full YAML parser. This avoids adding PyYAML as a dependency for a very limited schema (key-value pairs and a comma-separated tag list). The `yaml_escape` / `yaml_unescape` pair handles control characters for round-trip fidelity.
+## Concurrency
 
-## Error handling
-
-All SDK exceptions inherit from `KnowledgeError`:
-
-- `FetchError` — source cannot be fetched, read, or exceeds the size limit.
-
-The CLI catches every exception at the `main()` boundary, logs the message, and returns a non-zero exit code:
-
-| Exit code | Meaning |
-|-----------|---------|
-| `0` | Success. |
-| `1` | Unrecoverable error (network, filesystem, validation). |
-| `2` | Partial success — at least one requested concept ID was unknown. |
-
-## Threading and concurrency
-
-The frozen models are safe to share. The HTTP client, litellm calls, and filesystem I/O are not — call them from a single thread at a time, or use your own locking. For high-throughput extraction, consider running multiple `Knowledge` instances in parallel against different sources.
+Model calls run in a thread pool of `--workers` threads. Everything else is
+single-threaded. Two processes writing the same bundle at once are not
+supported.

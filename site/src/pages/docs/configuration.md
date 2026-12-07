@@ -4,98 +4,153 @@ layout: ../../layouts/DocsLayout.astro
 
 # Configuration
 
-`knowledge` is configured through a small set of environment variables. Most users only need to set the API key for their LLM provider; everything else has a sensible default.
+`knowledge` is configured with command-line options (or the matching
+`Knowledge(...)` arguments) and a few environment variables. There is no
+configuration file.
 
-## LLM provider configuration
+## Model and API keys
 
-The model is selected by the model string passed to `--model` or `Knowledge(model=...)`. Authentication uses provider-specific environment variables, which litellm reads directly.
+Without `--offline`, each section is drafted by a model through
+[litellm](https://docs.litellm.ai/). Choose the model with:
 
-### OpenAI
+1. `--model ID` on `build` or `update`, else
+2. `$KNOWLEDGE_MODEL`, else
+3. the default, `anthropic/claude-sonnet-5-5`.
 
-| Variable | Required | Example |
-|----------|----------|---------|
-| `OPENAI_API_KEY` | Yes | `sk-...` |
-| `OPENAI_API_BASE` | No | `https://api.openai.com/v1` |
+In Python, pass `Knowledge(model="...")`. The SDK does not read
+`$KNOWLEDGE_MODEL`.
 
-```bash
-export OPENAI_API_KEY=sk-...
-knowledge --model gpt-4o create https://example.com/docs.html ./out
-```
+The API key is read from the environment by litellm. Set the variable your
+provider uses:
 
-### Anthropic
-
-| Variable | Required | Example |
-|----------|----------|---------|
-| `ANTHROPIC_API_KEY` | Yes | `sk-ant-...` |
-
-```bash
-export ANTHROPIC_API_KEY=sk-ant-...
-knowledge --model claude-3-opus-20240229 create https://example.com/docs.html ./out
-```
-
-### Google Gemini
-
-| Variable | Required | Example |
-|----------|----------|---------|
-| `GEMINI_API_KEY` | Yes | `AIza...` |
+| Provider | Variable | Model id example |
+|---|---|---|
+| Anthropic (default) | `ANTHROPIC_API_KEY` | `anthropic/claude-sonnet-5-5` |
+| OpenAI | `OPENAI_API_KEY` | `openai/<model>` |
+| Ollama (local) | none; optional `OLLAMA_API_BASE` | `ollama/llama3` |
+| Others | see the litellm provider docs | |
 
 ```bash
-export GEMINI_API_KEY=AIza...
-knowledge --model gemini/gemini-1.5-pro create https://example.com/docs.html ./out
+export ANTHROPIC_API_KEY=...      # in your shell or your CI secret store
+knowledge build https://example.com/guide.html guide/
 ```
 
-### Ollama (local)
+Never write API keys into files in the repository, including `.env` files
+that might be committed. In GitHub Actions, map a repository secret to the
+environment variable.
 
-| Variable | Required | Example |
-|----------|----------|---------|
-| `OLLAMA_HOST` | No | `http://localhost:11434` |
+`--offline` uses no model and no key. `update --check`, `lint`, `status`,
+`verify`, `deprecate`, and `migrate` never call a model.
 
-Ollama runs locally, so no API key is required.
+Only the Anthropic default and the offline extractor are covered by the
+project's evaluation. Other litellm models should work but are not tested.
+
+## Environment variables
+
+| Variable | Read by | Effect |
+|---|---|---|
+| `KNOWLEDGE_MODEL` | CLI | Default for `--model`. |
+| `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, ... | litellm | Provider credentials. |
+| `LITELLM_LOCAL_MODEL_COST_MAP` | litellm | `knowledge` sets it to `True` (unless already set) before it imports litellm, so litellm uses its bundled price list instead of downloading one. |
+
+The 0.1 variables `KNOWLEDGE_DEFAULT_MODEL`, `KNOWLEDGE_MAX_BODY_SIZE`,
+`KNOWLEDGE_REQUEST_TIMEOUT`, and `KNOWLEDGE_MAX_RETRIES` are no longer read.
+
+## Fetching
+
+For URL sources, `Fetcher` uses a 30 s timeout per request, 3 attempts with
+exponential backoff (1 s, 2 s) on network errors, 429, and 5xx responses, and
+a 50 MiB size limit. It sends `User-Agent: knowledge/0.2.0`. To change these,
+pass a custom fetcher in Python:
+
+```python
+from knowledge import Knowledge
+from knowledge.sources import Fetcher
+
+k = Knowledge(fetcher=Fetcher(timeout=60, retries=5, max_bytes=10 * 1024 * 1024))
+```
+
+## Build options that shape the output
+
+| Option | Effect |
+|---|---|
+| `--depth N` | Heading levels that become concepts (default 2). Changing it changes concept ids, so pick one and keep it. |
+| `--source-url URL` | Recorded as the source in `sources[].resource`, and used to make relative links absolute. Use the same value on every run and in `update --check`. |
+| `--license`, `--title`, `--description` | Root `index.md` metadata, added only when absent. Edit `index.md` directly to change an existing value. |
+| `--review-every DAYS` | Sets `stale_after`. Off by default. |
+| `--now T` | Fixes the recorded time. Use it for reproducible builds. |
+
+## Draft cache
+
+Drafts are cached in `BUNDLE/.knowledge/cache/`, or `--cache DIR`. Commit
+the cache if you want others (or CI) to reproduce a model build without an
+API key. Delete it to force fresh drafts. The cache key includes the model id
+and prompt version, so changing `--model` drafts again.
+
+## CI
+
+### GitHub Action
+
+`action.yml` at the repository root is a composite action. It installs
+`knowledge`, writes a SARIF report, runs `lint`, and, when `source` is set,
+runs `update --check`.
+
+| Input | Default | Meaning |
+|---|---|---|
+| `bundle` | required | Bundle directory. |
+| `source` | `""` | Source URL or path. When set, fails if the bundle is out of date. |
+| `source-url` | `""` | Must match the `--source-url` used for the build. |
+| `strict` | `"false"` | Fail on warnings too. |
+| `sarif` | `knowledge.sarif` | Path for the SARIF report; empty to skip. |
+| `version` | `git+https://github.com/sachncs/knowledge@master` | pip requirement to install, for example `knowledge==0.2.0`. |
+
+```yaml
+name: bundle
+on: [push, pull_request]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: sachncs/knowledge@master
+        with:
+          bundle: pyguide
+          source: docs/pyguide.md
+          source-url: https://google.github.io/styleguide/pyguide.html
+          strict: "true"
+          version: knowledge==0.2.0
+      - uses: github/codeql-action/upload-sarif@v3
+        if: always()
+        with:
+          sarif_file: knowledge.sarif
+```
+
+The SARIF report is written even when lint fails, so code scanning can
+annotate the findings on the pull request.
+
+### pre-commit
+
+```yaml
+repos:
+  - repo: https://github.com/sachncs/knowledge
+    rev: master
+    hooks:
+      - id: knowledge-lint          # or knowledge-lint-strict
+        args: [pyguide]
+```
+
+The hooks run when a `.md` file changes and lint the directory given in
+`args`.
+
+### Any other CI
 
 ```bash
-ollama pull llama3
-knowledge --model ollama/llama3 create https://example.com/docs.html ./out
+knowledge lint pyguide --strict
+knowledge update docs/pyguide.md pyguide --check \
+  --source-url https://google.github.io/styleguide/pyguide.html
 ```
 
-### vLLM
-
-vLLM exposes an OpenAI-compatible endpoint. Point litellm at it with `OPENAI_API_BASE` and any non-empty `OPENAI_API_KEY`.
-
-```bash
-export OPENAI_API_BASE=http://localhost:8000/v1
-export OPENAI_API_KEY=not-required
-knowledge --model open-mistral-nemo create https://example.com/docs.html ./out
-```
-
-## HTTP client configuration
-
-These variables control the resilience behaviour of `fetch_url`.
-
-| Variable | Default | Purpose |
-|----------|---------|---------|
-| `KNOWLEDGE_MAX_BODY_SIZE` | `52428800` (50 MiB) | Reject responses whose `Content-Length` exceeds this value before reading the body. |
-| `KNOWLEDGE_REQUEST_TIMEOUT` | `30` | Timeout in seconds for each HTTP request. |
-| `KNOWLEDGE_MAX_RETRIES` | `3` | Maximum attempts for transient failures (network errors, HTTP 429, HTTP 5xx). |
-
-The current values are baked into the SDK at build time. To override them today, edit `knowledge/sdk.py` (the constants `MAX_BODY_SIZE`, `REQUEST_TIMEOUT`, `MAX_RETRIES`); runtime overrides are planned for v0.2.
-
-## User-Agent
-
-The HTTP client sends `User-Agent: knowledge-sdk/0.1.0`. If your downstream service filters by User-Agent and you need a custom value, fork the `USER_AGENT` constant in `knowledge/sdk.py`.
-
-## `.env.example`
-
-The repository ships an annotated `.env.example` at the root. Copy it to `.env` and fill in your values:
-
-```bash
-cp .env.example .env
-```
-
-The CLI does **not** read `.env` automatically. Source the file into your shell, or use a tool like [direnv](https://direnv.net) or [dotenv](https://pypi.org/project/python-dotenv/) to load it before running `knowledge`.
-
-## Recommended workflow
-
-1. Export the API key for the provider you will use.
-2. Run `knowledge --model <model> create <url> <out>` to make a small bundle and verify the provider works.
-3. Scale up to a larger source.
-4. If you hit a transient error, increase `KNOWLEDGE_MAX_RETRIES`. If you hit a body-size error, increase `KNOWLEDGE_MAX_BODY_SIZE`.
+Both exit 1 when there is something to fix.

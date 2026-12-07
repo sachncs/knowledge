@@ -11,8 +11,99 @@ duplicated as features).
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-08
+
+`knowledge` is now an OKF v0.3 compiler, linter, and curation tool. The 0.1
+pipeline, which generated OKF v0.1 bundles and overwrote them on every update,
+is gone. See ADR-003 (`site/src/pages/docs/decisions/0003-okf-v0-3-compiler-and-linter.md`).
+
+### Breaking
+
+- The CLI subcommands `create`, `update` (overwrite), and `remove` are
+  replaced by `build`, `update`, `lint`, `status`, `verify`, `deprecate`, and
+  `migrate`. `--model` is now an option of `build` and `update`, not a global
+  flag.
+- The Python API changed. `Knowledge.create`, `Knowledge.create_bundle`,
+  `Knowledge.remove`, `Knowledge.remove_with_unknowns`, `Concept`,
+  `KnowledgeGraph`, `BundleSerializer`, `KnowledgeBundleManager`,
+  `LLMExtractor`, and `fetch_url` are removed. Use `Knowledge.build`,
+  `update`, `check`, `lint`, `status`, `verify`, `deprecate`, and `migrate`.
+- Bundles are written in OKF v0.3. Bundles written by 0.1 can be upgraded
+  with `knowledge migrate`.
+- The default model is `anthropic/claude-sonnet-5-5` (was `gpt-4o`).
+- The `KNOWLEDGE_DEFAULT_MODEL`, `KNOWLEDGE_MAX_BODY_SIZE`,
+  `KNOWLEDGE_REQUEST_TIMEOUT`, and `KNOWLEDGE_MAX_RETRIES` environment
+  variables are no longer read. The CLI reads `KNOWLEDGE_MODEL`; fetch limits
+  are arguments of `knowledge.sources.Fetcher`.
+
+### Added
+
+- `knowledge build` and `knowledge update`: a compiler that splits the source
+  deterministically by heading path (markdown-it for Markdown, lxml for HTML),
+  derives concept ids from heading slugs, and groups subsections deeper than
+  `--depth` into their parent concept.
+- Provenance on every concept: `sources` (resource URL with the section
+  anchor, and title), `generated` `{by, at}`, and a per-claim footnote.
+- Quote-checked verification. The extractor returns claims, each with a
+  verbatim quote. A concept gets a `verified` event by
+  `process:knowledge-quotecheck` (machine-confirmed) only when every quote is
+  found in its section.
+- Merge on update instead of overwrite: unchanged sections are not rewritten
+  (section digest), hand-edited concepts are reported as conflicts, unknown
+  and `x-*` keys are kept, removed sections are deprecated (with
+  `superseded_by` when the text moved), files the tool did not write are
+  never overwritten, and deprecations made by hand are kept.
+- A root `log.md` (§9) with dated Creation, Update, and Deprecation entries
+  for each build that changes a concept.
+- `knowledge update --check` for CI: writes nothing, exits 1 when the bundle
+  is out of date.
+- `--offline` verbatim extractor that needs no model or network.
+- Draft cache keyed by extractor and section digest (`BUNDLE/.knowledge/cache`
+  or `--cache`), so a committed cache replays a model build with no API calls
+  (`7e667dd`, `7433a88`).
+- `--review-every DAYS` review policy that sets `stale_after`; without it the
+  compiler never writes `stale_after` (`b28ee88`).
+- `--source-url`, `--source-modified`, `--title`, `--description`,
+  `--license`, `--workers`, and `--now` build options.
+- `knowledge lint`: checks any bundle against OKF v0.3. Finding codes match
+  upstream `validate.py` (`E`, `W`, `I`) plus `K301` and `K302`; each finding
+  cites a clause id from `spec/clauses.yaml`. Text, JSON, and SARIF 2.1.0
+  output; `--strict` fails on warnings.
+- `knowledge status`: trust tier, freshness, lifecycle status, and
+  attestability per concept, as text or JSON.
+- `knowledge verify --by human:<id>`: records a human review event. It counts
+  as human-reviewed while it is not older than `generated.at`.
+- `knowledge deprecate` (with `--superseded-by` or `--purge`) and
+  `knowledge migrate`.
+- Lossless YAML 1.2 frontmatter I/O (ruamel.yaml) that keeps unknown keys,
+  key order, and untouched values byte for byte.
+- A composite GitHub Action (`action.yml`) and pre-commit hooks
+  (`knowledge-lint`, `knowledge-lint-strict`) (`3bd9034`).
+- The vendored spec (`spec/okf-v0.3/SPEC.md`, upstream commit `527e81a`) and a
+  clause list (`spec/clauses.yaml`).
+- Tests: conformance tests per clause with a coverage check, a differential
+  test against upstream `validate.py`, Hypothesis property tests, and a
+  history replay script (`scripts/replay_history.py`).
+- Evaluation bundles for the Google Python Style Guide, built by a model and
+  offline, with a replayable draft cache (`eval/pyguide/`).
+
+### Changed
+
+- Model output is capped at 16,000 tokens per section so long sections are
+  not truncated (`37ac15b`).
+- The fetcher sends `User-Agent: knowledge/<version>`.
+
 ### Fixed
-- Make `strip_json_fence` language tag match case-insensitive so uppercase or mixed-case JSON code fences are correctly stripped (#44).
+
+- Code-fence stripping of model output is case-insensitive, so uppercase or
+  mixed-case JSON fences are stripped (#44).
+
+### Removed
+
+- The OKF v0.1 serializer, the Pydantic `Concept` and `KnowledgeGraph`
+  models, the hand-written line-based YAML reader and writer, and the
+  `knowledge.kmd` and `knowledge.llm` packages.
+- The `pydantic` runtime dependency.
 
 ## [0.1.0] - 2026-07-05
 
@@ -184,5 +275,6 @@ documentation sources, distributed as a Python SDK with a CLI.
 - `User-Agent` header for HTTP requests set to `knowledge-sdk/0.1.0`
   (`knowledge/sdk.py`).
 
-[Unreleased]: https://github.com/sachncs/knowledge/compare/0.1.0...HEAD
+[Unreleased]: https://github.com/sachncs/knowledge/compare/0.2.0...HEAD
+[0.2.0]: https://github.com/sachncs/knowledge/compare/0.1.0...0.2.0
 [0.1.0]: https://github.com/sachncs/knowledge/releases/tag/0.1.0

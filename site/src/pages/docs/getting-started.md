@@ -4,138 +4,155 @@ layout: ../../layouts/DocsLayout.astro
 
 # Getting started
 
-This page walks you from a clean install to a working bundle in about five minutes.
-
-## Prerequisites
-
-`knowledge` requires **Python 3.12 or later**. Check your version:
-
-```bash
-python --version
-```
-
-You also need an API key for the LLM provider you plan to use. For local models served by [Ollama](https://ollama.com) you do not need an API key, but you do need the Ollama daemon running locally.
+This page takes you from install to a checked, reviewed bundle. The first
+part needs no API key.
 
 ## Install
 
-### From PyPI
+`knowledge` needs Python 3.12 or later.
 
 ```bash
 pip install knowledge
+# or the latest code:
+pip install "git+https://github.com/sachncs/knowledge@master"
 ```
 
-### From source
+Check it:
+
+```console
+$ knowledge --version
+knowledge 0.2.0
+```
+
+## Build a bundle offline
+
+`--offline` copies each section of the source verbatim. It makes no model
+calls and needs no network for a local file.
+
+```console
+$ knowledge build pyguide.md pyguide/ --offline --license CC-BY-3.0 \
+    --source-url https://google.github.io/styleguide/pyguide.html
+added       background
+added       python-language-rules/lint
+added       python-language-rules/imports
+...
+added       parting-words
+40 added, 0 regenerated, 0 retired, 0 conflict, 0 unchanged; 44 file(s) written
+```
+
+What happened:
+
+1. The source was split into sections by heading. Concept ids come from the
+   heading path: `## 3 Python Style Rules` / `### 3.16 Naming` becomes
+   `python-style-rules/naming`. Leading section numbers are dropped, so
+   renumbering the document does not rename concepts.
+2. Headings deeper than `--depth` (default 2) are kept inside their parent
+   concept as subheadings. "Definition", "Pros", "Cons", and "Decision"
+   subsections become one concept, not four.
+3. Each concept got `sources`, `generated`, and, because every quoted
+   paragraph was found in the section, a `verified` event by
+   `process:knowledge-quotecheck`.
+4. An `index.md` was written for the root and for each directory, and the
+   changes were recorded under today's date in the root `log.md`.
+
+`--source-url` records the public URL in `sources[].resource` and turns
+relative links in the source into absolute ones. Use it whenever the source
+is a local copy of a published document.
+
+## Check it
+
+```console
+$ knowledge lint pyguide/
+44 files checked: 0 errors, 0 warnings, 0 info. The bundle is conformant.
+```
+
+`lint` works on any OKF bundle, not only bundles this tool wrote. See
+[CLI reference](/knowledge/docs/cli/#lint).
+
+## Review a concept
+
+A person who has read a concept and confirmed it against its source records
+that with `verify`:
+
+```console
+$ knowledge verify pyguide/ python-style-rules/naming --by human:ana
+verified python-style-rules/naming: human-reviewed
+
+$ knowledge status pyguide/
+CONCEPT                                     TIER               FRESHNESS  STATUS      ATTESTABLE
+background                                  machine-confirmed  unknown    stable      no
+...
+python-style-rules/naming                   human-reviewed     unknown    stable      no
+```
+
+Freshness is `unknown` because no review date was set. Pass
+`--review-every 90` to `build` to set `stale_after` 90 days after each
+(re)generation.
+
+## Build with a model
+
+Without `--offline`, each section is sent to a model, which returns a cleaned
+body, a description, a type, tags, and up to 8 claims with supporting quotes.
+Set your provider's API key in the environment:
 
 ```bash
-git clone https://github.com/sachncs/knowledge.git
-cd knowledge
-pip install -e .
+export ANTHROPIC_API_KEY=...
+knowledge build https://google.github.io/styleguide/pyguide.html pyguide-llm/ --license CC-BY-3.0
 ```
 
-### With dev dependencies
+The default model is `anthropic/claude-sonnet-5-5`. Use `--model` or
+`$KNOWLEDGE_MODEL` for another [litellm](https://docs.litellm.ai/) model id,
+for example `--model ollama/llama3` for a local Ollama model. Never put API
+keys in files you commit. See [Configuration](/knowledge/docs/configuration/).
 
-Install `pytest`, `ruff`, `mypy`, and `vulture` for local development and verification:
+Drafts are cached in `pyguide-llm/.knowledge/cache/`. Commit that directory
+and anyone can rerun the build with no API key. With the same options and the
+same `--now`, they get the same files byte for byte.
 
-```bash
-pip install -e ".[dev]"
+## Keep it current
+
+When the source changes, run `update` with the same arguments. In this run
+the source gained a section, lost one, renamed one, and changed two; one
+changed concept had been edited by hand, and someone had put their own file
+where the new section would go:
+
+```console
+$ knowledge update pyguide.md pyguide/ --offline \
+    --source-url https://google.github.io/styleguide/pyguide.html
+conflict    python-language-rules/lint (edited by hand while the source changed; not overwritten)
+regenerated python-language-rules/imports
+added       python-language-rules/ternary-expressions
+conflict    python-language-rules/new-thing (a file this tool did not write; not overwritten)
+retired     python-language-rules/conditional-expressions -> /python-language-rules/ternary-expressions.md
+retired     python-language-rules/lambda-functions
+1 added, 1 regenerated, 2 retired, 2 conflict, 36 unchanged; 6 file(s) written
 ```
 
-## Configure an LLM provider
+Only changed sections are rewritten; the 36 unchanged concept files are
+byte-identical. Removed sections are marked `status: deprecated`, not deleted,
+and a renamed section is linked with `superseded_by`. Conflicts are never
+overwritten, and the command exits 1 while any remain. See
+[Concepts](/knowledge/docs/concepts/#merge-not-overwrite) for how to resolve
+them.
 
-`knowledge` uses [litellm](https://litellm.ai) to route prompts to the right provider. The provider is selected by the model string you pass; authentication is handled through environment variables.
+In CI, `knowledge update --check` writes nothing and exits 1 when the bundle
+is out of date.
 
-### OpenAI
-
-```bash
-export OPENAI_API_KEY=sk-...
-knowledge --model gpt-4o create https://example.com/docs.html ./out
-```
-### Anthropic
-
-```bash
-export ANTHROPIC_API_KEY=sk-ant-...
-knowledge --model claude-3-opus-20240229 create https://example.com/docs.html ./out
-```
-### Ollama (local)
-
-```bash
-# Ollama runs locally — no API key required.
-ollama pull llama3
-knowledge --model ollama/llama3 create https://example.com/docs.html ./out
-```
-### vLLM
-
-```bash
-# Point litellm at your vLLM endpoint via OPENAI_API_BASE.
-export OPENAI_API_BASE=http://localhost:8000/v1
-export OPENAI_API_KEY=not-required
-knowledge --model open-mistral-nemo create https://example.com/docs.html ./out
-```
-See [Configuration](/knowledge/docs/configuration/) for every supported environment variable.
-
-## Create your first bundle
-
-```bash
-knowledge create https://google.github.io/styleguide/pyguide.html ./pyguide
-```
-
-This command:
-
-1. Downloads the Google Python Style Guide HTML page.
-2. Splits it into sections by `<h1>`–`<h6>` headings.
-3. Sends each section to the LLM with a structured prompt.
-4. Writes an OKF v0.1 bundle to `./pyguide/`.
-
-Inspect the result:
-
-```bash
-ls ./pyguide/
-# index.md  background.md  language-rules.md  style-rules.md  ...
-```
-
-Open `index.md` to see the bundle's root index; open any concept file to see its YAML frontmatter and Markdown body.
-
-## Use the Python API
+## Use it from Python
 
 ```python
 from knowledge import Knowledge
 
-k = Knowledge(model="gpt-4o")
-
-# Return an in-memory KnowledgeGraph
-graph = k.create("https://google.github.io/styleguide/pyguide.html")
-for cid, concept in graph.concepts.items():
-    print(f"{cid}: {concept.name}")
-
-# Write the same content to disk as an OKF bundle
-k.create_bundle("https://google.github.io/styleguide/pyguide.html", "./pyguide")
+k = Knowledge(offline=True)
+result = k.build("guide.md", "bundle", license="CC-BY-4.0")
+print(result.summary())   # 3 added, 0 regenerated, 0 retired, 0 conflict, 0 unchanged
+print(k.lint("bundle").is_conformant)
 ```
 
-`Knowledge` is the single entry point for `create`, `create_bundle`, `update`, and `remove`. See [Python API](/knowledge/docs/api/) for the full surface.
-
-## Refresh an existing bundle
-
-If the source document has changed, re-run the extraction into the same directory:
-
-```bash
-knowledge update https://google.github.io/styleguide/pyguide.html ./pyguide
-```
-
-> **Updates are destructive.**
->
-> `knowledge update` overwrites every file in the bundle directory. Any concepts present in the old bundle but missing from the new extraction are removed. If you have edited a concept file by hand, back it up first or use `knowledge remove` after `update` to prune unwanted concepts.
->
-
-## Curate a bundle
-
-```bash
-knowledge remove outdated-section deprecated-topic ./pyguide
-```
-
-If any requested concept ID is not in the bundle, the CLI prints a warning listing the missing IDs and exits with status code `2`. Exit code `0` means every ID was found and removed.
+See [Python API](/knowledge/docs/api/).
 
 ## Next steps
 
-- Walk through a guided workflow in [Tutorials](/knowledge/docs/tutorials/).
-- Read the [Architecture](/knowledge/docs/architecture/) page to learn how the layers fit together.
-- Browse the [Python API](/knowledge/docs/api/) or [CLI reference](/knowledge/docs/cli/).
+- [CLI reference](/knowledge/docs/cli/) for every command and option.
+- [Concepts](/knowledge/docs/concepts/) for trust tiers, freshness, and the merge rules.
+- [Configuration](/knowledge/docs/configuration/) for models, the cache, CI, and pre-commit.

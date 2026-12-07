@@ -4,100 +4,142 @@ layout: ../../layouts/DocsLayout.astro
 
 # Troubleshooting
 
-Common problems and how to fix them. If your problem is not here, open an issue on [GitHub](https://github.com/sachncs/knowledge/issues) or check the [FAQ](/knowledge/docs/faq/).
+Common problems and how to fix them. If yours is not here, check the
+[FAQ](/knowledge/docs/faq/) or open an issue on
+[GitHub](https://github.com/sachncs/knowledge/issues).
 
-## The CLI exits with code 1 and "Connection failed"
+Errors are printed on stderr with a `knowledge:` prefix and exit status 2.
 
-The HTTP client could not reach the URL after `KNOWLEDGE_MAX_RETRIES` attempts.
+## `knowledge: model call failed: litellm.AuthenticationError: Missing Anthropic API Key`
 
-**Fix**
-
-1. Verify the URL in a browser or with `curl -I <url>`.
-2. If the URL is correct but flaky, raise the retry count by editing `MAX_RETRIES` in `knowledge/sdk.py` (planned: environment override in v0.2).
-3. If your network blocks the request, configure a proxy or use a local source file instead (see [Run the SDK without network access](/knowledge/docs/tutorials/local-files/)).
-
-## "Response too large"
-
-The HTTP response body exceeds `KNOWLEDGE_MAX_BODY_SIZE` (50 MiB by default).
-
-**Fix**
-
-- If the source has a smaller "printable" version, use that URL instead.
-- For local files, you can bypass the limit by reading the file directly with `Knowledge.read_source` and passing the string to `LLMExtractor.extract`.
-- For very large documents, split the source into multiple files and run `knowledge create` on each, then merge the bundles by hand.
-
-## "Invalid LLM response for section '<heading>'"
-
-The LLM returned text that could not be parsed as JSON, even after stripping the Markdown fence.
-
-**Fix**
-
-1. The section is logged at `WARNING` level and skipped — extraction continues.
-2. If many sections fail, the prompt may be poorly suited to your model. Try a different `--model` value.
-3. If the failure is consistent for a specific heading, edit the source document to remove the offending heading.
-
-## "Concept id must be a kebab-case slug"
-
-The LLM returned an `id` field that does not match `^[a-z][a-z0-9-]*$`.
-
-**Fix**
-
-- The concept is logged at `WARNING` level and skipped. Extraction continues.
-- If a particular model keeps producing invalid IDs, lower the `temperature` (the SDK uses `0.0` by default; customise `LLMExtractor` directly if you need to change it).
-
-## "Knowledge.update destroyed my hand-edits"
-
-`update` is destructive — see [Refresh a bundle after the source changes](/knowledge/docs/tutorials/update-bundle/). Hand-edited files in the bundle are overwritten.
-
-**Fix**
-
-The cleanest fix is prevention: keep hand-edits in a separate directory or in a separate branch and merge them in after `update`. If you have already lost edits, look in the git history if the bundle was tracked, or restore from your editor's autosave.
-
-## "Concept ID was not found in the bundle"
-
-`knowledge remove` reported one or more unknown IDs (exit code `2`). This is a warning, not a hard failure — typos in the requested IDs are visible to operators without aborting the whole command.
-
-**Fix**
-
-1. Open the bundle's `index.md` and find the correct IDs.
-2. Re-run `knowledge remove` with the corrected IDs.
-
-## "ModuleNotFoundError: No module named 'knowledge'"
-
-The package is not installed in the active Python environment.
-
-**Fix**
+The build needs a model and no key is set. Either set the key in the
+environment:
 
 ```bash
-pip install knowledge
+export ANTHROPIC_API_KEY=...
 ```
 
-If you are working from a checkout of the repository:
+or build without a model:
 
 ```bash
-pip install -e ".[dev]"
+knowledge build SOURCE BUNDLE --offline
 ```
 
-## "litellm.AuthenticationError"
+For another provider, pass `--model` and set that provider's variable. See
+[Configuration](/knowledge/docs/configuration/#model-and-api-keys).
 
-The API key for your provider is missing or invalid.
+## A model build stopped halfway
 
-**Fix**
+Drafts are cached as each section finishes. Run the same command again; only
+the sections without a cached draft are sent to the model. The bundle
+directory may exist but be empty after a failed first build; that is
+harmless.
 
-```bash
-export OPENAI_API_KEY=sk-...
+## `knowledge: model output was not a usable draft`
+
+The model returned something that is not the expected JSON twice in a row.
+Run the build again (other sections are cached), or try another model with
+`--model`.
+
+## `knowledge: cannot read guide.md: [Errno 2] No such file or directory`
+
+The source path is wrong. Paths are relative to the current directory.
+
+## A URL source fails or times out
+
+The fetcher tries 3 times with backoff on network errors, 429, and 5xx, and
+rejects bodies over 50 MiB. For a slow or large source, download it and build
+from the file with `--source-url` set to the URL, or pass a custom
+`Fetcher` in Python (see [Configuration](/knowledge/docs/configuration/#fetching)).
+
+## `update` reports `conflict ... (edited by hand while the source changed; not overwritten)`
+
+Someone edited the concept's title, description, or body, and its source
+section changed too. The concept was not written, and the command exits 1.
+See [Resolving a conflict](/knowledge/docs/concepts/#resolving-a-conflict).
+
+## `update` reports `conflict ... (a file this tool did not write; not overwritten)`
+
+A new section maps to a path where a file already exists without
+`x-knowledge-provenance`. Move or rename that file and run `update` again.
+This also happens after `knowledge migrate`, because 0.1 concepts carry no
+provenance; build into a new directory instead.
+
+## `update --check` reports changes right after a build
+
+Use the same options for both: the same `--depth` and the same
+`--source-url`. A different depth gives different concept ids.
+
+## Every concept says `unverified`
+
+The extractor's quotes were not found in the section text. With a model this
+usually means it paraphrased inside the quotes. Look at
+`x-knowledge-provenance.quotes` in the concept. Review the concept and record
+a human verification, or try another model.
+
+## A human review no longer counts
+
+`knowledge status` shows `machine-confirmed` for a concept that someone
+verified. The concept was regenerated after the review, so the review is
+older than `generated.at` and is not current (§5.3). Review the new content
+and run `knowledge verify` again.
+
+`verify` also prints this note when the event is already older than
+`generated.at`, which can happen when a build used `--now` with a future
+time:
+
+```text
+note: generated.at (2026-12-08T10:00:00Z) is later than now, so this event is not current (SPEC.md section 5.3)
 ```
 
-or for Anthropic:
+## `knowledge: 'ana' is not an actor such as human:<id> (SPEC.md section 7)`
 
-```bash
-export ANTHROPIC_API_KEY=sk-ant-...
-```
+`--by` needs an actor with a scheme, for example `--by human:ana`.
 
-For local Ollama, ensure the daemon is running and `OLLAMA_HOST` points at it.
+## `knowledge: no concept 'naming' in /path/to/bundle`
 
-## Getting more help
+Use the full concept id, which includes directories:
+`python-style-rules/naming`. `knowledge status BUNDLE` lists them.
 
-- Read the [FAQ](/knowledge/docs/faq/) for high-level questions.
-- Open an issue at <https://github.com/sachncs/knowledge/issues> — include the command you ran, the full output, and the version (`python -c "import knowledge; print(knowledge.__version__)"`).
-- For security issues, follow [the security policy](/knowledge/docs/security/) — **do not** open a public issue.
+## `knowledge: superseded_by '/nope.md' is not in the bundle`
+
+`--superseded-by` must point to a file in the bundle. Use a bundle-absolute
+path such as `/on-call.md`, or a path relative to the deprecated concept.
+
+## Lint warning `W116 sources[0].resource '../guide.md' does not resolve`
+
+The bundle was built from a local file without `--source-url`. Each concept
+then cites the source by a path relative to its own directory, which stops
+resolving when the bundle or the source file moves. Rebuild with
+`--source-url` set to the document's public URL, so the citation does not
+depend on where the files live.
+
+## Lint warning `W115 link target '...' is not in the bundle`
+
+A relative link in the source points to something that is not a concept,
+such as `google_python_style.vim`. For a local source without
+`--source-url` the compiler rewrites such links relative to the source
+file, so they break when files move. Build with `--source-url` so relative
+links become absolute URLs.
+
+## Lint error `E004 an index.md below the bundle root has no frontmatter`
+
+The rule is that subdirectory `index.md` files must not have frontmatter (§8).
+This is typical of bundles written by knowledge 0.1. Run
+`knowledge migrate BUNDLE`.
+
+## Lint warning `W125 add okf_version: "0.3" to the root index.md`
+
+Add `okf_version: "0.3"` to the root `index.md` frontmatter, or run
+`knowledge migrate BUNDLE`.
+
+## `knowledge: missing-dir is not a directory`
+
+`lint`, `status`, `verify`, `deprecate`, and `migrate` need an existing
+bundle directory.
+
+## The command is not found
+
+Check that the environment where you installed `knowledge` is active, and
+that `knowledge --version` prints `knowledge 0.2.0`. If it prints `0.1.x`,
+upgrade: the 0.1 commands (`create`, `remove`) no longer exist.
