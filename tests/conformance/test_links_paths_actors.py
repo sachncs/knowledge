@@ -2,10 +2,18 @@
 
 from __future__ import annotations
 
+import datetime as dt
+from pathlib import Path
+
 import pytest
 
+from knowledge.compiler import Compiler
+from knowledge.curate import Curator
+from knowledge.exceptions import BundleError
+from knowledge.extract import VerbatimExtractor
 from knowledge.okf import Actor, Bundle, TrustTier
 from knowledge.okf.markdown import Body
+from knowledge.sources import Fetcher, Source
 from tests.conformance.conftest import BundleFactory, codes, lint
 
 V03_INDEX = '---\nokf_version: "0.3"\n---\n# Index\n'
@@ -69,7 +77,12 @@ def test_file_relative_value_does_not_resolve_from_root_in_v03(
 
 @pytest.mark.clause("OKF-6-resolve-both-forms")
 def test_linter_accepts_both_forms_for_path_fields(make_bundle: BundleFactory) -> None:
-    """§6: "Both in-bundle forms (rules 2 and 3) are valid"; no unresolved warning."""
+    """§6: "Both in-bundle forms (rules 2 and 3) are valid".
+
+    The W116 codes are linter policy (mirrors upstream validate.py): a path
+    field that resolves in either form gets no W116, one that resolves in
+    neither does. The spec only requires that both forms resolve.
+    """
     bundle = make_bundle(
         {
             "index.md": V03_INDEX,
@@ -87,7 +100,11 @@ def test_linter_accepts_both_forms_for_path_fields(make_bundle: BundleFactory) -
 
 @pytest.mark.clause("OKF-6-resolve-both-forms")
 def test_fragment_is_ignored_when_resolving(make_bundle: BundleFactory) -> None:
-    """§6.1: a target refers to a concept "without a #fragment"."""
+    """§6 and §6.1: a link target resolves to a concept "without a #fragment".
+
+    ``b.md#joins`` resolves to ``b.md``; the fragment does not take part in
+    resolution.
+    """
     bundle = make_bundle({"index.md": V03_INDEX, "a.md": CONCEPT, "b.md": CONCEPT})
     resolution = bundle.resolve(bundle.root / "a.md", "b.md#joins", field=False)
     assert resolution.kind == "found"
@@ -125,7 +142,11 @@ def test_scheme_wins_even_when_a_same_named_file_exists(make_bundle: BundleFacto
 
 @pytest.mark.clause("OKF-6-scheme-is-external")
 def test_linter_does_not_report_url_links_or_fields(make_bundle: BundleFactory) -> None:
-    """§6 rule 1: URL targets are not bundle files, so they are never "not in the bundle"."""
+    """§6 rule 1: URL targets are not bundle files, so they are never "not in the bundle".
+
+    W115 and W116 are linter policy (mirrors upstream validate.py); the check
+    serves §6 rule 1 by never classifying a URL as a missing bundle file.
+    """
     bundle = make_bundle(
         {
             "index.md": V03_INDEX,
@@ -155,9 +176,12 @@ def test_dot_dot_escape_is_external(make_bundle: BundleFactory, target: str) -> 
 
 
 @pytest.mark.clause("OKF-6-no-read-outside-root")
-@pytest.mark.clause("OKF-6-percent-encoding")
 def test_percent_encoded_dot_dot_escape_is_external(make_bundle: BundleFactory) -> None:
-    """§6: a percent-encoded ``..`` still resolves outside the root."""
+    """§6: a percent-encoded ``..`` decodes to ``..`` and still resolves outside the root.
+
+    A consumer that decoded ``%2E%2E`` after the containment check could read
+    ``outside.md``; it must classify the value as external instead.
+    """
     bundle = make_bundle({"index.md": V03_INDEX, "a.md": CONCEPT})
     (bundle.root.parent / "outside.md").write_text(CONCEPT, encoding="utf-8")
     resolution = bundle.resolve(bundle.root / "a.md", "%2E%2E/outside.md", field=False)
@@ -197,7 +221,11 @@ def test_root_fallback_does_not_follow_symlink_out_of_root(
 
 @pytest.mark.clause("OKF-6-no-read-outside-root")
 def test_linter_treats_escaping_path_field_as_external(make_bundle: BundleFactory) -> None:
-    """§6: an outside value is external, not a missing bundle file."""
+    """§6: an outside value is external, not a missing bundle file.
+
+    The absent W116 is linter policy (mirrors upstream validate.py); the
+    check serves §6 by never probing the file system outside the root.
+    """
     bundle = make_bundle(
         {"index.md": V03_INDEX, "a.md": concept_with("resource: ../../etc/passwd\n")}
     )
@@ -207,11 +235,16 @@ def test_linter_treats_escaping_path_field_as_external(make_bundle: BundleFactor
 
 
 # -- §6 identifiers: percent-encoding ---------------------------------------
+#
+# OKF-6-percent-encoding is a producer MUST. The resolution tests below check
+# the consumer side (an encoded value resolves to its decoded file name), so
+# they cite the consumer resolution clause; the K301 tests check the linter
+# that enforces the producer rule.
 
 
-@pytest.mark.clause("OKF-6-percent-encoding")
+@pytest.mark.clause("OKF-6-resolve-both-forms")
 def test_percent_encoded_space_resolves_to_file_with_space(make_bundle: BundleFactory) -> None:
-    """§6: "percent-encoded, for example my%20concept.md"."""
+    """§6: "percent-encoded, for example my%20concept.md" resolves to ``my concept.md``."""
     bundle = make_bundle({"index.md": V03_INDEX, "a.md": CONCEPT, "my concept.md": CONCEPT})
     resolution = bundle.resolve(bundle.root / "a.md", "my%20concept.md", field=False)
     assert resolution.kind == "found"
@@ -220,7 +253,7 @@ def test_percent_encoded_space_resolves_to_file_with_space(make_bundle: BundleFa
     assert rooted.path == bundle.root / "my concept.md"
 
 
-@pytest.mark.clause("OKF-6-percent-encoding")
+@pytest.mark.clause("OKF-6-resolve-both-forms")
 def test_percent_encoded_hash_is_part_of_the_name(make_bundle: BundleFactory) -> None:
     """§6: an encoded reserved character (``%23``) is data, not a fragment."""
     bundle = make_bundle({"index.md": V03_INDEX, "a.md": CONCEPT, "c#.md": CONCEPT})
@@ -232,7 +265,10 @@ def test_percent_encoded_hash_is_part_of_the_name(make_bundle: BundleFactory) ->
 @pytest.mark.clause("OKF-6-percent-encoding")
 @pytest.mark.parametrize("field", ["resource", "superseded_by"])
 def test_unencoded_space_in_path_field_is_k301(make_bundle: BundleFactory, field: str) -> None:
-    """§6: "A value that contains a space ... MUST be percent-encoded"."""
+    """§6: "A value that contains a space ... MUST be percent-encoded".
+
+    The linter flags a producer that broke this rule with K301.
+    """
     status = "status: deprecated\n" if field == "superseded_by" else ""
     bundle = make_bundle(
         {
@@ -246,7 +282,11 @@ def test_unencoded_space_in_path_field_is_k301(make_bundle: BundleFactory, field
 
 @pytest.mark.clause("OKF-6-percent-encoding")
 def test_encoded_space_in_path_field_is_not_k301(make_bundle: BundleFactory) -> None:
-    """§6: the percent-encoded form is the conforming spelling."""
+    """§6: the percent-encoded form is the conforming spelling, so no K301.
+
+    The absent W116 is linter policy (mirrors upstream validate.py): the
+    encoded value resolves to the file with a space.
+    """
     bundle = make_bundle(
         {
             "index.md": V03_INDEX,
@@ -288,7 +328,11 @@ def test_wikilinks_are_not_links() -> None:
 
 @pytest.mark.clause("OKF-6.1-only-markdown-links")
 def test_linter_does_not_report_wikilink_targets(make_bundle: BundleFactory) -> None:
-    """§6.1: a wikilink is not a link, so it cannot be a broken link."""
+    """§6.1: a wikilink is not a link, so it cannot be a broken link.
+
+    W115 is linter policy (mirrors upstream validate.py); it is never raised
+    for wikilink text.
+    """
     bundle = make_bundle({"index.md": V03_INDEX, "a.md": concept_with("", "See [[nowhere]].")})
     assert "W115" not in codes(lint(bundle), "a.md")
 
@@ -331,7 +375,11 @@ def test_concept_with_broken_link_is_still_a_concept(make_bundle: BundleFactory)
 
 @pytest.mark.clause("OKF-6.1-accept-broken-links")
 def test_link_to_asset_or_directory_is_not_broken(make_bundle: BundleFactory) -> None:
-    """§6.1: "A link to an asset, a directory ... is valid"."""
+    """§6.1: "A link to an asset, a directory ... is valid".
+
+    W115 (a link target not in the bundle) is linter policy (mirrors upstream
+    validate.py); it is not raised for asset or directory targets.
+    """
     bundle = make_bundle(
         {
             "index.md": V03_INDEX,
@@ -398,7 +446,12 @@ def test_fallback_prefers_file_relative_match(make_bundle: BundleFactory) -> Non
 def test_linter_flags_fallback_in_v02_and_missing_in_v03(
     make_bundle: BundleFactory, tmp_path_factory: pytest.TempPathFactory
 ) -> None:
-    """§6.2: v0.2 fallback is advisory (W119); v0.3 has no fallback (W116)."""
+    """§6.2: a v0.2 bundle may use the root fallback; a v0.3 bundle may not.
+
+    W119 (resolved only through the fallback) and W116 (does not resolve) are
+    linter policy (mirrors upstream validate.py); the check serves §6.2 by
+    telling the two versions apart.
+    """
     files = {"sub/a.md": concept_with("resource: other.md\n"), "other.md": CONCEPT}
     old = make_bundle({"index.md": V02_INDEX, **files})
     assert "W119" in codes(lint(old), "sub/a.md")
@@ -440,7 +493,11 @@ def test_malformed_actors(text: str) -> None:
 
 @pytest.mark.clause("OKF-7-actor-forms")
 def test_linter_warns_on_bare_name_actor(make_bundle: BundleFactory) -> None:
-    """§7: generated.by is an actor; a bare name is neither form."""
+    """§7: generated.by is an actor; a bare name is neither form.
+
+    W103 is linter policy (mirrors upstream validate.py); the check serves
+    §7 by reporting values that are not actors.
+    """
     bundle = make_bundle(
         {
             "index.md": V03_INDEX,
@@ -495,23 +552,27 @@ def test_unknown_scheme_verification_gives_machine_confirmed(
     assert concept.trust_tier is TrustTier.MACHINE_CONFIRMED
 
 
-@pytest.mark.clause("OKF-7-human-scheme-for-people")
+@pytest.mark.clause("OKF-7-unknown-scheme-non-human")
 def test_human_scheme_is_human() -> None:
-    """§7: "human:" means "A person"."""
+    """§7: "human:" means "A person"; it is the one scheme consumers treat as human."""
     assert Actor("human:x").is_human
     assert Actor("human:ahormati").is_human
 
 
-@pytest.mark.clause("OKF-7-human-scheme-for-people")
+@pytest.mark.clause("OKF-7-unknown-scheme-non-human")
 @pytest.mark.parametrize(
     "text", ["team:x", "humanoid:x", "human:", "process:human", "human/1.0", "xhuman:x"]
 )
 def test_only_human_scheme_with_id_is_human(text: str) -> None:
-    """§7: "Only the human: scheme gives the human-reviewed trust tier"."""
+    """§7: "Only the human: scheme gives the human-reviewed trust tier".
+
+    Look-alike schemes and malformed ``human`` values are classified as
+    non-human by the consumer.
+    """
     assert not Actor(text).is_human
 
 
-@pytest.mark.clause("OKF-7-human-scheme-for-people")
+@pytest.mark.clause("OKF-7-unknown-scheme-non-human")
 @pytest.mark.parametrize(
     ("actor", "tier"),
     [
@@ -522,7 +583,11 @@ def test_only_human_scheme_with_id_is_human(text: str) -> None:
 def test_team_verification_is_not_human_reviewed(
     make_bundle: BundleFactory, actor: str, tier: TrustTier
 ) -> None:
-    """§7: "A team: actor in verified gives the machine-confirmed tier"."""
+    """§7: "A team: actor in verified gives the machine-confirmed tier".
+
+    The consumer classifies ``team:`` as non-human, so only ``human:`` reaches
+    human-reviewed.
+    """
     bundle = make_bundle(
         {
             "index.md": V03_INDEX,
@@ -532,3 +597,51 @@ def test_team_verification_is_not_human_reviewed(
     concept = bundle.concept("a")
     assert concept is not None
     assert concept.trust_tier is tier
+
+
+# -- §7 producer side: human: only for people ---------------------------------
+
+
+@pytest.mark.clause("OKF-7-human-scheme-for-people")
+def test_compiler_never_writes_a_human_actor(tmp_path: Path) -> None:
+    """§7: producers use ``human:<id>`` only for content a person wrote or confirmed.
+
+    A machine build has no person in the loop, so every actor it writes in
+    ``generated.by`` and ``verified[].by`` is non-human, and the compiled
+    concepts are never human-reviewed.
+    """
+    source_path = tmp_path / "source.md"
+    source_path.write_text("# Guide\n\n## Revenue\n\nRevenue is income.\n", encoding="utf-8")
+    source = Source.open(Fetcher().read_file(str(source_path)))
+    when = dt.datetime(2026, 11, 1, tzinfo=dt.UTC)
+    compiler = Compiler(
+        VerbatimExtractor(), clock=lambda: when, source_url="https://example.com/guide.md"
+    )
+    compiler.build(source, tmp_path / "bundle")
+    concepts = Bundle(tmp_path / "bundle").concepts
+    assert concepts
+    for item in concepts:
+        assert item.generated_by is not None
+        assert not item.generated_by.is_human
+        assert not any(event.by.is_human for event in item.verifications)
+        assert item.trust_tier is not TrustTier.HUMAN_REVIEWED
+
+
+@pytest.mark.clause("OKF-7-human-scheme-for-people")
+def test_curator_records_the_confirming_person_as_given(make_bundle: BundleFactory) -> None:
+    """§7: a person's confirmation is recorded as ``human:<id>``, and only then.
+
+    ``Curator.verify`` writes the actor it is given: ``human:ana`` gives
+    human-reviewed, a ``process:`` actor gives machine-confirmed, and a bare
+    name that is not an actor is refused rather than written.
+    """
+    bundle = make_bundle({"index.md": V03_INDEX, "a.md": CONCEPT, "b.md": CONCEPT})
+    when = dt.datetime(2026, 11, 1, tzinfo=dt.UTC)
+    curator = Curator(bundle.root, now=when)
+    assert curator.verify("a", "human:ana").trust_tier is TrustTier.HUMAN_REVIEWED
+    assert curator.verify("b", "process:nightly").trust_tier is TrustTier.MACHINE_CONFIRMED
+    with pytest.raises(BundleError):
+        curator.verify("b", "ana")
+    reread = Bundle(bundle.root).concept("a")
+    assert reread is not None
+    assert [str(event.by) for event in reread.verifications] == ["human:ana"]

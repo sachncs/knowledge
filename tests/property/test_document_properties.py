@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from hypothesis import HealthCheck, given, settings
+from hypothesis import HealthCheck, example, given, settings
 from hypothesis import strategies as st
 
 from knowledge.okf.document import Document
@@ -110,11 +110,23 @@ ACTORS = st.sampled_from(
         "humanoid:x",
     ]
 )
-UTC_TIMES = st.datetimes(
+RANDOM_UTC_TIMES = st.datetimes(
     min_value=dt.datetime(2020, 1, 1),
     max_value=dt.datetime(2030, 1, 1),
     timezones=st.just(dt.UTC),
 )
+# A few instants shared by event and generation times, so that examples with
+# ``verified[].at == generated.at`` (the §5.3 "equal to" boundary) are common
+# rather than vanishingly rare.
+BOUNDARY = dt.datetime(2026, 6, 20, 10, tzinfo=dt.UTC)
+SHARED_INSTANTS = st.sampled_from(
+    [
+        BOUNDARY,
+        dt.datetime(2026, 6, 20, 12, tzinfo=dt.UTC),
+        dt.datetime(2026, 6, 20, 12, tzinfo=dt.timezone(dt.timedelta(hours=2))),
+    ]
+)
+UTC_TIMES = st.one_of(SHARED_INSTANTS, RANDOM_UTC_TIMES)
 EVENTS = st.builds(Verification, st.builds(Actor, ACTORS), UTC_TIMES)
 OFFSETS = st.builds(
     dt.timezone,
@@ -180,7 +192,7 @@ def without_key(frontmatter_text: str, key: str) -> list[str]:
     return lines[: span[0]] + lines[span[1] :]
 
 
-@pytest.mark.clause("OKF-4-minimal-reserialization")
+@pytest.mark.clause("OKF-4-yaml-1.2-mapping")
 @PROPERTY_SETTINGS
 @given(frontmatter=FRONTMATTER, body=BODY)
 def test_new_document_round_trips(frontmatter: dict[str, Any], body: str) -> None:
@@ -210,29 +222,29 @@ def test_new_document_with_empty_frontmatter_starts_with_delimiter() -> None:
     assert Document(text).is_readable
 
 
-@pytest.mark.clause("OKF-4-minimal-reserialization")
 @PROPERTY_SETTINGS
 @given(frontmatter=FRONTMATTER, body=BODY)
 def test_untouched_generated_document_renders_identically(
     frontmatter: dict[str, Any], body: str
 ) -> None:
-    """An unmodified document renders byte for byte.
+    """Smoke test: an unmodified document renders byte for byte.
 
-    SPEC.md §4: "A producer that modifies an existing file SHOULD NOT
-    re-serialize values that it did not change."
+    No value is changed, so this does not exercise SPEC.md §4 minimal
+    re-serialization (see ``test_setting_one_key_preserves_the_rest`` for
+    that); it guards the precondition that reading and rendering is lossless.
     """
     text = Document.new(frontmatter, body).render()
 
     assert Document(text).render() == text
 
 
-@pytest.mark.clause("OKF-4-minimal-reserialization")
 @pytest.mark.parametrize("path", FIXTURE_FILES, ids=lambda path: str(path.relative_to(BUNDLES)))
 def test_untouched_fixture_renders_identically(path: Path) -> None:
-    """Every upstream fixture file renders unchanged when nothing is set.
+    """Smoke test: every upstream fixture file renders unchanged when nothing is set.
 
-    SPEC.md §4: "A producer that modifies an existing file SHOULD NOT
-    re-serialize values that it did not change."
+    No value is changed, so this does not exercise SPEC.md §4 minimal
+    re-serialization; it guards the precondition that reading and rendering
+    real files is lossless.
     """
     text = path.read_text(encoding="utf-8")
 
@@ -319,19 +331,44 @@ def test_later_generation_never_raises_the_tier(
 @pytest.mark.clause("OKF-5.3-current-events-only")
 @PROPERTY_SETTINGS
 @given(events=st.lists(EVENTS, max_size=5), generated_at=UTC_TIMES)
+@example(events=[Verification(Actor("human:jsmith"), BOUNDARY)], generated_at=BOUNDARY)
+@example(
+    events=[
+        Verification(Actor("process:finance-nightly"), BOUNDARY),
+        Verification(Actor("human:jsmith"), BOUNDARY - dt.timedelta(seconds=1)),
+    ],
+    generated_at=BOUNDARY,
+)
+@example(
+    events=[
+        Verification(
+            Actor("human:jsmith"),
+            BOUNDARY.astimezone(dt.timezone(dt.timedelta(hours=-5))),
+        )
+    ],
+    generated_at=BOUNDARY,
+)
 def test_tier_depends_only_on_current_events(
     events: list[Verification], generated_at: dt.datetime
 ) -> None:
     """Dropping events older than ``generated.at`` does not change the tier.
 
-    SPEC.md §5.3: "Consumers MUST calculate the trust tier only from current
-    events. Earlier events stay in the file as history."
+    SPEC.md §5.3: "A verification event is current when its at is equal to or
+    later than generated.at" and "Consumers MUST calculate the trust tier
+    only from current events." The explicit examples and the shared instants
+    in ``UTC_TIMES`` cover the boundary: an event at exactly
+    ``generated.at`` (also written with another offset) counts as current.
     """
     current = [event for event in events if event.at >= generated_at]
+    at_boundary = [event for event in events if event.at == generated_at]
 
     assert Verification.tier_of(events, generated_at) == Verification.tier_of(current, None)
     if not current:
         assert Verification.tier_of(events, generated_at) is TrustTier.UNVERIFIED
+    if at_boundary:
+        tier = Verification.tier_of(events, generated_at)
+        assert tier > TrustTier.UNVERIFIED
+        assert tier >= Verification.tier_of(at_boundary, None)
 
 
 @PROPERTY_SETTINGS
@@ -346,7 +383,9 @@ def test_timestamp_format_parses_back(moment: dt.datetime) -> None:
     """A formatted timestamp parses back to the same instant, to the second.
 
     SPEC.md §5: each timestamp value "is a date-time with an offset or a date
-    only ... in the RFC 3339 profile of ISO 8601".
+    only ... in the RFC 3339 profile of ISO 8601". ``Timestamp.format``
+    truncates to whole seconds by design (it writes ``...T14:00:00Z``), so the
+    round trip is compared after dropping microseconds.
     """
     formatted = Timestamp.format(moment)
 

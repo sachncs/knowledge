@@ -268,7 +268,11 @@ def test_attested_computation_without_runtime_is_flagged(
 
 @pytest.mark.clause("OKF-10.2-runtime-required")
 def test_attested_computation_with_runtime_is_not_flagged(make_bundle: BundleFactory) -> None:
-    """§10.2: any runtime value satisfies the requirement, for example ``Looker``."""
+    """§10.2: any runtime value satisfies the requirement.
+
+    The absent W111 is linter policy (mirrors upstream validate.py); the check
+    serves OKF-10.2-runtime-required.
+    """
     item = computation(make_bundle, "# Computation\n\n```sql\nSELECT 1\n```\n")
     assert item.runtime == "bigquery"
     assert "W111" not in codes(lint(item.bundle), "comp.md")
@@ -408,7 +412,11 @@ def test_missing_computation_file_is_not_attestable(make_bundle: BundleFactory) 
     ],
 )
 def test_no_fence_in_section_is_not_attestable(make_bundle: BundleFactory, body: str) -> None:
-    """§10.3 step 3: no fenced block in the section means "not attestable"; it is flagged."""
+    """§10.3 step 3: no fenced block in the section means "not attestable".
+
+    The finding (W112) is linter policy (mirrors upstream validate.py); the
+    check serves OKF-10.3-locate-computation.
+    """
     item = computation(make_bundle, body)
     assert item.computation is None
     assert not item.is_attestable
@@ -429,7 +437,11 @@ def test_empty_status_is_stable(make_bundle: BundleFactory, value: str) -> None:
 
 @pytest.mark.clause("OKF-11.2-empty-is-absent")
 def test_empty_list_status_is_not_flagged(make_bundle: BundleFactory) -> None:
-    """§11.2 rule 1: ``status: []`` is the same as no status key, which draws no finding."""
+    """§11.2 rule 1: ``status: []`` is the same as no status key.
+
+    The zero-finding assertion is linter policy (mirrors upstream validate.py):
+    an absent status draws no finding, so an empty one draws none either.
+    """
     item = concept(make_bundle, "type: Note\nstatus: []\n")
     assert codes(lint(item.bundle), "c.md") == []
 
@@ -437,7 +449,11 @@ def test_empty_list_status_is_not_flagged(make_bundle: BundleFactory) -> None:
 @pytest.mark.clause("OKF-11.2-empty-is-absent")
 @pytest.mark.parametrize("value", ["null", '""', "[]"])
 def test_empty_tags_and_verified_are_absent(make_bundle: BundleFactory, value: str) -> None:
-    """§11.2 rule 1: empty ``tags``/``verified`` mean no tags and an unverified concept."""
+    """§11.2 rule 1: empty ``tags``/``verified`` mean no tags and an unverified concept.
+
+    The zero-finding assertion is linter policy (mirrors upstream validate.py):
+    empty values are treated like absent keys, which draw no finding.
+    """
     item = concept(make_bundle, f"type: Note\ntags: {value}\nverified: {value}\n")
     assert item.tags == []
     assert item.verifications == []
@@ -448,7 +464,11 @@ def test_empty_tags_and_verified_are_absent(make_bundle: BundleFactory, value: s
 @pytest.mark.clause("OKF-11.2-empty-is-absent")
 @pytest.mark.parametrize("value", ["null", '""', "[]"])
 def test_empty_stale_after_is_unknown_not_malformed(make_bundle: BundleFactory, value: str) -> None:
-    """§5.5: "An empty or null `stale_after` is the same as an absent key (§11.2)."."""
+    """§5.5: "An empty or null `stale_after` is the same as an absent key (§11.2)."
+
+    Freshness is ``unknown``, not ``malformed``. The zero-finding assertion is
+    linter policy (mirrors upstream validate.py).
+    """
     item = concept(make_bundle, f"type: Note\nstale_after: {value}\n")
     assert item.freshness(NOW) == "unknown"
     assert codes(lint(item.bundle), "c.md") == []
@@ -491,7 +511,11 @@ def test_bare_verified_mapping_is_one_event(make_bundle: BundleFactory) -> None:
 
 @pytest.mark.clause("OKF-11.2-single-item-list")
 def test_bare_parameters_mapping_is_one_parameter(make_bundle: BundleFactory) -> None:
-    """§11.2 rule 2: ``parameters`` as one ``{ name, type }`` mapping is accepted."""
+    """§11.2 rule 2: ``parameters`` as one ``{ name, type }`` mapping is accepted.
+
+    The absent W113 (a parameters entry without name or type) is linter policy
+    (mirrors upstream validate.py); it shows the mapping was read as one entry.
+    """
     head = COMPUTATION_HEAD.replace(
         "runtime:", "parameters: { name: year, type: integer }\nruntime:"
     )
@@ -606,7 +630,13 @@ def test_unknown_version_is_consumed_best_effort(make_bundle: BundleFactory, ver
 
 @pytest.mark.clause("OKF-12-best-effort-unknown-version")
 def test_unknown_version_still_checks_files(make_bundle: BundleFactory) -> None:
-    """§12: best-effort consumption still reads every file; v0.3 rules apply."""
+    """§12: a consumer "SHOULD try best-effort consumption" of an unknown version.
+
+    The spec requirement is no exception and no refusal: every file is read
+    and the concept is usable. Checking the files against the v0.3 rules (so
+    the bad log heading is still reported) is an implementation choice; the
+    spec does not say which rules a best-effort read applies.
+    """
     bundle = make_bundle(
         {
             "index.md": '---\nokf_version: "9.9"\n---\n# Bundle\n',
@@ -616,6 +646,9 @@ def test_unknown_version_still_checks_files(make_bundle: BundleFactory) -> None:
     )
     report = lint(bundle)
     assert report.files_checked == 3
+    assert bundle.concept("c") is not None
+    assert errors(report, "index.md") == []
+    assert errors(report, "c.md") == []
     assert "OKF-9-date-headings" in clauses(report, "log.md")
 
 
@@ -628,6 +661,7 @@ def test_legacy_timestamp_is_generated_at(make_bundle: BundleFactory, value: str
     """Appendix B.1: "Consumers MAY use a legacy `timestamp` when `generated` is absent."."""
     item = concept(make_bundle, f"type: Note\ntimestamp: {value}\n", root_index=None)
     assert item.generated_at == dt.datetime(2026, 3, 1, 12, tzinfo=dt.UTC)
+    assert errors(lint(item.bundle)) == []
 
 
 @pytest.mark.clause("OKF-B-legacy-timestamp")
@@ -637,14 +671,24 @@ def test_legacy_timestamp_with_null_generated(make_bundle: BundleFactory) -> Non
         make_bundle, 'type: Note\ngenerated:\ntimestamp: "2026-03-01"\n', root_index=None
     )
     assert item.generated_at == dt.datetime(2026, 3, 1, tzinfo=dt.UTC)
+    assert errors(lint(item.bundle)) == []
 
 
 @pytest.mark.clause("OKF-B-legacy-timestamp")
 def test_legacy_timestamp_is_ignored_in_v03_bundles(make_bundle: BundleFactory) -> None:
-    """§12.1: the Appendix B fallbacks apply only to bundles that declare 0.2,
-    earlier, or no version; a v0.3 bundle reads no generated.at here."""
+    """§12.1 scopes the Appendix B fallbacks to bundles that declare 0.2,
+    earlier, or no version.
+
+    The spec does not forbid the fallback for v0.3 bundles; not applying it
+    there is an implementation choice. The spec requirement checked here is
+    best-effort reading: the legacy key does not make the concept unreadable
+    or the bundle non-conformant.
+    """
     item = concept(make_bundle, 'type: Note\ntimestamp: "2026-03-01T00:00:00Z"\n')
     assert item.generated_at is None
+    report = lint(item.bundle)
+    assert errors(report) == []
+    assert report.is_conformant
 
 
 @pytest.mark.clause("OKF-B-legacy-timestamp")
@@ -657,6 +701,7 @@ def test_generated_wins_over_legacy_timestamp(make_bundle: BundleFactory) -> Non
         root_index=None,
     )
     assert item.generated_at == dt.datetime(2026, 5, 1, tzinfo=dt.UTC)
+    assert errors(lint(item.bundle)) == []
 
 
 @pytest.mark.clause("OKF-B-legacy-timestamp")

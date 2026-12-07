@@ -518,7 +518,11 @@ def test_set_quotes_ambiguous_strings_inside_lists_and_mappings() -> None:
 
 @pytest.mark.clause("OKF-4-quote-ambiguous-scalars")
 def test_validator_warns_when_okf_version_is_a_number(make_bundle: BundleFactory) -> None:
-    """§4/§8.1: an unquoted ``okf_version: 0.3`` parses as a float; a validator warns."""
+    """§4/§8.1: an unquoted ``okf_version: 0.3`` parses as a float.
+
+    The warning (W117) is linter policy (mirrors upstream validate.py); the
+    check serves OKF-4-quote-ambiguous-scalars and does not affect conformance.
+    """
     bundle = make_bundle({"index.md": "---\nokf_version: 0.3\n---\n# Bundle\n"})
     report = lint(bundle)
     assert "OKF-4-quote-ambiguous-scalars" in [
@@ -652,7 +656,12 @@ def test_unknown_type_is_a_concept_without_errors(
 
 @pytest.mark.clause("OKF-4.1-accept-unknown-type")
 def test_unknown_type_is_not_flagged(make_bundle: BundleFactory) -> None:
-    """§4.1: an unknown type is "a generic concept", not a defect to warn about."""
+    """§4.1: an unknown type is "a generic concept".
+
+    The spec requires only acceptance (see the test above). The zero-warning
+    assertion is linter policy (mirrors upstream validate.py): the linter has
+    no check that fires on a type it does not know.
+    """
     bundle = make_bundle({"index.md": ROOT_INDEX, "thing.md": "---\ntype: Quantum Gizmo\n---\n"})
     report = lint(bundle)
     assert not [
@@ -667,7 +676,12 @@ def test_unknown_type_is_not_flagged(make_bundle: BundleFactory) -> None:
     ids=["no-body", "with-body"],
 )
 def test_type_only_concept_is_fully_conformant(make_bundle: BundleFactory, text: str) -> None:
-    """§4.1: "A concept that has only ``type`` is fully conformant (§11)"."""
+    """§4.1: "A concept that has only ``type`` is fully conformant (§11)".
+
+    ``is_conformant`` is the spec requirement. The zero-warning assertion is
+    linter policy (mirrors upstream validate.py): no optional field draws a
+    warning by being absent.
+    """
     bundle = make_bundle({"index.md": ROOT_INDEX, "revenue.md": text})
     report = lint(bundle)
     assert report.is_conformant

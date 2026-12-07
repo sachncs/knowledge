@@ -9,12 +9,18 @@ messages are not compared.
 The corpus is the four upstream example bundles, unchanged, plus a mutation
 corpus: one upstream bundle copied to a temporary directory with exactly one
 mutation applied. Each mutation targets one check and names the
-``(path, code)`` pair it expects, so a mutation that stops triggering its check
-fails the test rather than passing vacuously.
+``(path, code)`` pair it expects from knowledge's linter.
+
+Two tests run per mutation. ``test_mutation_gives_expected_finding`` always
+runs and checks only knowledge: the expected pair is absent before the
+mutation and present after it, so a mutation that stops triggering its check
+fails rather than passing vacuously. ``test_mutated_bundle_matches_upstream``
+compares the full multiset with upstream.
 
 Where the tools disagree, SPEC.md decides. A case where knowledge is wrong is
 marked ``xfail`` with a ``BUG:`` reason; a case where upstream is wrong is
-marked ``xfail`` with an ``UPSTREAM:`` reason.
+marked ``xfail`` with an ``UPSTREAM:`` reason. Those marks go only on the
+upstream comparison.
 """
 
 from __future__ import annotations
@@ -447,7 +453,8 @@ class Mutation:
         expect: The (path, code) pair the mutation should cause, or None
             when the mutation should cause no finding.
         bundle: Name of the upstream bundle to copy.
-        marks: Pytest marks, for known disagreements.
+        marks: Pytest marks for known disagreements with upstream; applied
+            only to the upstream comparison.
     """
 
     apply: Callable[[Path], None]
@@ -456,10 +463,21 @@ class Mutation:
     marks: tuple[pytest.MarkDecorator, ...] = field(default=())
 
 
-UPSTREAM_YAML_11 = pytest.mark.xfail(
-    strict=True,
-    reason="UPSTREAM: validate.py parses YAML 1.1 (PyYAML); §4 requires YAML 1.2 core",
-)
+def upstream_yaml_11(detail: str) -> pytest.MarkDecorator:
+    """Marks a known upstream disagreement caused by YAML 1.1 parsing.
+
+    Args:
+        detail: What upstream reads differently from the YAML 1.2 core schema.
+
+    Returns:
+        A strict xfail mark with an ``UPSTREAM:`` reason.
+    """
+    return pytest.mark.xfail(
+        strict=True,
+        reason=f"UPSTREAM: validate.py parses YAML 1.1 (PyYAML); {detail}; "
+        "§4 requires the YAML 1.2 core schema",
+    )
+
 
 MUTATIONS = [
     Mutation(delete_okf_version, ("index.md", "W125")),
@@ -507,9 +525,21 @@ MUTATIONS = [
     Mutation(markdown_without_type, ("metrics/notes.md", "W120")),
     Mutation(numeric_title, (GROSS_MARGIN, "W117")),
     Mutation(dot_path_ignored, None),
-    Mutation(yes_as_status, (GROSS_MARGIN, "W105"), marks=(UPSTREAM_YAML_11,)),
-    Mutation(octal_title, (GROSS_MARGIN, "W117"), marks=(UPSTREAM_YAML_11,)),
-    Mutation(underscored_number_title, None, marks=(UPSTREAM_YAML_11,)),
+    Mutation(
+        yes_as_status,
+        (GROSS_MARGIN, "W105"),
+        marks=(upstream_yaml_11("it reads `yes` as a boolean and adds W117"),),
+    ),
+    Mutation(
+        octal_title,
+        (GROSS_MARGIN, "W117"),
+        marks=(upstream_yaml_11("it reads `0o17` as a string and misses W117"),),
+    ),
+    Mutation(
+        underscored_number_title,
+        None,
+        marks=(upstream_yaml_11("it reads `1_000` as the integer 1000 and adds W117"),),
+    ),
     Mutation(stackoverflow_broken_link, ("tables/badges.md", "W115"), bundle="stackoverflow"),
     Mutation(ga4_unterminated_frontmatter, ("tables/events_.md", "E002"), bundle="ga4"),
 ]
@@ -528,28 +558,43 @@ def test_unchanged_upstream_bundle(name: str) -> None:
     assert not any(code.startswith("E") for _, code in ours)
 
 
-@pytest.mark.parametrize(
-    "mutation",
-    [pytest.param(m, id=m.apply.__name__, marks=m.marks) for m in MUTATIONS],
-)
-def test_mutated_bundle(mutation: Mutation, tmp_path: Path) -> None:
-    """Both tools report the same (path, code) multiset after one mutation.
+def mutated_copy(mutation: Mutation, tmp_path: Path) -> Path:
+    """Copies the mutation's upstream bundle and applies the mutation.
 
-    The spec section each mutation exercises is in its mutator's docstring.
+    Args:
+        mutation: The mutation to apply.
+        tmp_path: A temporary directory for the copy.
+
+    Returns:
+        The root of the mutated copy.
     """
     root = tmp_path / mutation.bundle
     shutil.copytree(BUNDLES / mutation.bundle, root)
     mutation.apply(root)
-    ours = our_pairs(root)
-    theirs = upstream_pairs(root)
+    return root
+
+
+@pytest.mark.parametrize("mutation", [pytest.param(m, id=m.apply.__name__) for m in MUTATIONS])
+def test_mutation_gives_expected_finding(mutation: Mutation, tmp_path: Path) -> None:
+    """Knowledge reports the mutation's expected (path, code) pair, and only after it.
+
+    Runs for every mutation, including those where upstream disagrees. The
+    spec section each mutation exercises is in its mutator's docstring.
+    """
+    before = our_pairs(BUNDLES / mutation.bundle)
+    after = our_pairs(mutated_copy(mutation, tmp_path))
     if mutation.expect is None:
-        assert not ours
+        assert after == before
     else:
-        assert mutation.expect in ours
-    assert ours == theirs
+        assert mutation.expect not in before
+        assert mutation.expect in after
 
 
-def test_mutators_target_distinct_checks() -> None:
-    """Each mutator has its own name, so test ids map to one check each."""
-    names = [m.apply.__name__ for m in MUTATIONS]
-    assert len(names) == len(set(names)) >= 25
+@pytest.mark.parametrize(
+    "mutation",
+    [pytest.param(m, id=m.apply.__name__, marks=m.marks) for m in MUTATIONS],
+)
+def test_mutated_bundle_matches_upstream(mutation: Mutation, tmp_path: Path) -> None:
+    """Both tools report the same (path, code) multiset after one mutation."""
+    root = mutated_copy(mutation, tmp_path)
+    assert our_pairs(root) == upstream_pairs(root)

@@ -212,7 +212,11 @@ sources:
 @pytest.mark.clause("OKF-5.1-source-needs-resource")
 def test_scope_descriptor_resource_is_valid(make_bundle: BundleFactory) -> None:
     """§5.1: resource may be "A population or scope descriptor that a consumer
-    cannot follow"."""
+    cannot follow".
+
+    The absent W106 and W116 are linter policy (mirrors upstream validate.py):
+    a sources resource is not a path field, so it is not resolved.
+    """
     item = concept(
         make_bundle,
         "type: Metric\nsources:\n  - resource: all queries in BigQuery project X",
@@ -235,7 +239,11 @@ def test_single_source_mapping_is_one_entry(make_bundle: BundleFactory) -> None:
 def test_footnote_without_matching_source_id_warns(make_bundle: BundleFactory) -> None:
     """§5.1: "To attribute a specific claim, use a Markdown footnote whose
     label is a sources[].id". `id` SHOULD be present when the body cites the
-    source; a label with no matching id gives W108."""
+    source.
+
+    W108 is linter policy (mirrors upstream validate.py); the check serves
+    these producer rules by reporting a label with no matching id.
+    """
     found = concept_codes(
         make_bundle,
         "type: Metric\nsources:\n  - resource: https://example.com/a",
@@ -247,7 +255,10 @@ def test_footnote_without_matching_source_id_warns(make_bundle: BundleFactory) -
 @pytest.mark.clause("OKF-5.1-source-id-when-cited")
 @pytest.mark.clause("OKF-4.2-footnote-attribution")
 def test_footnote_with_matching_source_id_is_clean(make_bundle: BundleFactory) -> None:
-    """§5.1: "The footnote label is the join key into `sources`." """
+    """§5.1: "The footnote label is the join key into `sources`."
+
+    The absent W108 is linter policy (mirrors upstream validate.py).
+    """
     found = concept_codes(
         make_bundle,
         "type: Metric\nsources:\n  - id: ga4-schema\n    resource: https://example.com/a",
@@ -260,7 +271,10 @@ def test_footnote_with_matching_source_id_is_clean(make_bundle: BundleFactory) -
 @pytest.mark.clause("OKF-4.2-footnote-attribution")
 def test_footnote_matching_ignored_source_warns(make_bundle: BundleFactory) -> None:
     """§5.1: an entry without resource is ignored, so its id cannot be the
-    join key for a footnote."""
+    join key for a footnote.
+
+    W108 is linter policy (mirrors upstream validate.py).
+    """
     found = concept_codes(
         make_bundle,
         "type: Metric\nsources:\n  - id: ghost\n    title: no resource",
@@ -271,14 +285,19 @@ def test_footnote_matching_ignored_source_warns(make_bundle: BundleFactory) -> N
 
 @pytest.mark.clause("OKF-4.2-footnote-attribution")
 def test_footnote_label_in_code_is_not_a_citation(make_bundle: BundleFactory) -> None:
-    """§4.2: the body is CommonMark; text inside a code span is not a
-    footnote reference, so it needs no sources entry."""
-    found = concept_codes(
-        make_bundle,
-        "type: Metric",
-        "Write `[^label]` to cite.\n\n```\n[^other]\n```\n",
-    )
-    assert "W108" not in found
+    """§4.2: the body is CommonMark; text inside code is not a footnote
+    reference, so it needs no sources entry.
+
+    The body defines both footnotes, so ``[^label]`` and ``[^other]`` would
+    be real references outside code. The control case shows that the same
+    body with one reference outside code does draw W108 (linter policy,
+    mirrors upstream validate.py), so the first assertion is not vacuous.
+    """
+    definitions = "\n\n[^label]: A label\n[^other]: Another\n"
+    in_code = "Write `[^label]` to cite.\n\n```\n[^other]\n```\n"
+    assert "W108" not in concept_codes(make_bundle, "type: Metric", in_code + definitions)
+    in_prose = in_code + "A claim.[^label]\n"
+    assert "W108" in concept_codes(make_bundle, "type: Metric", in_prose + definitions)
 
 
 # --- §5.2 Trust fields --------------------------------------------------------
@@ -609,8 +628,11 @@ def test_current_concept_is_its_own_replacement(make_bundle: BundleFactory) -> N
 
 @pytest.mark.clause("OKF-5.4-follow-superseded")
 def test_superseded_cycle_terminates(make_bundle: BundleFactory) -> None:
-    """§5.4: following superseded_by must not loop forever on a cycle
-    a -> b -> a; the result stays inside the cycle."""
+    """§5.4: following superseded_by must not loop forever on a cycle a -> b -> a.
+
+    The spec is silent on cycles. Terminating, and returning a concept inside
+    the cycle, is an implementation choice.
+    """
     bundle = chain_bundle(
         make_bundle,
         {
@@ -625,8 +647,11 @@ def test_superseded_cycle_terminates(make_bundle: BundleFactory) -> None:
 
 @pytest.mark.clause("OKF-5.4-follow-superseded")
 def test_broken_superseded_by_stops_at_last_concept(make_bundle: BundleFactory) -> None:
-    """§5.4: a missing replacement cannot be given; the chain stops at the
-    last concept that exists."""
+    """§5.4: a missing replacement cannot be given.
+
+    The spec is silent on a broken superseded_by. Stopping at the last
+    concept that exists is an implementation choice.
+    """
     bundle = chain_bundle(
         make_bundle,
         {
@@ -854,3 +879,28 @@ def test_appendix_a_results_table(make_bundle: BundleFactory, now: dt.datetime) 
     }
     report = Linter(bundle, now).run()
     assert "W108" not in [f.code for f in report.findings]
+
+
+@pytest.mark.clause("OKF-5.3-current-events-only")
+def test_appendix_a_rewrite_after_review_lowers_tier(make_bundle: BundleFactory) -> None:
+    """Appendix A with §5.3: the revenue concept is human-reviewed only while
+    its review is current.
+
+    Moving ``generated.at`` past the human review (verified.at <
+    generated.at) leaves no current event, so the tier drops to unverified.
+    """
+    rewritten = REVENUE.replace('at: "2026-06-20T14:00:00Z"', 'at: "2026-06-26T00:00:00Z"')
+    bundle = make_bundle(
+        {
+            "index.md": INDEX,
+            "computations/revenue.md": REVENUE,
+            "computations/rewritten.md": rewritten,
+        }
+    )
+    original = bundle.concept("computations/revenue")
+    changed = bundle.concept("computations/rewritten")
+    assert original is not None
+    assert changed is not None
+    assert original.trust_tier is TrustTier.HUMAN_REVIEWED
+    assert changed.trust_tier is TrustTier.UNVERIFIED
+    assert changed.trust_tier < original.trust_tier
