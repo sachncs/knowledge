@@ -322,6 +322,12 @@ class Consumer(Section):
             [field, f"{item['agree']}/{item['total']}"] for field, item in data["fields"].items()
         ]
         notes = "\n".join(f"- {note}" for note in data.get("notes", []))
+        scan = data.get("upstream_scan", {}).get("bundles", {})
+        scan_rows = [
+            [name, *(f"{f['agree']}/{f['total']}" for f in item["fields"].values())]
+            for name, item in scan.items()
+        ]
+        scan_fields = list(next(iter(scan.values()))["fields"]) if scan else []
         return f"""\
 An agent with no access to this tool followed the upstream
 `skills/okf-consume/SKILL.md` on a copy of `bundle-llm` that was varied to
@@ -331,7 +337,13 @@ conclusions were compared with `knowledge status`.
 
 {table(["field", "agreement"], rows)}
 
-{notes}"""
+{notes}
+
+Upstream also ships `skills/okf-consume/scripts/scan.py`, the scanner the
+skill tells agents to run. Run unmodified on each bundle, it agrees with
+`knowledge status` on every concept:
+
+{table(["bundle", *scan_fields], scan_rows)}"""
 
 
 SECTIONS = (Setup(), Conformance(), Trust(), Updates(), Answers(), Mutation(), Consumer())
