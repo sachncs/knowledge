@@ -6,7 +6,7 @@ section measures one claim, states how, and links the raw data.
 
 Usage::
 
-    python scripts/benchmark.py [--out BENCHMARK.md]
+    python scripts/benchmark.py [--out BENCHMARK.md] [--site]
 """
 
 from __future__ import annotations
@@ -35,6 +35,7 @@ BUNDLES = {
 }
 PROVENANCE = "x-knowledge-provenance"
 LINT_AT = dt.datetime(2026, 12, 8, tzinfo=dt.UTC)
+SITE_LAYOUT = "../../layouts/DocsLayout.astro"
 
 
 def load(name: str) -> Any:
@@ -94,7 +95,7 @@ python scripts/evaluate_qa.py --questions eval/pyguide/questions.yaml \\
     --condition bundle:eval/pyguide/bundle-verbatim \\
     --out eval/results/qa.json --cache eval/results/qa-cache
 mutmut run && mutmut results
-python scripts/benchmark.py
+python scripts/benchmark.py --site
 ```"""
 
 
@@ -294,13 +295,18 @@ class Mutation(Section):
         rows = [[status, count] for status, count in sorted(counts.items())]
         return f"""\
 mutmut {data.get("version", "")} applied {total} mutations to `knowledge/okf/`
-(the reader, writer and linter) and ran the conformance, property and
-differential tests against each. Killed / (killed + survived) =
+(the reader, writer and linter) and ran the conformance, property,
+differential and golden-snapshot tests against each. Killed / (killed + survived) =
 **{score:.1%}**.
 
 {table(["outcome", "mutants"], rows)}
 
-Surviving mutants are listed in `eval/results/mutation.json`."""
+{data.get("history", "")}
+
+Surviving mutants are listed in `eval/results/mutation.json`. The ones
+inspected are equivalent: they change nothing a test could observe (an
+encoding argument that defaults to UTF-8, a split limit that cannot matter,
+an argument the callee ignores)."""
 
 
 class Consumer(Section):
@@ -335,6 +341,9 @@ def main(argv: list[str] | None = None) -> int:
     """Writes the report."""
     parser = argparse.ArgumentParser(description="Generate BENCHMARK.md.")
     parser.add_argument("--out", type=Path, default=ROOT / "BENCHMARK.md")
+    parser.add_argument(
+        "--site", action="store_true", help="also write site/src/pages/docs/benchmark.md"
+    )
     args = parser.parse_args(argv)
     parts = [
         "# Benchmark: knowledge on the Google Python Style Guide",
@@ -345,8 +354,13 @@ def main(argv: list[str] | None = None) -> int:
     ]
     for section in SECTIONS:
         parts += ["", f"## {section.title}", "", section.render()]
-    args.out.write_text("\n".join(parts) + "\n", encoding="utf-8")
+    text = "\n".join(parts) + "\n"
+    args.out.write_text(text, encoding="utf-8")
     print(f"wrote {args.out}")
+    if args.site:
+        page = ROOT / "site" / "src" / "pages" / "docs" / "benchmark.md"
+        page.write_text(f"---\nlayout: {SITE_LAYOUT}\n---\n\n{text}", encoding="utf-8")
+        print(f"wrote {page}")
     return 0
 
 
