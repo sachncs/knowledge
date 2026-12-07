@@ -207,12 +207,15 @@ class VerbatimExtractor(Extractor):
 class LlmExtractor(Extractor):
     """Asks a model (through litellm) for a faithful rewrite with quotes."""
 
-    def __init__(self, model: str, temperature: float = 0.0, max_tokens: int = 4096) -> None:
+    def __init__(
+        self, model: str, temperature: float | None = None, max_tokens: int = 4096
+    ) -> None:
         """Configures the model call.
 
         Args:
             model: A litellm model id, for example ``"anthropic/claude-sonnet-5-5"``.
-            temperature: Sampling temperature.
+            temperature: Sampling temperature; None uses the provider default
+                (some models accept only their default).
             max_tokens: Output limit per section.
         """
         self.model = model
@@ -225,7 +228,8 @@ class LlmExtractor(Extractor):
 
     @property
     def fingerprint(self) -> str:
-        return f"{self.model}|prompt-{PROMPT_VERSION}|t{self.temperature}"
+        temperature = "default" if self.temperature is None else self.temperature
+        return f"{self.model}|prompt-{PROMPT_VERSION}|t{temperature}"
 
     def extract(self, section: Section, document: str) -> Draft:
         prompt = PROMPT.format(
@@ -255,12 +259,12 @@ class LlmExtractor(Extractor):
         os.environ.setdefault("LITELLM_LOCAL_MODEL_COST_MAP", "True")
         import litellm
 
+        options: dict[str, Any] = {"max_tokens": self.max_tokens, "timeout": 300}
+        if self.temperature is not None:
+            options["temperature"] = self.temperature
         try:
             response = litellm.completion(
-                model=self.model,
-                messages=[{"role": "user", "content": prompt}],
-                temperature=self.temperature,
-                max_tokens=self.max_tokens,
+                model=self.model, messages=[{"role": "user", "content": prompt}], **options
             )
         except Exception as error:  # litellm raises many provider-specific types.
             raise ExtractionError(f"model call failed: {error}") from error
