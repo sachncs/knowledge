@@ -1,0 +1,1 @@
+{"model": "anthropic/claude-sonnet-5-5", "reply": "correct - The candidate says to use `is None` / `is not None` and explains that a passed value may be falsy (e.g. `0` or `[]`), matching the reference, and its extra advice about mutable defaults contradicts nothing."}

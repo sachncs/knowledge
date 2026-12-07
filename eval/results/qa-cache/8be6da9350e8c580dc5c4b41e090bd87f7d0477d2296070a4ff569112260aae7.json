@@ -1,0 +1,1 @@
+{"model": "anthropic/claude-sonnet-5-5", "reply": "```json\n[\"python-language-rules/default-argument-values\", \"python-language-rules/mutable-global-state\"]\n```"}

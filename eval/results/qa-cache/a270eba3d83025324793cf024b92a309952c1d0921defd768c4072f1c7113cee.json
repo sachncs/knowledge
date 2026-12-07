@@ -1,0 +1,1 @@
+{"model": "anthropic/claude-sonnet-5-5", "reply": "correct - It says dashes are not allowed and that filenames need a `.py` extension, and it adds the reference's symlink/bash wrapper advice without contradicting anything."}

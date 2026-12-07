@@ -1,0 +1,1 @@
+{"model": "anthropic/claude-sonnet-5-5", "reply": "correct - It states that the global should be internal (prefixed with `_`) and that the design reason must be explained in a comment, and it contradicts nothing in the reference. It also covers the module-level or class-attribute declaration and access through public functions or class methods."}

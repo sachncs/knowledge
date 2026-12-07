@@ -1,0 +1,1 @@
+{"model": "anthropic/claude-sonnet-5-5", "reply": "correct - It says yes, names `typing` and `collections.abc` as exempt, and notes that multiple symbols may share one line, which matches all the key facts; the extra mention of `typing_extensions` does not contradict the reference."}

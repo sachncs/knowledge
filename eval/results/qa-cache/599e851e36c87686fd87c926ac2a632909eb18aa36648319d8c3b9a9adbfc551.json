@@ -1,1 +1,0 @@
-{"model": "anthropic/claude-sonnet-5-5", "reply": "A docstring is mandatory for every function (method, function, generator, or property) that is part of the public API, is of nontrivial size, or has non-obvious logic. Overriding methods decorated with `@override` are exempt unless they materially refine the base method's contract or need additional details documented."}

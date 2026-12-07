@@ -42,9 +42,9 @@
       "partial": 0,
       "wrong": 0,
       "ungraded": 0,
-      "terms_recall": 0.988,
+      "terms_recall": 0.979,
       "routing_hit_rate": 1.0,
-      "mean_context_chars": 14701
+      "mean_context_chars": 14577
     }
   },
   "rows": [
@@ -1984,7 +1984,7 @@
       "opened": [
         "python-language-rules/lint"
       ],
-      "context_chars": 7347
+      "context_chars": 7348
     },
     {
       "id": "q02",
@@ -2001,7 +2001,7 @@
       "opened": [
         "python-style-rules/function-length"
       ],
-      "context_chars": 5993
+      "context_chars": 5994
     },
     {
       "id": "q03",
@@ -2020,7 +2020,7 @@
         "python-language-rules/packages",
         "python-style-rules/imports-formatting"
       ],
-      "context_chars": 11428
+      "context_chars": 11429
     },
     {
       "id": "q04",
@@ -2039,7 +2039,7 @@
         "python-language-rules/imports",
         "python-style-rules/imports-formatting"
       ],
-      "context_chars": 11428
+      "context_chars": 11429
     },
     {
       "id": "q05",
@@ -2056,7 +2056,7 @@
       "opened": [
         "python-language-rules/exceptions"
       ],
-      "context_chars": 9427
+      "context_chars": 9428
     },
     {
       "id": "q06",
@@ -2073,7 +2073,7 @@
       "opened": [
         "python-language-rules/exceptions"
       ],
-      "context_chars": 9427
+      "context_chars": 9428
     },
     {
       "id": "q07",
@@ -2091,25 +2091,26 @@
         "python-language-rules/exceptions",
         "python-style-rules/naming"
       ],
-      "context_chars": 16327
+      "context_chars": 16328
     },
     {
       "id": "q08",
       "condition": "bundle:eval/pyguide/bundle-verbatim",
-      "answer": "The guide says to avoid mutable global state, but if it is truly warranted, declare it at the module level or as a class attribute and make it internal by prepending `_` to the name. Any external access should go through public functions or class methods. You must also explain the design reasons in a comment, or in a doc linked from a comment.",
+      "answer": "The guide says to avoid mutable global state, but if it is truly warranted, declare it at the module level or as a class attribute and make it internal by prefixing its name with `_`. Any external access must go through public functions or class methods. You must also explain the design reasons in a comment, or in a doc linked from a comment.",
       "grade": "correct",
       "judge": 1.0,
       "terms": 1.0,
-      "verdict": "correct - The candidate covers both key facts (making the global internal with a leading `_`, and explaining the design reasons in a comment), and it matches the reference on avoiding mutable global state, module-level or class-attribute declaration, and access through public functions or class methods. Its addition of \"or in a doc linked from a comment\" does not contradict the reference.",
+      "verdict": "correct - It states that the global should be internal (prefixed with `_`) and that the design reason must be explained in a comment, and it contradicts nothing in the reference. It also covers the module-level or class-attribute declaration and access through public functions or class methods.",
       "routing": true,
       "gold": [
         "python-language-rules/mutable-global-state"
       ],
       "opened": [
         "python-language-rules/mutable-global-state",
-        "python-style-rules/naming"
+        "python-style-rules/naming",
+        "python-language-rules/lexical-scoping"
       ],
-      "context_chars": 13535
+      "context_chars": 15057
     },
     {
       "id": "q09",
@@ -2126,26 +2127,25 @@
       "opened": [
         "python-language-rules/comprehensions-generator-expressions"
       ],
-      "context_chars": 6908
+      "context_chars": 6909
     },
     {
       "id": "q10",
       "condition": "bundle:eval/pyguide/bundle-verbatim",
-      "answer": "No, the guide marks `def foo(a, b=[])` as a \"No\" example because mutable objects must not be used as default values. Default arguments are evaluated once at module load time, so if the function modifies the list, the default itself changes. Instead, use `def foo(a, b=None):` and set `b = []` inside the function when `b is None`.",
+      "answer": "No, the guide marks `def foo(a, b=[])` as a \"No\" example because mutable objects must not be used as default values. Default arguments are evaluated once at module load time, so if the function modifies the list (for example by appending to it), the default value itself changes. Instead, use `def foo(a, b=None):` and set `b = []` inside the function when `b is None`.",
       "grade": "correct",
       "judge": 1.0,
       "terms": 1.0,
-      "verdict": "correct - It states that mutable objects must not be used as default values and recommends defaulting to `None` and creating the list inside the function. It omits the empty-tuple aside, but that is not a required key fact, and nothing it says contradicts the reference.",
+      "verdict": "correct - It says mutable objects must not be used as defaults and recommends `b=None` with the list created inside the function, matching both key facts. Nothing it says contradicts the reference; it just omits the empty-tuple aside, which is not a required key fact.",
       "routing": true,
       "gold": [
         "python-language-rules/default-argument-values"
       ],
       "opened": [
         "python-language-rules/default-argument-values",
-        "python-language-rules/mutable-global-state",
-        "python-language-rules/true-false-evaluations"
+        "python-language-rules/mutable-global-state"
       ],
-      "context_chars": 10989
+      "context_chars": 8562
     },
     {
       "id": "q11",
@@ -2163,26 +2163,25 @@
         "python-language-rules/properties",
         "python-style-rules/getters-and-setters"
       ],
-      "context_chars": 8275
+      "context_chars": 8276
     },
     {
       "id": "q12",
       "condition": "bundle:eval/pyguide/bundle-verbatim",
-      "answer": "Use `if x is None:` (or `is not None`) rather than relying on implicit falsiness, because the value passed in might itself be false in a boolean context, such as `0` or `[]`. For example, write `def f(x=None): if x is None: x = []`, and avoid `x = x or []`.",
+      "answer": "Use `if x is None:` (or `is not None`) to check for a `None` default, rather than relying on implicit falsiness. The reason is that a value passed in might itself be false in a boolean context, such as `0` or `[]`. For a mutable default, follow the pattern `def f(x=None): if x is None: x = []`, and avoid `x = x or []`.",
       "grade": "correct",
       "judge": 1.0,
       "terms": 1.0,
-      "verdict": "correct - The candidate recommends `is None` / `is not None` and explains that the value may be falsy in a boolean context, which matches the reference and contradicts nothing.",
+      "verdict": "correct - The candidate says to use `is None` / `is not None` and explains that a passed value may be falsy (e.g. `0` or `[]`), matching the reference, and its extra advice about mutable defaults contradicts nothing.",
       "routing": true,
       "gold": [
         "python-language-rules/true-false-evaluations"
       ],
       "opened": [
         "python-language-rules/true-false-evaluations",
-        "python-language-rules/default-argument-values",
-        "python-language-rules/type-annotated-code"
+        "python-language-rules/default-argument-values"
       ],
-      "context_chars": 11194
+      "context_chars": 9324
     },
     {
       "id": "q13",
@@ -2199,7 +2198,7 @@
       "opened": [
         "python-style-rules/naming"
       ],
-      "context_chars": 11869
+      "context_chars": 11870
     },
     {
       "id": "q14",
@@ -2216,9 +2215,9 @@
       "opened": [
         "python-language-rules/function-and-method-decorators",
         "python-language-rules/power-features",
-        "python-style-rules/naming"
+        "python-language-rules/nested-local-inner-classes-and-functions"
       ],
-      "context_chars": 15477
+      "context_chars": 9744
     },
     {
       "id": "q15",
@@ -2235,25 +2234,26 @@
       "opened": [
         "python-language-rules/threading"
       ],
-      "context_chars": 5750
+      "context_chars": 5751
     },
     {
       "id": "q16",
       "condition": "bundle:eval/pyguide/bundle-verbatim",
-      "answer": "Dashes are not allowed in module, package, or file names, so `my-tool.py` violates the guide. Filenames must have a `.py` extension and no dashes, which keeps them importable and unit-testable. The guide suggests `lower_with_under.py` (e.g., `my_tool.py`), and if you want an executable available without the extension, use a symbolic link or a simple bash wrapper containing `exec \"$0.py\" \"$@\"`.",
+      "answer": "Dashes are not allowed in module, package, or file names, so `my-tool.py` should be renamed to something like `my_tool.py` (lower_with_under). Filenames must have a `.py` extension and no dashes so they can be imported and unit tested. If you want an executable available without the extension, use a symbolic link or a simple bash wrapper containing `exec \"$0.py\" \"$@\"`.",
       "grade": "correct",
       "judge": 1.0,
       "terms": 1.0,
-      "verdict": "correct - It says dashes are not allowed and that filenames need a `.py` extension, matching the key facts. It also gives the importability/testability rationale and the symlink or bash wrapper option, and contradicts nothing in the reference.",
+      "verdict": "correct - It says dashes are not allowed and that filenames need a `.py` extension, and it adds the reference's symlink/bash wrapper advice without contradicting anything.",
       "routing": true,
       "gold": [
         "python-style-rules/naming"
       ],
       "opened": [
         "python-style-rules/naming",
-        "python-style-rules/main"
+        "python-style-rules/main",
+        "python-language-rules/packages"
       ],
-      "context_chars": 12911
+      "context_chars": 14565
     },
     {
       "id": "q17",
@@ -2271,7 +2271,7 @@
         "python-style-rules/main",
         "python-style-rules/shebang-line"
       ],
-      "context_chars": 6537
+      "context_chars": 6538
     },
     {
       "id": "q18",
@@ -2290,7 +2290,7 @@
         "python-style-rules/type-annotations",
         "python-language-rules/type-annotated-code"
       ],
-      "context_chars": 22694
+      "context_chars": 22695
     },
     {
       "id": "q19",
@@ -2307,7 +2307,7 @@
       "opened": [
         "python-style-rules/line-length"
       ],
-      "context_chars": 9249
+      "context_chars": 9250
     },
     {
       "id": "q20",
@@ -2326,7 +2326,7 @@
         "python-style-rules/parentheses",
         "python-style-rules/statements"
       ],
-      "context_chars": 10832
+      "context_chars": 10833
     },
     {
       "id": "q21",
@@ -2344,7 +2344,7 @@
         "python-style-rules/indentation",
         "python-style-rules/whitespace"
       ],
-      "context_chars": 10552
+      "context_chars": 10553
     },
     {
       "id": "q22",
@@ -2363,7 +2363,7 @@
         "python-style-rules/line-length",
         "python-style-rules/indentation"
       ],
-      "context_chars": 27984
+      "context_chars": 27985
     },
     {
       "id": "q23",
@@ -2380,7 +2380,7 @@
       "opened": [
         "python-style-rules/blank-lines"
       ],
-      "context_chars": 5633
+      "context_chars": 5634
     },
     {
       "id": "q24",
@@ -2400,7 +2400,7 @@
         "python-style-rules/type-annotations",
         "python-language-rules/default-argument-values"
       ],
-      "context_chars": 25451
+      "context_chars": 25452
     },
     {
       "id": "q25",
@@ -2417,7 +2417,7 @@
       "opened": [
         "python-style-rules/shebang-line"
       ],
-      "context_chars": 5495
+      "context_chars": 5496
     },
     {
       "id": "q26",
@@ -2434,7 +2434,7 @@
       "opened": [
         "python-style-rules/comments-and-docstrings"
       ],
-      "context_chars": 20158
+      "context_chars": 20159
     },
     {
       "id": "q27",
@@ -2453,33 +2453,34 @@
         "python-style-rules/shebang-line",
         "python-language-rules/modern-python-from-future-imports"
       ],
-      "context_chars": 22781
+      "context_chars": 22782
     },
     {
       "id": "q28",
       "condition": "bundle:eval/pyguide/bundle-verbatim",
-      "answer": "A docstring is mandatory for every function (method, function, generator, or property) that is part of the public API, is of nontrivial size, or has non-obvious logic. Overriding methods decorated with `@override` are exempt unless they materially refine the base method's contract or need additional details documented.",
+      "answer": "A docstring is mandatory for any function (method, function, generator, or property) that is part of the public API, is of nontrivial size, or has non-obvious logic. Exceptions include methods decorated with `@override`, which need a docstring only if they materially refine the base method's contract or add details such as side effects. Test methods (`test_` methods in `unittest.TestCase` subclasses) also don't require them.",
       "grade": "correct",
       "judge": 1.0,
       "terms": 1.0,
-      "verdict": "correct - It includes all three key facts (public API, nontrivial size, non-obvious logic) and its added exemption for `@override` methods does not contradict the reference.",
+      "verdict": "correct - It states all three key facts (public API, nontrivial size, non-obvious logic) and its added exceptions for `@override` methods and test methods don't contradict the reference.",
       "routing": true,
       "gold": [
         "python-style-rules/comments-and-docstrings"
       ],
       "opened": [
-        "python-style-rules/comments-and-docstrings"
+        "python-style-rules/comments-and-docstrings",
+        "python-style-rules/function-length"
       ],
-      "context_chars": 20158
+      "context_chars": 21183
     },
     {
       "id": "q29",
       "condition": "bundle:eval/pyguide/bundle-verbatim",
-      "answer": "Use a `Yields:` section in the docstring instead of `Returns:`. It should document the object returned by `next()`, not the generator object that the call evaluates to. You may omit it if the docstring starts with \"Yield\" or \"Yields\" and that opening sentence fully describes what is yielded.",
+      "answer": "Use a \"Yields:\" section rather than \"Returns:\" in the docstring for a generator function. That section should document the object returned by `next()`, not the generator object itself. The section may be omitted if the docstring starts with \"Yield\" or \"Yields\" and the opening sentence is enough to describe what is yielded.",
       "grade": "correct",
       "judge": 1.0,
       "terms": 1.0,
-      "verdict": "correct - It says to use a `Yields:` section instead of `Returns:` and to document the object returned by `next()` rather than the generator object, which matches the reference; the extra note about omitting the section does not contradict it.",
+      "verdict": "correct - The candidate says to use a \"Yields:\" section instead of \"Returns:\" and to describe the object returned by `next()` rather than the generator object, which covers both key facts. Its extra note that the section may be omitted when the docstring opens with \"Yield\" or \"Yields\" does not contradict the reference.",
       "routing": true,
       "gold": [
         "python-language-rules/generators",
@@ -2487,9 +2488,10 @@
       ],
       "opened": [
         "python-style-rules/comments-and-docstrings",
-        "python-language-rules/generators"
+        "python-language-rules/generators",
+        "python-style-rules/type-annotations"
       ],
-      "context_chars": 21206
+      "context_chars": 37061
     },
     {
       "id": "q30",
@@ -2508,7 +2510,7 @@
         "python-style-rules/comments-and-docstrings",
         "python-language-rules/exceptions"
       ],
-      "context_chars": 24616
+      "context_chars": 24617
     },
     {
       "id": "q31",
@@ -2525,44 +2527,43 @@
       "opened": [
         "python-style-rules/comments-and-docstrings"
       ],
-      "context_chars": 20158
+      "context_chars": 20159
     },
     {
       "id": "q32",
       "condition": "bundle:eval/pyguide/bundle-verbatim",
-      "answer": "No. Test modules don't need module-level docstrings, and `test_` methods in `unittest.TestCase` subclasses don't need method docstrings (nor do the `TestCase` subclasses need class docstrings). A docstring that only repeats the class or method name should be omitted, though one is worth including when it adds information, such as how to run the test or an unusual setup or external dependency.",
+      "answer": "No. Test modules don't need module-level docstrings, and `test_` methods in `unittest.TestCase` subclasses don't need method docstrings (nor do the subclasses need class docstrings). A docstring that only repeats the name should be omitted, but one is worth including when it adds information, such as how to run the test or an unusual setup or external dependency.",
       "grade": "correct",
       "judge": 1.0,
       "terms": 0.5,
-      "verdict": "correct - It says test modules and `test_` methods in `unittest.TestCase` subclasses don't need docstrings (so \"not require\" and \"TestCase\" are both covered), and it agrees with the reference that docstrings should be omitted when they only repeat the name and included when they add information.",
+      "verdict": "correct - The candidate says test modules and `test_` methods in `unittest.TestCase` subclasses do not require docstrings, which covers both key facts (\"not require\" and \"testcase\"). It also says to omit docstrings that only repeat the name and to include one when it adds information, which matches the reference and contradicts nothing.",
       "routing": true,
       "gold": [
         "python-style-rules/comments-and-docstrings"
       ],
       "opened": [
-        "python-style-rules/comments-and-docstrings",
-        "python-style-rules/naming",
-        "python-style-rules/main"
+        "python-style-rules/comments-and-docstrings"
       ],
-      "context_chars": 28100
+      "context_chars": 20159
     },
     {
       "id": "q33",
       "condition": "bundle:eval/pyguide/bundle-verbatim",
-      "answer": "A custom exception's docstring should begin with a one-line summary of what the exception represents, not the context where it might occur. For example, use `\"\"\"No more cheese is available.\"\"\"` rather than `\"\"\"Raised when no more cheese is available.\"\"\"`, and don't say that it's a class. Document public attributes (excluding properties) in an `Attributes:` section of the class docstring, formatted like a function's `Args:` section, with each attribute name followed by a colon and a description.",
+      "answer": "Start a custom exception's docstring with a one-line summary of what the exception represents, not the context where it might be raised. For example, use `\"\"\"No more cheese is available.\"\"\"` rather than `\"\"\"Raised when no more cheese is available.\"\"\"`, and don't say that the class is a class. Document public attributes (excluding properties) in an `Attributes:` section of the class docstring below the class definition, formatted like a function's `Args:` section, with each attribute name followed by a colon and its description.",
       "grade": "correct",
       "judge": 1.0,
       "terms": 1.0,
-      "verdict": "correct - The candidate says the summary should describe what the exception represents rather than when it is raised, and it says public attributes (excluding properties) go in an `Attributes:` section, so it covers both key facts and contradicts nothing.",
+      "verdict": "correct - The candidate states that the exception docstring should summarize what it represents rather than when it is raised, and that public attributes (excluding properties) go in an `Attributes:` section, with nothing contradicting the reference.",
       "routing": true,
       "gold": [
         "python-style-rules/comments-and-docstrings"
       ],
       "opened": [
         "python-style-rules/comments-and-docstrings",
-        "python-language-rules/exceptions"
+        "python-language-rules/exceptions",
+        "python-style-rules/naming"
       ],
-      "context_chars": 24616
+      "context_chars": 31517
     },
     {
       "id": "q34",
@@ -2580,7 +2581,7 @@
         "python-style-rules/comments-and-docstrings",
         "python-style-rules/whitespace"
       ],
-      "context_chars": 22860
+      "context_chars": 22861
     },
     {
       "id": "q35",
@@ -2597,7 +2598,7 @@
       "opened": [
         "python-style-rules/strings"
       ],
-      "context_chars": 12009
+      "context_chars": 12010
     },
     {
       "id": "q36",
@@ -2615,7 +2616,7 @@
         "python-style-rules/strings",
         "python-style-rules/comments-and-docstrings"
       ],
-      "context_chars": 27198
+      "context_chars": 27199
     },
     {
       "id": "q37",
@@ -2632,7 +2633,7 @@
       "opened": [
         "python-style-rules/files-sockets-and-similar-stateful-resources"
       ],
-      "context_chars": 8059
+      "context_chars": 8060
     },
     {
       "id": "q38",
@@ -2649,7 +2650,7 @@
       "opened": [
         "python-style-rules/todo-comments"
       ],
-      "context_chars": 6363
+      "context_chars": 6364
     },
     {
       "id": "q39",
@@ -2668,16 +2669,16 @@
         "python-language-rules/imports",
         "python-language-rules/packages"
       ],
-      "context_chars": 11428
+      "context_chars": 11429
     },
     {
       "id": "q40",
       "condition": "bundle:eval/pyguide/bundle-verbatim",
-      "answer": "Yes, it's allowed. Symbols from `typing` and `collections.abc` (and `typing_extensions`) are exempt from the \"import modules only\" rule, and you may import multiple symbols from them on one line. One caveat: `Sequence` belongs in `collections.abc`, so the guide's own examples would write `from collections.abc import Sequence` and `from typing import Any`.",
+      "answer": "Yes, it is allowed. The `typing` module (along with `collections.abc` and `typing_extensions`) is explicitly exempt from the \"import only modules and packages\" rule, and the separate-lines rule has an exception for `typing` and `collections.abc` imports. The context's own good example includes `from typing import Any, NewType` on a single line.",
       "grade": "correct",
       "judge": 1.0,
-      "terms": 1.0,
-      "verdict": "correct - The candidate says the import is allowed, names the `typing` and `collections.abc` exemptions, and confirms several symbols may share one line. Its note that `Sequence` is better imported from `collections.abc` is a style suggestion and does not contradict the reference.",
+      "terms": 0.6666666666666666,
+      "verdict": "correct - It says yes, names `typing` and `collections.abc` as exempt, and notes that multiple symbols may share one line, which matches all the key facts; the extra mention of `typing_extensions` does not contradict the reference.",
       "routing": true,
       "gold": [
         "python-language-rules/imports",
@@ -2686,9 +2687,9 @@
       "opened": [
         "python-style-rules/imports-formatting",
         "python-language-rules/imports",
-        "python-style-rules/type-annotations"
+        "python-language-rules/type-annotated-code"
       ],
-      "context_chars": 25629
+      "context_chars": 11647
     }
   ]
 }

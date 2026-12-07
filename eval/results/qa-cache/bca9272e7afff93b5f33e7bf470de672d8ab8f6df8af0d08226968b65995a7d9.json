@@ -1,1 +1,0 @@
-{"model": "anthropic/claude-sonnet-5-5", "reply": "correct - The candidate says the import is allowed, names the `typing` and `collections.abc` exemptions, and confirms several symbols may share one line. Its note that `Sequence` is better imported from `collections.abc` is a style suggestion and does not contradict the reference."}

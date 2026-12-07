@@ -1,1 +1,0 @@
-{"model": "anthropic/claude-sonnet-5-5", "reply": "correct - The candidate recommends `is None` / `is not None` and explains that the value may be falsy in a boolean context, which matches the reference and contradicts nothing."}

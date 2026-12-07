@@ -1,0 +1,1 @@
+{"model": "anthropic/claude-sonnet-5-5", "reply": "correct - The candidate states that the exception docstring should summarize what it represents rather than when it is raised, and that public attributes (excluding properties) go in an `Attributes:` section, with nothing contradicting the reference."}

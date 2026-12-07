@@ -1,1 +1,0 @@
-{"model": "anthropic/claude-sonnet-5-5", "reply": "correct - It says test modules and `test_` methods in `unittest.TestCase` subclasses don't need docstrings (so \"not require\" and \"TestCase\" are both covered), and it agrees with the reference that docstrings should be omitted when they only repeat the name and included when they add information."}

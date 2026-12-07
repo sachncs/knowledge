@@ -1,0 +1,1 @@
+{"model": "anthropic/claude-sonnet-5-5", "reply": "correct - The candidate says to use a \"Yields:\" section instead of \"Returns:\" and to describe the object returned by `next()` rather than the generator object, which covers both key facts. Its extra note that the section may be omitted when the docstring opens with \"Yield\" or \"Yields\" does not contradict the reference."}

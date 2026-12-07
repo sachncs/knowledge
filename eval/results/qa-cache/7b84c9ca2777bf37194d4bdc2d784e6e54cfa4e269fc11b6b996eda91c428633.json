@@ -1,1 +1,0 @@
-{"model": "anthropic/claude-sonnet-5-5", "reply": "Use a `Yields:` section in the docstring instead of `Returns:`. It should document the object returned by `next()`, not the generator object that the call evaluates to. You may omit it if the docstring starts with \"Yield\" or \"Yields\" and that opening sentence fully describes what is yielded."}

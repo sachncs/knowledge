@@ -1,1 +1,0 @@
-{"model": "anthropic/claude-sonnet-5-5", "reply": "Use `if x is None:` (or `is not None`) rather than relying on implicit falsiness, because the value passed in might itself be false in a boolean context, such as `0` or `[]`. For example, write `def f(x=None): if x is None: x = []`, and avoid `x = x or []`."}
