@@ -1,0 +1,106 @@
+From 02813fa1dadcc36921051ff55ae09bc7815fd7dd Mon Sep 17 00:00:00 2001
+From: knowledge contributors <noreply@example.invalid>
+Date: Tue, 8 Dec 2026 02:08:52 +0530
+Subject: [PATCH] validate.py: read plain scalars by the YAML 1.2 core schema
+
+SPEC.md section 4 requires the YAML 1.2 core schema, but PyYAML resolves
+plain scalars by YAML 1.1 rules. As a result validate.py read
+okf_version: yes as a boolean, 1_000 as an integer, and missed 0o17 as
+an integer, so W117 was reported for the wrong values. Replace the
+bool, int and float resolvers with core-schema ones, keeping
+timestamps as text as before.
+---
+ skills/okf-generate/scripts/validate.py | 42 ++++++++++++++++++++++++-
+ tests/test_skills.py                    | 20 ++++++++++++
+ 2 files changed, 61 insertions(+), 1 deletion(-)
+
+diff --git a/skills/okf-generate/scripts/validate.py b/skills/okf-generate/scripts/validate.py
+index 22be8fd..d62615f 100755
+--- a/skills/okf-generate/scripts/validate.py
++++ b/skills/okf-generate/scripts/validate.py
+@@ -91,10 +91,50 @@ class _Loader(yaml.SafeLoader):
+         return super().construct_mapping(node, deep=deep)
+ 
+ 
++# Section 4 requires the YAML 1.2 core schema. PyYAML resolves plain scalars by
++# YAML 1.1 rules, which differ for booleans (`yes`, `on`), integers (`1_000`,
++# `0b1`, `017`, `1:30`), floats (`1_0.5`), and the 1.2 octal form `0o17`.
++# Replace those resolvers with the core-schema ones and drop timestamps.
++_CORE_TAGS = {
++    "tag:yaml.org,2002:bool", "tag:yaml.org,2002:int", "tag:yaml.org,2002:float",
++    "tag:yaml.org,2002:timestamp",
++}
+ _Loader.yaml_implicit_resolvers = {
+-    ch: [(tag, rx) for tag, rx in resolvers if tag != "tag:yaml.org,2002:timestamp"]
++    ch: [(tag, rx) for tag, rx in resolvers if tag not in _CORE_TAGS]
+     for ch, resolvers in yaml.SafeLoader.yaml_implicit_resolvers.items()
+ }
++_Loader.add_implicit_resolver(
++    "tag:yaml.org,2002:bool", re.compile(r"^(?:true|True|TRUE|false|False|FALSE)$"),
++    list("tTfF"),
++)
++_Loader.add_implicit_resolver(
++    "tag:yaml.org,2002:int", re.compile(r"^(?:[-+]?[0-9]+|0o[0-7]+|0x[0-9a-fA-F]+)$"),
++    list("-+0123456789"),
++)
++_Loader.add_implicit_resolver(
++    "tag:yaml.org,2002:float",
++    re.compile(
++        r"^(?:[-+]?(?:\.[0-9]+|[0-9]+(?:\.[0-9]*)?)(?:[eE][-+]?[0-9]+)?"
++        r"|[-+]?\.(?:inf|Inf|INF)|\.(?:nan|NaN|NAN))$"
++    ),
++    list("-+.0123456789"),
++)
++
++
++def _construct_core_int(loader, node):
++    """Builds a YAML 1.2 core int: decimal (leading zeros allowed), 0o octal, 0x hex."""
++    text = loader.construct_scalar(node)
++    if text.startswith(("0o", "0x")):
++        return int(text, 0)
++    return int(text, 10)
++
++
++def _construct_core_bool(loader, node):
++    return loader.construct_scalar(node).lower() == "true"
++
++
++_Loader.add_constructor("tag:yaml.org,2002:int", _construct_core_int)
++_Loader.add_constructor("tag:yaml.org,2002:bool", _construct_core_bool)
+ 
+ 
+ @dataclass
+diff --git a/tests/test_skills.py b/tests/test_skills.py
+index 412c0d1..7ed9a6d 100644
+--- a/tests/test_skills.py
++++ b/tests/test_skills.py
+@@ -280,6 +280,26 @@ def test_validate_reports_staleness_and_old_verification_as_info(tmp_path: Path)
+     assert {"I201", "I204"} <= _codes(result)
+ 
+ 
++@pytest.mark.parametrize(
++    ("value", "flagged"),
++    [
++        ('"0.3"', False),  # a string, as section 8.1 asks
++        ("0.3", True),  # a float
++        ("yes", False),  # YAML 1.2: the string "yes", not a boolean
++        ("true", True),  # a boolean in YAML 1.1 and 1.2
++        ("1_000", False),  # YAML 1.2: a string; YAML 1.1 read it as 1000
++        ("0o17", True),  # YAML 1.2: the integer 15; YAML 1.1 read it as text
++    ],
++)
++def test_validate_reads_plain_scalars_by_the_yaml_1_2_core_schema(
++    tmp_path: Path, value: str, flagged: bool
++):
++    _write(tmp_path, "index.md", f"---\nokf_version: {value}\n---\n\n# Index\n")
++
++    result = _run(VALIDATE, str(tmp_path), "--json")
++    assert ("W117" in _codes(result)) == flagged, result.stdout
++
++
+ def test_validate_rejects_a_missing_bundle(tmp_path: Path):
+     assert _run(VALIDATE, str(tmp_path / "absent")).returncode == 2
+ 
+-- 
+2.56.0
+

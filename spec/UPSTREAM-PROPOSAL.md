@@ -1,9 +1,25 @@
 # Proposed contribution to open-knowledge-format
 
-A draft of what this project could offer upstream
+What this project offers upstream
 (https://github.com/open-knowledge-format/open-knowledge-format, pinned at
-`527e81a`). It is prepared here and has **not** been sent; opening an issue
-or pull request is a decision for the maintainers of this repository.
+`527e81a`). Everything is prepared; nothing has been sent.
+
+## How to send it
+
+Upstream's CONTRIBUTING.md asks for two things first: a signed Google
+Contributor License Agreement (https://cla.developers.google.com/), and an
+issue before any pull request that changes SPEC.md. So:
+
+1. **Pull request (tooling, ready):** `spec/upstream/0001-validate-yaml-1.2-core-scalars.patch`
+   fixes section 2 below in `validate.py` and adds six test cases to
+   `tests/test_skills.py`. It applies cleanly to `527e81a`; upstream's 21
+   validate tests pass with it, and the three new YAML 1.2 cases fail
+   without it. To send: fork upstream, then
+   `git apply spec/upstream/0001-validate-yaml-1.2-core-scalars.patch`,
+   commit under your own name, push, and open the PR.
+2. **Issue (format, ready):** `spec/upstream/ISSUE-clause-register.md` is
+   the text for section 1 below. Open it as an issue; a PR adding
+   `clauses.yaml` follows only if the maintainers agree.
 
 ## 1. A machine-readable clause register
 
