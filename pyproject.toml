@@ -93,3 +93,9 @@ minversion = "8.0"
 testpaths = ["tests"]
 addopts = "-v --tb=short"
 markers = ["clause(id): the spec/clauses.yaml id a test proves"]
+
+[tool.mutmut]
+paths_to_mutate = ["knowledge/okf/"]
+tests_dir = ["tests/conformance/", "tests/property/", "tests/differential/"]
+also_copy = ["knowledge/", "spec/", "tests/fixtures/"]
+pytest_add_cli_args = ["-p", "no:cacheprovider", "-x", "-q"]

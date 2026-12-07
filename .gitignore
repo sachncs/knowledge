@@ -40,3 +40,4 @@ dist-docs/
 site/dist/
 site/node_modules/
 site/.astro/
+mutants/
