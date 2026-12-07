@@ -234,6 +234,26 @@ def test_status_reports_lifecycle_and_current_id(status_root: Path) -> None:
     assert rows["fresh"]["attestable"] is False
 
 
+def test_status_has_no_current_version_for_a_retired_concept(tmp_path: Path) -> None:
+    write(tmp_path, {"index.md": ROOT_INDEX, "gone.md": concept_text("status: deprecated\n")})
+
+    assert rows_by_id(tmp_path)["gone"]["current_id"] is None
+
+
+def test_deprecate_logs_and_marks_the_index(tmp_path: Path) -> None:
+    write(
+        tmp_path, {"index.md": ROOT_INDEX + "\n* [Plain](plain.md)\n", "plain.md": concept_text()}
+    )
+
+    Curator(tmp_path, now=NOW).deprecate("plain")
+
+    log = (tmp_path / "log.md").read_text(encoding="utf-8")
+    assert f"## {NOW.date().isoformat()}" in log
+    assert "**Deprecation**: [plain](plain.md)" in log
+    assert "[Tabs (deprecated)](plain.md)" in (tmp_path / "index.md").read_text(encoding="utf-8")
+    assert not [f for f in Linter(Bundle(tmp_path), NOW).run().findings if f.code.startswith("E")]
+
+
 def test_status_rows_are_sorted(status_root: Path) -> None:
     ids = [row.concept_id for row in Curator(status_root, now=NOW).status()]
 

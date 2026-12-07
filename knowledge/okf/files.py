@@ -275,6 +275,36 @@ class RootIndex(MarkdownFile):
 class LogFile(MarkdownFile):
     """A ``log.md`` history file (§9)."""
 
+    @staticmethod
+    def with_entries(text: str | None, day: dt.date, entries: list[str]) -> str:
+        """Returns log text with entries added under a date heading.
+
+        The heading for ``day`` is created when missing, before older dates,
+        so the newest date stays first (§9).
+
+        Args:
+            text: The current ``log.md`` text, or None when there is none.
+            day: The date of the entries.
+            entries: Markdown list items.
+
+        Returns:
+            The new text.
+        """
+        lines = text.splitlines() if text else ["# Update Log"]
+        heading = f"## {day.isoformat()}"
+        if heading in lines:
+            position = lines.index(heading) + 1
+            lines[position:position] = entries
+        else:
+            position = next(
+                (i for i, line in enumerate(lines) if line.startswith("## ")), len(lines)
+            )
+            block = [heading, *entries, ""]
+            if position == len(lines):
+                block = ["", *block[:-1]]
+            lines[position:position] = block
+        return "\n".join(lines) + "\n"
+
     def check(self, now: dt.datetime) -> FindingList:
         findings = super().check(now)
         if self.document.has_frontmatter:

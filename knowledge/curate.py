@@ -24,7 +24,7 @@ from knowledge.okf import (
     Status,
     Timestamp,
 )
-from knowledge.okf.files import IndexFile
+from knowledge.okf.files import IndexFile, LogFile
 
 
 def flow_event(by: str, at: dt.datetime) -> CommentedMap:
@@ -44,7 +44,9 @@ class ConceptStatus:
         tier: Trust tier label.
         freshness: ``fresh``, ``stale``, ``malformed``, or ``unknown``.
         status: Lifecycle status as written (``stable`` when absent).
-        current_id: Where ``superseded_by`` leads, or the concept itself.
+        current_id: The current concept: where ``superseded_by`` leads, or the
+            concept itself; None when the chain ends in a deprecated concept,
+            which has no current version (§5.4).
         attestable: Whether values may be shown as attested.
     """
 
@@ -53,7 +55,7 @@ class ConceptStatus:
     tier: str
     freshness: str
     status: str
-    current_id: str
+    current_id: str | None
     attestable: bool
 
     def as_dict(self) -> dict[str, object]:
@@ -139,8 +141,28 @@ class Curator:
         concept.document.set("status", Status.DEPRECATED.value)
         if superseded_by:
             concept.document.set("superseded_by", superseded_by)
-        concept.save()
+        if concept.save():
+            moved = f", superseded by {superseded_by}" if superseded_by else ""
+            self.log(f"* **Deprecation**: [{concept.concept_id}]({concept.rel}){moved}")
+            self.mark_in_index(concept)
         return concept
+
+    def log(self, entry: str) -> None:
+        """Adds an entry under today's date in the root ``log.md`` (§9)."""
+        path = self.bundle.root / "log.md"
+        text = path.read_text(encoding="utf-8") if path.is_file() else None
+        path.write_text(LogFile.with_entries(text, self.now.date(), [entry]), encoding="utf-8")
+
+    def mark_in_index(self, concept: Concept) -> None:
+        """Marks a concept's entry in its directory index as deprecated."""
+        index = concept.path.parent / "index.md"
+        if not index.is_file():
+            return
+        text = index.read_text(encoding="utf-8")
+        entry = f"[{concept.title}]({concept.path.name})"
+        if entry in text:
+            marked = f"[{concept.title} (deprecated)]({concept.path.name})"
+            index.write_text(text.replace(entry, marked, 1), encoding="utf-8")
 
     def purge(self, concept_id: str) -> Path:
         """Deletes a concept file. Prefer :meth:`deprecate` (§5.4).
@@ -153,6 +175,7 @@ class Curator:
         """
         concept = self.concept(concept_id)
         concept.path.unlink()
+        self.log(f"* **Deletion**: {concept.rel}")
         return concept.path
 
     def status(self, current_only: bool = False) -> list[ConceptStatus]:
@@ -169,6 +192,7 @@ class Curator:
             if current_only and not concept.is_current:
                 continue
             raw = concept.document.get("status")
+            current = self.bundle.current(concept)
             rows.append(
                 ConceptStatus(
                     concept_id=concept.concept_id,
@@ -176,7 +200,7 @@ class Curator:
                     tier=concept.trust_tier.label,
                     freshness=concept.freshness(self.now),
                     status=str(raw) if raw not in (None, "") else Status.STABLE.value,
-                    current_id=self.bundle.current(concept).concept_id,
+                    current_id=current.concept_id if current.is_current else None,
                     attestable=concept.is_attestable,
                 )
             )

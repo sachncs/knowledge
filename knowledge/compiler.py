@@ -33,7 +33,7 @@ from ruamel.yaml.comments import CommentedMap
 from knowledge.exceptions import BundleError
 from knowledge.extract import Draft, Extractor, QuoteCheck, QuoteResult
 from knowledge.okf import OKF_VERSION, Bundle, Concept, Document, Status, Timestamp
-from knowledge.okf.files import RootIndex
+from knowledge.okf.files import LogFile, RootIndex
 from knowledge.okf.markdown import Body
 from knowledge.sources import Section, Source, normalize_text, slugify
 
@@ -831,20 +831,5 @@ class Compiler:
         if not entries:
             return
         path = self.root / "log.md"
-        today = self.now.date().isoformat()
-        lines = (
-            path.read_text(encoding="utf-8").splitlines() if path.is_file() else ["# Update Log"]
-        )
-        heading = f"## {today}"
-        if heading in lines:
-            position = lines.index(heading) + 1
-            lines[position:position] = entries
-        else:
-            position = next(
-                (i for i, line in enumerate(lines) if line.startswith("## ")), len(lines)
-            )
-            block = [heading, *entries, ""]
-            if position == len(lines):
-                block = ["", *block[:-1]]
-            lines[position:position] = block
-        self.save("log.md", Document("\n".join(lines) + "\n"))
+        text = path.read_text(encoding="utf-8") if path.is_file() else None
+        self.save("log.md", Document(LogFile.with_entries(text, self.now.date(), entries)))

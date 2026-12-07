@@ -205,7 +205,12 @@ class StatusCommand(Command):
         width = max((len(row.concept_id) for row in rows), default=7)
         print(f"{'CONCEPT':<{width}}  {'TIER':<17}  {'FRESHNESS':<9}  {'STATUS':<10}  ATTESTABLE")
         for row in rows:
-            moved = f" -> {row.current_id}" if row.current_id != row.concept_id else ""
+            if row.current_id is None:
+                moved = " -> (no current version)"
+            elif row.current_id != row.concept_id:
+                moved = f" -> {row.current_id}"
+            else:
+                moved = ""
             print(
                 f"{row.concept_id:<{width}}  {row.tier:<17}  {row.freshness:<9}  "
                 f"{row.status:<10}  {'yes' if row.attestable else 'no'}{moved}"
