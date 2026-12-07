@@ -208,7 +208,7 @@ class LlmExtractor(Extractor):
     """Asks a model (through litellm) for a faithful rewrite with quotes."""
 
     def __init__(
-        self, model: str, temperature: float | None = None, max_tokens: int = 4096
+        self, model: str, temperature: float | None = None, max_tokens: int = 16000
     ) -> None:
         """Configures the model call.
 
