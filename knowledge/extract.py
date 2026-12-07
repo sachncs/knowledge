@@ -334,7 +334,7 @@ def plain_sentence(text: str) -> str:
     text = re.sub(r"<!--.*?-->|<a\s[^>]*>\s*</a>", "", text, flags=re.DOTALL)
     text = text.replace("`", "")
     text = re.sub(r"(?<!\w)(\*{1,2}|_{1,2})(?=\S)(.+?)(?<=\S)\1(?!\w)", r"\2", text)
-    return re.sub(r"\s+([.,;:!?])", r"\1", " ".join(text.split()))
+    return re.sub(r"\s+([.,;:!?])(?=\s|$)", r"\1", " ".join(text.split()))
 
 
 def strip_fence(text: str) -> str:

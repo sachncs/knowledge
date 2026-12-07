@@ -318,6 +318,13 @@ def test_llm_bad_json_twice_raises_after_two_calls() -> None:
     assert len(llm.prompts) == 2
 
 
+def test_verbatim_description_keeps_space_before_punctuated_code() -> None:
+    section = Section(("Guide", "Shebang"), 2, "Most `.py` files do not need a `#!` line.")
+    assert VerbatimExtractor().extract(section, "Guide").description == (
+        "Most .py files do not need a #! line."
+    )
+
+
 def test_verbatim_description_keeps_underscores_in_names() -> None:
     section = Section(("Guide", "Naming"), 2, "Use `module_name` and _not_ CamelCase.")
     assert VerbatimExtractor().extract(section, "Guide").description == (
