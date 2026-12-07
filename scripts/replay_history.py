@@ -4,9 +4,10 @@ Each of the N most recent commits that touched ``pyguide.md`` is compiled,
 oldest first, into one bundle with the offline :class:`VerbatimExtractor`.
 For every step the harness compares three sets of concept ids:
 
-* expected: ids added, removed, or whose section digest changed, computed
-  independently by running ``Outline(2).plan()`` on the previous and current
-  versions;
+* expected: ids added, removed, whose section digest changed, or whose
+  in-document links (``](#anchor)``) now point at a different concept,
+  computed independently by running ``Outline(2).plan()`` on the previous
+  and current versions;
 * actual: ids the :class:`BuildResult` reports as added, regenerated or
   retired;
 * files changed: concept files whose bytes differ on disk (``index.md`` and
@@ -34,6 +35,7 @@ import argparse
 import datetime as dt
 import hashlib
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -46,6 +48,8 @@ from knowledge.compiler import Added, BuildResult, Compiler, Outline, Regenerate
 from knowledge.extract import VerbatimExtractor
 from knowledge.okf import Bundle, Document, Linter, Severity
 from knowledge.sources import Fetched, Fetcher, Source
+
+FRAGMENT_LINK = re.compile(r"\]\(#([^)\s]+)\)")
 
 SOURCE_URL = "https://google.github.io/styleguide/pyguide.html"
 GUIDE = "pyguide.md"
@@ -205,12 +209,27 @@ class HistoryReplay:
         return self.git("show", f"{commit.sha}:{self.path}")
 
     def digests(self, text: str | None) -> dict[str, str]:
-        """Maps each planned concept id of a version to its section digest."""
+        """Maps each planned concept id to its section digest and link targets.
+
+        A concept must change when its text changes, and also when a
+        fragment link in it starts pointing at a different concept (for
+        example because a heading gained an anchor).
+        """
         if text is None:
             return {}
         fetched = Fetched(str(self.source_file), text, "text/markdown")
         planned, _ = self.outline.plan(Source.open(fetched))
-        return {item.concept_id: item.section.digest for item in planned}
+        owner = {
+            anchor: item.concept_id
+            for item in reversed(planned)
+            for anchor in (*item.section.inner_anchors, *item.section.anchors)
+        }
+        result = {}
+        for item in planned:
+            fragments = sorted(set(FRAGMENT_LINK.findall(item.section.text)))
+            targets = ",".join(f"{name}>{owner.get(name, '')}" for name in fragments)
+            result[item.concept_id] = f"{item.section.digest}|{targets}"
+        return result
 
     @staticmethod
     def expected_changes(before: dict[str, str], after: dict[str, str]) -> set[str]:
