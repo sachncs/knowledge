@@ -19,10 +19,6 @@ from knowledge.okf import Bundle, Linter, Report
 NOW = dt.datetime(2026, 12, 1, tzinfo=dt.UTC)
 
 
-def pytest_configure(config: pytest.Config) -> None:
-    config.addinivalue_line("markers", "clause(id): the spec/clauses.yaml id a test proves")
-
-
 BundleFactory = Callable[[dict[str, str]], Bundle]
 
 
