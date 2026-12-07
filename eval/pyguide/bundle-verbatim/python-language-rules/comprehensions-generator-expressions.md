@@ -1,0 +1,99 @@
+---
+type: Reference
+title: Comprehensions & Generator Expressions
+description: Okay to use for simple cases.
+tags:
+  - python language rules
+generated: {by: knowledge/0.2.0, at: "2026-12-07T00:00:00Z"}
+verified:
+  - {by: process:knowledge-quotecheck, at: "2026-12-07T00:00:00Z"}
+sources:
+  - id: google-python-style-guide
+    resource: https://google.github.io/styleguide/pyguide.html#comprehensions
+    title: 'Google Python Style Guide: Comprehensions & Generator Expressions'
+x-knowledge-provenance:
+  section:
+    - Google Python Style Guide
+    - 2 Python Language Rules
+    - 2.7 Comprehensions & Generator Expressions
+  digest: c253325c99efa5897e471b875e635c933a42a1c6da299389eb4cf14ebb473c28
+  body: cadf5bd8351952cd5036b4bbd70abf28f07863516a4a081b9f6a3cf0fc831c29
+  extractor: knowledge/0.2.0
+  quotes: {found: 20, missing: 0}
+---
+
+Okay to use for simple cases.[^google-python-style-guide]
+
+## Definition
+
+List, Dict, and Set comprehensions as well as generator expressions provide a
+concise and efficient way to create container types and iterators without
+resorting to the use of traditional loops, `map()`, `filter()`, or `lambda`.
+
+## Pros
+
+Simple comprehensions can be clearer and simpler than other dict, list, or set
+creation techniques. Generator expressions can be very efficient, since they
+avoid the creation of a list entirely.
+
+## Cons
+
+Complicated comprehensions or generator expressions can be hard to read.
+
+## Decision
+
+Comprehensions are allowed, however multiple `for` clauses or filter expressions
+are not permitted. Optimize for readability, not conciseness.
+
+<div class='goodcode'></div>
+
+```python
+Yes:
+  result = [mapping_expr for value in iterable if filter_expr]
+
+  result = [
+      is_valid(metric={'key': value})
+      for value in interesting_iterable
+      if a_longer_filter_expression(value)
+  ]
+
+  descriptive_name = [
+      transform({'key': key, 'value': value}, color='black')
+      for key, value in generate_iterable(some_input)
+      if complicated_condition_is_met(key, value)
+  ]
+
+  result = []
+  for x in range(10):
+    for y in range(5):
+      if x * y > 10:
+        result.append((x, y))
+
+  return {
+      x: complicated_transform(x)
+      for x in long_generator_function(parameter)
+      if x is not None
+  }
+
+  return (x**2 for x in range(10))
+
+  unique_names = {user.name for user in users if user is not None}
+```
+
+<div class='badcode'></div>
+
+```python
+No:
+  result = [(x, y) for x in range(10) for y in range(5) if x * y > 10]
+
+  return (
+      (x, y, z)
+      for x in range(5)
+      for y in range(5)
+      if x != y
+      for z in range(5)
+      if y != z
+  )
+```
+
+[^google-python-style-guide]: Google Python Style Guide, section "Comprehensions & Generator Expressions"

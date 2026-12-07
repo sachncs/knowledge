@@ -1,0 +1,54 @@
+---
+type: Reference
+title: Generators
+description: Use generators as needed.
+tags:
+  - python language rules
+generated: {by: knowledge/0.2.0, at: "2026-12-07T00:00:00Z"}
+verified:
+  - {by: process:knowledge-quotecheck, at: "2026-12-07T00:00:00Z"}
+sources:
+  - id: google-python-style-guide
+    resource: https://google.github.io/styleguide/pyguide.html#generators
+    title: 'Google Python Style Guide: Generators'
+x-knowledge-provenance:
+  section:
+    - Google Python Style Guide
+    - 2 Python Language Rules
+    - 2.9 Generators
+  digest: c81047a3e612cd0a11f3887b7699c2ec5ed69366409f6e19eb87e6f82b33ee10
+  body: be789ba16065da487d8bee9844e6fd406a797d15d172faa45d5e036722dc4cdd
+  extractor: knowledge/0.2.0
+  quotes: {found: 11, missing: 0}
+---
+
+Use generators as needed.[^google-python-style-guide]
+
+## Definition
+
+A generator function returns an iterator that yields a value each time it
+executes a yield statement. After it yields a value, the runtime state of the
+generator function is suspended until the next value is needed.
+
+## Pros
+
+Simpler code, because the state of local variables and control flow are
+preserved for each call. A generator uses less memory than a function that
+creates an entire list of values at once.
+
+## Cons
+
+Local variables in the generator will not be garbage collected until the
+generator is either consumed to exhaustion or itself garbage collected.
+
+## Decision
+
+Fine. Use "Yields:" rather than "Returns:" in the docstring for generator
+functions.
+
+If the generator manages an expensive resource, make sure to force the clean up.
+
+A good way to do the clean up is by wrapping the generator with a context
+manager [PEP-0533](https://peps.python.org/pep-0533/).
+
+[^google-python-style-guide]: Google Python Style Guide, section "Generators"
