@@ -1,0 +1,1 @@
+{"model": "anthropic/claude-sonnet-5-5", "reply": "correct - It says no, recommends raising `ValueError` (plus `TypeError`), and says `assert` is fine in unit tests, which covers the reference's pytest point without naming pytest, and it contradicts nothing."}

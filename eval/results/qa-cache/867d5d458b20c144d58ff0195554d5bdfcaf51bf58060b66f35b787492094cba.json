@@ -1,0 +1,1 @@
+{"model": "anthropic/claude-sonnet-5-5", "reply": "correct - The candidate says No, notes that Raises should list interface-relevant exceptions (using ConnectionError as the example), and says not to document exceptions raised when the API is violated because that would make misuse behavior part of the API, which matches the reference and contradicts nothing."}

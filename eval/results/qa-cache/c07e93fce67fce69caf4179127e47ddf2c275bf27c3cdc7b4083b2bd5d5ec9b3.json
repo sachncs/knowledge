@@ -1,0 +1,1 @@
+{"model": "anthropic/claude-sonnet-5-5", "reply": "correct - It recommends `if foo is None:` / `is not None` and explains that truthiness checks fail because valid values can be false in a boolean context, which matches the reference and contradicts nothing."}

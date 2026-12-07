@@ -1,0 +1,1 @@
+{"model": "anthropic/claude-sonnet-5-5", "reply": "Don't put spaces around `=` when the parameter has no type annotation, as in `def complex(real, imag=0.0)`. When a type annotation is present, do use spaces around the `=`, as in `def complex(real, imag: float = 0.0)`. Both `imag = 0.0` and `imag: float=0.0` are incorrect."}

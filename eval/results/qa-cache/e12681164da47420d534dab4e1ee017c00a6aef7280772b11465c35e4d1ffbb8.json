@@ -1,0 +1,1 @@
+{"model": "anthropic/claude-sonnet-5-5", "reply": "correct - It says names should end in `Error`, that the class should inherit from an existing exception class, and that names should avoid redundancy like `foo.FooError`; the extra advice about a base exception doesn't contradict the reference."}

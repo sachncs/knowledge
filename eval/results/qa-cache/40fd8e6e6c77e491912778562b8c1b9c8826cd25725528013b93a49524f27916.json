@@ -1,0 +1,1 @@
+{"model": "anthropic/claude-sonnet-5-5", "reply": "Use two blank lines between top-level definitions, whether they are functions or classes. Use one blank line between method definitions."}

@@ -1,0 +1,1 @@
+{"model": "anthropic/claude-sonnet-5-5", "reply": "wrong - It names the standard-abbreviation rule, but it wrongly says `import x as y` is also allowed for name conflicts, long names and generic names, which the reference limits to `from x import y as z`, contradicting the \"only\" restriction."}

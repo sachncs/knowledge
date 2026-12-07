@@ -1,0 +1,1 @@
+{"model": "anthropic/claude-sonnet-5-5", "reply": "correct - It gives the key facts, two blank lines between top-level definitions and one between methods, and contradicts nothing in the reference. It omits the extra details (class docstring and no blank line after `def`), but these are not required key facts."}

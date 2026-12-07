@@ -1,0 +1,1 @@
+{"model": "anthropic/claude-sonnet-5-5", "reply": "correct - The candidate says `import numpy as np` is allowed, that `import y as z` is only for a standard abbreviation such as `np`, and that `from x import y as z` covers collisions, conflicts with public parameter names, and overly long or generic names, all consistent with the reference."}

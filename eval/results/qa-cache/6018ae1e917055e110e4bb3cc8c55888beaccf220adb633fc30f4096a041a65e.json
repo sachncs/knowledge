@@ -1,0 +1,1 @@
+{"model": "anthropic/claude-sonnet-5-5", "reply": "correct - It gives the same group order (`__future__`, standard library, third-party, repository sub-package) and says imports within a group are sorted lexicographically, ignoring case, by full package path. The extra detail about blank lines and the `typing` and `collections.abc` exceptions does not contradict the reference."}

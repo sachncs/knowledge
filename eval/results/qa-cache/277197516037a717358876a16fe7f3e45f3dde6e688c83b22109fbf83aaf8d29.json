@@ -1,0 +1,1 @@
+{"model": "anthropic/claude-sonnet-5-5", "reply": "No. The guide says that using a property just to get and set an internal attribute isn't allowed, because no computation occurs and the property is unnecessary. In that case you should make the attribute public instead, and reserve properties for controlling access or calculating trivially derived values."}

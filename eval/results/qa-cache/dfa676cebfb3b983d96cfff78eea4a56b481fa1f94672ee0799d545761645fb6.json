@@ -1,0 +1,1 @@
+{"model": "anthropic/claude-sonnet-5-5", "reply": "correct - The answer puts the main functionality in `main()`, guards the call with `if __name__ == '__main__':`, and mentions `app.run(main)` for absl, so it covers both key facts and contradicts nothing in the reference."}

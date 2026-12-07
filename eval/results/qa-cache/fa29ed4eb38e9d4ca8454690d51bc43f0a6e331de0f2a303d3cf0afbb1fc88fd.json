@@ -1,0 +1,1 @@
+{"model": "anthropic/claude-sonnet-5-5", "reply": "correct - It names both key facts, re-raising and creating an isolation point where exceptions are recorded and suppressed, and its thread-guarding example matches the reference. The extra note about what a bare `except:` catches doesn't contradict the reference."}

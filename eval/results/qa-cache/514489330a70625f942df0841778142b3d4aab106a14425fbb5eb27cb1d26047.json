@@ -1,0 +1,1 @@
+{"model": "anthropic/claude-sonnet-5-5", "reply": "correct - It states two blank lines between top-level definitions and one between methods (including between a class docstring and the first method), matching the key facts and contradicting nothing; omitting the \"none after a def line\" detail is not a required key fact."}

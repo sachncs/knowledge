@@ -1,0 +1,1 @@
+{"model": "anthropic/claude-sonnet-5-5", "reply": "correct - It says to omit spaces around `=` for unannotated defaults and to use spaces when a type annotation is present, which matches the reference and contradicts nothing."}

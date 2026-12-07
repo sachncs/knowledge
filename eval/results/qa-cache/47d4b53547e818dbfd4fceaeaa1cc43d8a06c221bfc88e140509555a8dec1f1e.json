@@ -1,0 +1,1 @@
+{"model": "anthropic/claude-sonnet-5-5", "reply": "Put two blank lines between top-level definitions (functions or classes), and one blank line between method definitions. There should also be one blank line between a class docstring and the first method, and no blank line right after a `def` line."}

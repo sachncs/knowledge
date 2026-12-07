@@ -1,0 +1,1 @@
+{"model": "anthropic/claude-sonnet-5-5", "reply": "correct - The candidate gives the same group order (`__future__`, standard library, third-party, repository sub-package) and the same within-group rule (lexicographic, ignoring case, by full package path). Its extra deprecated fifth group and the note about blank lines don't contradict the reference."}

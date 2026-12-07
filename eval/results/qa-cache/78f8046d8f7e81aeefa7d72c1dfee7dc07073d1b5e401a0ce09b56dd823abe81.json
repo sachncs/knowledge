@@ -1,0 +1,1 @@
+{"model": "anthropic/claude-sonnet-5-5", "reply": "correct - The candidate gives the `# pylint: disable=symbolic-name` form, says to prefer it over the deprecated `disable-msg`, and advises adding an explanation when the reason isn't clear, which matches the reference and contradicts nothing."}

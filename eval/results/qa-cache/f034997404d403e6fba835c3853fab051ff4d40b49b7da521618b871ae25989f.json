@@ -1,0 +1,1 @@
+{"model": "anthropic/claude-sonnet-5-5", "reply": "Use `staticmethod` only when you're forced to in order to integrate with an API defined in an existing library; otherwise, write a module-level function instead. Use `classmethod` only when writing a named constructor, or a class-specific routine that modifies necessary global state such as a process-wide cache."}

@@ -1,0 +1,1 @@
+{"model": "anthropic/claude-sonnet-5-5", "reply": "correct - It includes both key facts, re-raising and creating an isolation point where exceptions are recorded and suppressed (e.g., guarding a thread's outermost block), and its added remarks about what a bare `except:` catches do not contradict the reference."}

@@ -1,0 +1,1 @@
+{"model": "anthropic/claude-sonnet-5-5", "reply": "correct - It gives 80 characters and lists the import, URL, long-flag/pathname and pylint-disable exemptions, and the extra note about Black/Pyink formatters does not contradict the reference."}

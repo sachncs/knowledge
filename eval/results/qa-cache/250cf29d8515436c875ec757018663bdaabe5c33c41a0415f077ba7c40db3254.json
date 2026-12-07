@@ -1,0 +1,1 @@
+{"model": "anthropic/claude-sonnet-5-5", "reply": "correct - It states that unannotated defaults take no spaces around `=` while annotated defaults take spaces, and it correctly says keyword arguments at call sites never get spaces, so it matches the reference and contradicts nothing."}

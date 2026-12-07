@@ -1,0 +1,1 @@
+{"model": "anthropic/claude-sonnet-5-5", "reply": "correct - It says dashes aren't allowed and that a `.py` extension is required, and it gives the same reasons (importing and unit testing) and the same symlink or bash wrapper workaround as the reference, with nothing contradicting it."}

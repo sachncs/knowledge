@@ -1,0 +1,1 @@
+{"model": "anthropic/claude-sonnet-5-5", "reply": "No. The guide says not to use relative names in imports, even when the module is in the same package, and to use the full package name instead. This helps prevent unintentionally importing a package twice."}

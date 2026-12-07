@@ -1,0 +1,1 @@
+{"model": "anthropic/claude-sonnet-5-5", "reply": "The guide says to avoid mutable global state, but if you truly need it, declare it at module level and make it internal by prefixing the name with"}

@@ -1,0 +1,1 @@
+{"model": "anthropic/claude-sonnet-5-5", "reply": "correct - It says `from typing import Any, Sequence` is allowed, names the `typing` and `collections.abc` exemptions, and says multiple symbols can go on one line. The extra mentions of `typing_extensions` and `six.moves` match the actual guide and do not contradict the reference."}

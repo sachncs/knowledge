@@ -1,0 +1,1 @@
+{"model": "anthropic/claude-sonnet-5-5", "reply": "correct - It states 4-space indentation and that tabs are never okay, and its continuation-line guidance (vertical alignment or a 4-space hanging indent) matches the reference without contradiction."}

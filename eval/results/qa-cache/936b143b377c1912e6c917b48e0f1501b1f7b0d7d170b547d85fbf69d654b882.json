@@ -1,0 +1,1 @@
+{"model": "anthropic/claude-sonnet-5-5", "reply": "correct - It says the exception docstring should describe what the exception represents rather than how it is raised, and that public attributes go in an `Attributes:` section. Its example docstring opens with \"Raised when\u2026\", which sits awkwardly with that advice, but the stated guidance matches both key facts."}

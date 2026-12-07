@@ -1,0 +1,1 @@
+{"model": "anthropic/claude-sonnet-5-5", "reply": "correct - It names `queue.Queue` as the preferred approach and `threading.Condition` over lower-level locks as the fallback, covering both key facts and contradicting nothing (the omitted warning about relying on built-in type atomicity is not a required key fact)."}

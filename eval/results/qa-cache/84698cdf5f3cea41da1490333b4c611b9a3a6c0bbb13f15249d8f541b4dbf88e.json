@@ -1,0 +1,1 @@
+{"model": "anthropic/claude-sonnet-5-5", "reply": "correct - It says no, only the main executable file needs a shebang, and it gives `#!/usr/bin/env python3` (for virtualenvs) or `#!/usr/bin/python3`. The added PEP-394 reference contradicts nothing in the reference answer."}

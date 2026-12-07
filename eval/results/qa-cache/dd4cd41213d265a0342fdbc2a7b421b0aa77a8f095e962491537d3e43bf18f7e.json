@@ -1,0 +1,1 @@
+{"model": "anthropic/claude-sonnet-5-5", "reply": "correct - The answer gives both key facts (at least two spaces before the `#`, at least one space after it) and contradicts nothing; its extra advice on using inline comments sparingly is consistent with the reference."}

@@ -1,0 +1,1 @@
+{"model": "anthropic/claude-sonnet-5-5", "reply": "The preferred way is the `with` statement, for example `with open(\"hello.txt\") as hello_file:`, which closes the resource automatically when the block ends. For file-like objects that don't support `with`, use `contextlib.closing()`. The guide says not to rely on destructors (`__del__`) for cleanup."}

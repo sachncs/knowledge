@@ -1,0 +1,1 @@
+{"model": "anthropic/claude-sonnet-5-5", "reply": "correct - The candidate states that an override decorated with `@override` needs no docstring unless it materially refines the base contract or adds details such as side effects, and that one is required without `@override`. The extra point that a trivial `\"\"\"See base class.\"\"\"` is bad does not contradict the reference."}

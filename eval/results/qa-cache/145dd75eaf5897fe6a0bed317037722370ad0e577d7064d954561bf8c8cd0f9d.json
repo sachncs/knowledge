@@ -1,0 +1,1 @@
+{"model": "anthropic/claude-sonnet-5-5", "reply": "No. The guide says comprehensions are allowed, but \"multiple `for` clauses or filter expressions are not permitted.\" Its example of what not to do is `[(x, y) for x in range(10) for y in range(5) if x * y > 10]`, and it recommends writing nested loops instead when you need that logic."}

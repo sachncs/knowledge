@@ -1,0 +1,1 @@
+{"model": "anthropic/claude-sonnet-5-5", "reply": "correct - The candidate names `pylint: disable` as the form to use, identifies `pylint: disable-msg` as deprecated, and adds the line-level comment and explanation advice, so it contradicts nothing in the reference."}

@@ -1,0 +1,1 @@
+{"model": "anthropic/claude-sonnet-5-5", "reply": "correct - It names both the `with` statement and `contextlib.closing()` for objects without `with` support, and its extra note about documenting lifetime management in rare cases contradicts nothing in the reference."}

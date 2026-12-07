@@ -1,0 +1,1 @@
+{"model": "anthropic/claude-sonnet-5-5", "reply": "correct - The candidate says no, tells you to use full package names instead of relative imports (even within the same package), and notes this avoids importing a package twice, so it matches the reference and contradicts nothing."}

@@ -1,0 +1,1 @@
+{"model": "anthropic/claude-sonnet-5-5", "reply": "No. Most `.py` files don't need a shebang line, only the main file of a program, which is the one meant to be executed directly. That file should start with `#!/usr/bin/env python3` (to support virtualenvs) or `#!/usr/bin/python3`, per PEP-394."}

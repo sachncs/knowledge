@@ -1,0 +1,1 @@
+{"model": "anthropic/claude-sonnet-5-5", "reply": "correct - The candidate says no, recommends raising a built-in exception such as `ValueError`, and notes that `assert` is fine in pytest tests, which covers both key facts and contradicts nothing in the reference."}

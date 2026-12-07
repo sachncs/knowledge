@@ -1,0 +1,1 @@
+{"model": "anthropic/claude-sonnet-5-5", "reply": "correct - It covers both key facts (make the global internal with a leading `_`, and explain the design reason in a comment) and contradicts nothing in the reference. The \"or a doc linked from a comment\" addition is a harmless elaboration."}

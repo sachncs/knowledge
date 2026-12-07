@@ -1,0 +1,1 @@
+{"model": "anthropic/claude-sonnet-5-5", "reply": "No spaces around `=` when there is no type annotation (`def complex(real, imag=0.0)`). When a type annotation is present, do use spaces around the `=` (`def complex(real, imag: float = 0.0)`). The same rule applies to keyword arguments in calls, which never get spaces around `=`."}

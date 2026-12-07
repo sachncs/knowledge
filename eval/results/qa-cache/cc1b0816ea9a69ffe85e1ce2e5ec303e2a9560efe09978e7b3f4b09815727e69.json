@@ -1,0 +1,1 @@
+{"model": "anthropic/claude-sonnet-5-5", "reply": "correct - It states that not every function must be annotated and that public APIs are the minimum to annotate, which is the key fact, and the extra guidance on error-prone, hard-to-understand and stable code does not contradict the reference."}

@@ -1,0 +1,1 @@
+{"model": "anthropic/claude-sonnet-5-5", "reply": "correct - It says not all files need a shebang, only the directly executed main file, and gives `#!/usr/bin/env python3` (with the virtualenv rationale) as well as `#!/usr/bin/python3`, so it matches the reference and contradicts nothing."}

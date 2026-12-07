@@ -1,0 +1,1 @@
+{"model": "anthropic/claude-sonnet-5-5", "reply": "correct - It names `pylint: disable` as the line-level comment form, identifies `disable-msg` as the deprecated older form to avoid, and advises adding an explanation when the symbolic name isn't self-explanatory, with nothing contradicting the reference."}

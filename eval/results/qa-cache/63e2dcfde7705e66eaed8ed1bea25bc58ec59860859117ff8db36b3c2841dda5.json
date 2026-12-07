@@ -1,0 +1,1 @@
+{"model": "anthropic/claude-sonnet-5-5", "reply": "correct - It states that the summary should say what the exception represents rather than when it is raised, and that public attributes (excluding properties) belong in an `Attributes` section, without contradicting the reference."}

@@ -1,0 +1,1 @@
+{"model": "anthropic/claude-sonnet-5-5", "reply": "Your custom exception must inherit from an existing exception class, and its name should end in `Error` without introducing repetition (e.g., avoid `foo.FooError`). Exception names also use CapWords, as in the naming table."}

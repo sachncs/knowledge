@@ -1,0 +1,1 @@
+{"model": "anthropic/claude-sonnet-5-5", "reply": "The Google Python Style Guide says to indent code blocks with 4 spaces per indentation level. Never use tabs, and don't mix tabs and spaces. For line continuations, you should align wrapped elements either vertically with the opening delimiter or use a hanging indent of 4 spaces."}

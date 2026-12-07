@@ -1,0 +1,1 @@
+{"model": "anthropic/claude-sonnet-5-5", "reply": "correct - The candidate says not to use mutable default values, recommends `b=None` with `b = []` created inside the function, and mentions an empty tuple as an immutable alternative, so it covers both key facts and contradicts nothing in the reference."}

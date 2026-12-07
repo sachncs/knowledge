@@ -1,0 +1,1 @@
+{"model": "anthropic/claude-sonnet-5-5", "reply": "correct - The candidate states at least 2 spaces between the code and `#`, and at least one space after `#` before the comment text, and it contradicts nothing in the reference."}

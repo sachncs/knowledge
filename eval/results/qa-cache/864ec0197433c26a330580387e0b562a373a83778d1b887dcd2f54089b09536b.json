@@ -1,0 +1,1 @@
+{"model": "anthropic/claude-sonnet-5-5", "reply": "correct - It says not to use `assert` for validating arguments, recommends raising `ValueError`, and notes that `assert` is fine in pytest tests, so it covers both key facts and contradicts nothing."}

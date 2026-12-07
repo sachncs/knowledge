@@ -1,0 +1,1 @@
+{"model": "anthropic/claude-sonnet-5-5", "reply": "Use an explicit identity check: `if foo is None:` (or `is not None`), rather than relying on implicit falsiness. The other value might be one that is false in a boolean context (such as `0` or `[]`), so patterns like `x = x or []` are discouraged. Instead, write `if x is None: x = []`."}

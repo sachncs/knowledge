@@ -1,0 +1,1 @@
+{"model": "anthropic/claude-sonnet-5-5", "reply": "Inline comments should start at least 2 spaces away from the code, using the `#` comment character. The `#` should then be followed by at least one space before the comment text. For example: `if i & (i-1) == 0:  # True if i is 0 or a power of 2.`"}

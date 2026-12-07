@@ -1,0 +1,1 @@
+{"model": "anthropic/claude-sonnet-5-5", "reply": "correct - The candidate states the key fact (`@override` removes the need for a docstring), adds the refinement and side-effects exceptions, and says a docstring is required without `@override`, contradicting nothing in the reference."}

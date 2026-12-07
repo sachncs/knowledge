@@ -1,0 +1,1 @@
+{"model": "anthropic/claude-sonnet-5-5", "reply": "correct - The candidate states that files start with license boilerplate followed by a module docstring describing the file's contents and usage, which matches both key facts, and its extra details about imports and the shebang line do not contradict the reference."}

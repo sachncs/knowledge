@@ -1,0 +1,1 @@
+{"model": "anthropic/claude-sonnet-5-5", "reply": "correct - It names the `with` statement and `contextlib.closing()` for objects that don't support `with`, and it also says not to rely on destructors, so it matches the reference and contradicts nothing."}

@@ -1,0 +1,1 @@
+{"model": "anthropic/claude-sonnet-5-5", "reply": "correct - It states that not every function needs annotating, that public APIs are the minimum, and that new or modified public APIs need annotations with type checking enabled. The extra guidance on judgment does not contradict the reference."}

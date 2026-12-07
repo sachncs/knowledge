@@ -1,0 +1,1 @@
+{"model": "anthropic/claude-sonnet-5-5", "reply": "Two blank lines go between top-level definitions, whether they are functions or classes. One blank line goes between method definitions, and also between a class docstring and the first method."}

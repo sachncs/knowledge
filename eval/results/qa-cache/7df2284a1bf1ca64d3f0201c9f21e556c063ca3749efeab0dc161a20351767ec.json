@@ -1,0 +1,1 @@
+{"model": "anthropic/claude-sonnet-5-5", "reply": "correct - It says no, explains that no computation occurs so the property is unnecessary, and says to make the attribute public, which matches the key fact. \"Not allowed\" is slightly stronger than the reference's \"unnecessary\" but does not contradict it."}

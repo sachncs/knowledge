@@ -1,0 +1,1 @@
+{"model": "anthropic/claude-sonnet-5-5", "reply": "partial - It gets the all-caps `TODO` and the bug/context link, but puts the link after a colon instead of in parentheses (`TODO(...)`) and presents the parenthesized form only as a discouraged older style, which conflicts with the reference format."}

@@ -1,0 +1,1 @@
+{"model": "anthropic/claude-sonnet-5-5", "reply": "correct - The candidate states that the class must inherit from an existing exception class and that its name should end in `Error` without repetition like `foo.FooError`, and its added CapWords note contradicts nothing in the reference."}

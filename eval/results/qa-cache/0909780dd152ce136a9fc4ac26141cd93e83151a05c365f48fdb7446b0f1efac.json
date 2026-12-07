@@ -1,0 +1,1 @@
+{"model": "anthropic/claude-sonnet-5-5", "reply": "correct - The candidate states the 80-character limit and the ending punctuation (period, question mark, or exclamation point), plus the blank line and triple double quotes. The extra detail about the rest of the docstring aligning with the first quote matches Google style and does not contradict the reference."}

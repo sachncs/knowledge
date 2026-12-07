@@ -1,0 +1,1 @@
+{"model": "anthropic/claude-sonnet-5-5", "reply": "correct - It names both key facts, a `main()` function and the `if __name__ == '__main__':` guard, and it also covers `app.run(main)` for absl without contradicting the reference."}

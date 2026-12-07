@@ -1,0 +1,1 @@
+{"model": "anthropic/claude-sonnet-5-5", "reply": "Add a line-level comment on the line that triggers the warning, such as `# WSGI name, so pylint: disable=invalid-name`, using the warning's symbolic name. Use the `pylint: disable` form, not the deprecated `pylint: disable-msg`. If the reason isn't clear from the symbolic name, include an explanation in the comment."}

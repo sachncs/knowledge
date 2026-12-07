@@ -1,0 +1,1 @@
+{"model": "anthropic/claude-sonnet-5-5", "reply": "partial - It correctly gives `# pylint: disable=invalid-name` and contradicts nothing, but it never mentions that `disable-msg` is deprecated and `disable` is preferred, which is one of the key facts."}

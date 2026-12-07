@@ -1,0 +1,1 @@
+{"model": "anthropic/claude-sonnet-5-5", "reply": "correct - It states the 4-space indentation and that tabs should never be used, matching both key facts and contradicting nothing in the reference (the continuation-line detail is not listed as a required key fact)."}

@@ -1,0 +1,1 @@
+{"model": "anthropic/claude-sonnet-5-5", "reply": "correct - It states that mutable objects must not be used as default values and recommends defaulting to `None` and creating the list inside the function. It omits the empty-tuple aside, but that is not a required key fact, and nothing it says contradicts the reference."}

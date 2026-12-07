@@ -1,0 +1,1 @@
+{"model": "anthropic/claude-sonnet-5-5", "reply": "correct - The candidate says no, and it names both key facts: pass a string literal pattern with %-placeholders as the first argument, not an f-string, with the values as later arguments. The extra rationale about deferred formatting and log aggregation does not contradict the reference."}

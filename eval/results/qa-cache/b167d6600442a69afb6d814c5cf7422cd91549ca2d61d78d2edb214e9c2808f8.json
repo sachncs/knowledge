@@ -1,0 +1,1 @@
+{"model": "anthropic/claude-sonnet-5-5", "reply": "correct - It gives the `TODO(...)` format in all caps with a parenthesized link, ideally a bug reference, followed by a colon and explanation, and it says to avoid naming an individual or team; the extra details about older styles and future dates do not contradict the reference."}

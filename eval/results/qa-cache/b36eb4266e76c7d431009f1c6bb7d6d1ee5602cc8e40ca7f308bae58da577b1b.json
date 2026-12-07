@@ -1,0 +1,1 @@
+{"model": "anthropic/claude-sonnet-5-5", "reply": "partial - It correctly says to use \"Yields:\" instead of \"Returns:\", but it never mentions `next()` or that the docstring should describe what `next()` returns rather than the generator object itself."}

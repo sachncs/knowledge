@@ -1,0 +1,1 @@
+{"model": "anthropic/claude-sonnet-5-5", "reply": "correct - It gives 80 characters and lists all four exemptions (long imports, URLs/pathnames/flags in comments, whitespace-free module-level string constants, pylint disable comments). The extra remark about formatter-unshortenable lines goes beyond the reference but does not contradict it."}

@@ -1,0 +1,2694 @@
+{
+  "answer_model": "anthropic/claude-sonnet-5-5",
+  "judge_model": "anthropic/claude-sonnet-5-5",
+  "summary": {
+    "none": {
+      "questions": 40,
+      "judge_accuracy": 0.9,
+      "correct": 33,
+      "partial": 6,
+      "wrong": 1,
+      "ungraded": 0,
+      "terms_recall": 0.887,
+      "routing_hit_rate": null,
+      "mean_context_chars": 0
+    },
+    "raw": {
+      "questions": 40,
+      "judge_accuracy": 1.0,
+      "correct": 40,
+      "partial": 0,
+      "wrong": 0,
+      "ungraded": 0,
+      "terms_recall": 0.988,
+      "routing_hit_rate": null,
+      "mean_context_chars": 118141
+    },
+    "bundle:eval/pyguide/bundle-llm": {
+      "questions": 40,
+      "judge_accuracy": 1.0,
+      "correct": 40,
+      "partial": 0,
+      "wrong": 0,
+      "ungraded": 0,
+      "terms_recall": 0.979,
+      "routing_hit_rate": 1.0,
+      "mean_context_chars": 17355
+    },
+    "bundle:eval/pyguide/bundle-verbatim": {
+      "questions": 40,
+      "judge_accuracy": 1.0,
+      "correct": 40,
+      "partial": 0,
+      "wrong": 0,
+      "ungraded": 0,
+      "terms_recall": 0.988,
+      "routing_hit_rate": 1.0,
+      "mean_context_chars": 14701
+    }
+  },
+  "rows": [
+    {
+      "id": "q01",
+      "condition": "none",
+      "answer": "Add a trailing comment of the form `# pylint: disable=<symbolic-name>` to the line that triggers the warning, for example `# pylint: disable=invalid-name`. The Google style guide prefers the symbolic message names (like `unused-argument`) over numeric IDs (like `C0103`) because they are more readable and stable. If the line is too long to fit the comment, you can put the `# pylint: disable=...` comment on its own line just above it, and you should add an explanatory comment when the reason isn't obvious.",
+      "grade": "partial",
+      "judge": 0.5,
+      "terms": 0.5,
+      "verdict": "partial - It correctly gives `# pylint: disable=invalid-name` and contradicts nothing, but it never mentions that `disable-msg` is deprecated and `disable` is preferred, which is one of the key facts.",
+      "routing": null,
+      "gold": [
+        "python-language-rules/lint"
+      ],
+      "opened": [],
+      "context_chars": 0
+    },
+    {
+      "id": "q02",
+      "condition": "none",
+      "answer": "The Google Python Style Guide says there is no hard limit on function length, but it suggests that if a function exceeds roughly 40 lines, you should consider whether it can be broken up without harming the program's structure. The reasoning is that long functions are harder to read, test, and modify, though it acknowledges that some are appropriate when the logic is naturally cohesive. It also encourages keeping functions small and focused so they're easier to understand and change later.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - The candidate states that there is no hard limit and that about 40 lines is the point at which to consider splitting, matching both key facts, and the added context about readability and cohesion does not contradict the reference.",
+      "routing": null,
+      "gold": [
+        "python-style-rules/function-length"
+      ],
+      "opened": [],
+      "context_chars": 0
+    },
+    {
+      "id": "q03",
+      "condition": "none",
+      "answer": "Yes, `import numpy as np` is allowed. The Google Python Style Guide permits `import x as y` when `y` is a standard abbreviation (such as `np` for `numpy`), when it avoids a name conflict, or when the original module name is inconveniently long. It also allows the alias when the module name is unhelpfully generic (for example, one that would clash with a name in your code), as long as the abbreviation is a widely accepted convention.",
+      "grade": "wrong",
+      "judge": 0.0,
+      "terms": 1.0,
+      "verdict": "wrong - It names the standard-abbreviation rule, but it wrongly says `import x as y` is also allowed for name conflicts, long names and generic names, which the reference limits to `from x import y as z`, contradicting the \"only\" restriction.",
+      "routing": null,
+      "gold": [
+        "python-language-rules/imports"
+      ],
+      "opened": [],
+      "context_chars": 0
+    },
+    {
+      "id": "q04",
+      "condition": "none",
+      "answer": "No. The Google Python Style Guide says to use full package names for imports and to avoid relative names, even when the module is in the same package. This prevents ambiguity about which package you mean and avoids accidentally importing a package twice. Instead, import with the full path, such as `from doctor.who import jodie`.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - The candidate says no, tells you to use full package names instead of relative imports (even within the same package), and notes this avoids importing a package twice, so it matches the reference and contradicts nothing.",
+      "routing": null,
+      "gold": [
+        "python-language-rules/imports"
+      ],
+      "opened": [],
+      "context_chars": 0
+    },
+    {
+      "id": "q05",
+      "condition": "none",
+      "answer": "No. The Google Python Style Guide says not to use `assert` to validate preconditions such as function arguments, because asserts can be stripped (for example with `python -O`) and so aren't guaranteed to run. Raise an appropriate built-in exception instead, such as `ValueError` for a bad argument value or `TypeError` for a wrong type. A good test is whether the code would still work if the `assert` were removed, and `assert` is fine in places like unit tests where that holds.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 0.5,
+      "verdict": "correct - It says no, recommends raising `ValueError` (plus `TypeError`), and says `assert` is fine in unit tests, which covers the reference's pytest point without naming pytest, and it contradicts nothing.",
+      "routing": null,
+      "gold": [
+        "python-language-rules/exceptions"
+      ],
+      "opened": [],
+      "context_chars": 0
+    },
+    {
+      "id": "q06",
+      "condition": "none",
+      "answer": "The Google Python Style Guide says to avoid catching bare `except:` or a generic `Exception` unless you are re-raising the exception or creating an isolation point in the program where exceptions are recorded and suppressed instead of propagated, such as protecting a thread from crashing by guarding its outermost block. Catching these is also considered acceptable when you're writing code where you need to catch all exceptions (for example, to work around a poorly behaved library), though the guide notes this should be done sparingly. Otherwise, you should catch the most specific exception type possible.",
+      "grade": "partial",
+      "judge": 0.5,
+      "terms": 1.0,
+      "verdict": "partial - It names re-raising and the isolation point, but it also says catching all exceptions is acceptable to work around a poorly behaved library, which contradicts the reference's \"only\" and adds an unsupported exception.",
+      "routing": null,
+      "gold": [
+        "python-language-rules/exceptions"
+      ],
+      "opened": [],
+      "context_chars": 0
+    },
+    {
+      "id": "q07",
+      "condition": "none",
+      "answer": "Per the Google Python Style Guide, custom exception names should end in `Error` (e.g., `ParseConfigError`) and should not be redundant with the module name (avoid `foo.FooError`). Define the class by inheriting from an existing exception class, usually `Exception` or a more specific built-in such as `ValueError`, and never use `except:` or catch-all handlers for it carelessly. Libraries often define a single module-level base exception for their package so callers can catch all of its errors, and each specific error then subclasses that base.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - It says names should end in `Error`, that the class should inherit from an existing exception class, and that names should avoid redundancy like `foo.FooError`; the extra advice about a base exception doesn't contradict the reference.",
+      "routing": null,
+      "gold": [
+        "python-language-rules/exceptions"
+      ],
+      "opened": [],
+      "context_chars": 0
+    },
+    {
+      "id": "q08",
+      "condition": "none",
+      "answer": "The guide says to avoid mutable global state, but if you truly need it, declare it at module level and make it internal by prefixing the name with",
+      "grade": "partial",
+      "judge": 0.5,
+      "terms": 0.5,
+      "verdict": "partial - The candidate says to make it internal with a leading underscore (the answer cuts off mid-sentence), but it never mentions the required explanatory comment and contradicts nothing.",
+      "routing": null,
+      "gold": [
+        "python-language-rules/mutable-global-state"
+      ],
+      "opened": [],
+      "context_chars": 0
+    },
+    {
+      "id": "q09",
+      "condition": "none",
+      "answer": "No. The Google Python Style Guide says comprehensions are fine for simple cases, but it prohibits multiple `for` clauses and filter expressions in a single comprehension, because they can be hard to read. Its guidance is to use a loop or a simpler, optimized structure when the logic is complex.\n\nCorrection: the guide actually says that **multiple `for` clauses are not permitted**, so something like `[(x, y) for x in range(5) for y in range(5)]` should be written as nested loops instead.\n\n(Note: I'm recalling this from memory. The guide's wording is that \"complicated comprehensions or generator expressions can be hard to read,\" and it gives multiple `for` clauses as an example of what to avoid.)",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - The candidate answers \"No\" and says multiple `for` clauses are not permitted, matching the reference's key facts (\"multiple\" and \"not\"), and it contradicts nothing in the reference.",
+      "routing": null,
+      "gold": [
+        "python-language-rules/comprehensions-generator-expressions"
+      ],
+      "opened": [],
+      "context_chars": 0
+    },
+    {
+      "id": "q10",
+      "condition": "none",
+      "answer": "No. The Google Python Style Guide says not to use mutable objects such as lists or dictionaries as default values for function parameters. The default is evaluated only once, when the function is defined, so any change made to it persists across calls and causes subtle bugs. Instead, use `b=None` and then set `b = []` inside the function if `b is None`.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - The candidate says not to use mutable defaults, recommends `b=None` with `b = []` created inside the function, and contradicts nothing in the reference. It omits the empty-tuple remark, which is not a required key fact.",
+      "routing": null,
+      "gold": [
+        "python-language-rules/default-argument-values"
+      ],
+      "opened": [],
+      "context_chars": 0
+    },
+    {
+      "id": "q11",
+      "condition": "none",
+      "answer": "No. The Google Python Style Guide says that if an accessor would be trivial, you should make the attribute public instead of wrapping it in a `@property`. Properties are meant for computations that are cheap and unsurprising, or for cases where you need to control access or validation. If you later need that logic, you can add a property at that point without changing callers, since the attribute access syntax stays the same.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - The candidate says no and states that the attribute should be made public instead of using a trivial `@property`, which is the key fact, and nothing it adds contradicts the reference.",
+      "routing": null,
+      "gold": [
+        "python-language-rules/properties"
+      ],
+      "opened": [],
+      "context_chars": 0
+    },
+    {
+      "id": "q12",
+      "condition": "none",
+      "answer": "Use an explicit identity check: `if foo is None:` or `if foo is not None:`. Don't rely on truthiness (e.g. `if not foo:`), because a caller may legitimately pass a value that is false in a boolean context, such as `0`, `\"\"`, or an empty list. Also avoid `==` or `!=` for comparing against `None`, since `is` and `is not` are the correct way to compare singletons.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - It recommends `if foo is None:` / `is not None` and explains that truthiness checks fail because valid values can be false in a boolean context, which matches the reference and contradicts nothing.",
+      "routing": null,
+      "gold": [
+        "python-language-rules/true-false-evaluations"
+      ],
+      "opened": [],
+      "context_chars": 0
+    },
+    {
+      "id": "q13",
+      "condition": "none",
+      "answer": "The Google Python Style Guide generally says to avoid single-character names, with a few exceptions. These are counters or iterators (e.g. `i`, `j`, `k`, `v`), `e` as an exception identifier in `try/except` statements, and `f` as a file handle in `with` statements. It also allows private type variables with no constraints (e.g. `_T`, `_U`, `_V`), and it warns against overusing short names because a name's descriptiveness should be proportional to its scope.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - The candidate states all three key facts (counters/iterators, `e` for exceptions, `f` for file handles) and contradicts nothing in the reference. It also mentions private type variables, and omits only the non-key point about established notation.",
+      "routing": null,
+      "gold": [
+        "python-style-rules/naming"
+      ],
+      "opened": [],
+      "context_chars": 0
+    },
+    {
+      "id": "q14",
+      "condition": "none",
+      "answer": "The Google Python Style Guide says to avoid `staticmethod` unless it's required to integrate with an API defined in an existing library; in that case, write a module-level function instead. Use `classmethod` only when writing a named constructor (an alternative factory for creating instances) or a class-specific routine that modifies necessary global state, such as a process-wide cache.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - It includes both key facts (a module-level function in place of `staticmethod`, and `classmethod` for named constructors) and contradicts nothing in the reference.",
+      "routing": null,
+      "gold": [
+        "python-language-rules/function-and-method-decorators"
+      ],
+      "opened": [],
+      "context_chars": 0
+    },
+    {
+      "id": "q15",
+      "condition": "none",
+      "answer": "The Google Python Style Guide says the preferred way to communicate data between threads is the `queue` module's `Queue` data type. Otherwise, use the `threading` module and its locking primitives. It also recommends condition variables (`threading.Condition`) over lower-level locks, and warns against relying on the atomicity of built-in types such as dictionaries.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - The candidate names the `queue` module's `Queue` and prefers `threading.Condition` over lower-level locks, and it adds the warning about relying on built-in type atomicity, contradicting nothing in the reference.",
+      "routing": null,
+      "gold": [
+        "python-language-rules/threading"
+      ],
+      "opened": [],
+      "context_chars": 0
+    },
+    {
+      "id": "q16",
+      "condition": "none",
+      "answer": "The Google Python Style Guide says module and file names should use lowercase letters with underscores (e.g., `my_tool.py`) and should not contain dashes, since a name like `my-tool.py` isn't a valid Python identifier and so can't be imported as a module. Filenames should also end in `.py`. If an executable script needs a dash-free name, you should rename it, though the guide notes that a main program shouldn't be named in a way that prevents importing or unit-testing it.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - It says dashes are not allowed and that filenames should end in `.py`, giving importability and unit-testing as the reasons; it leaves out the symlink/wrapper tip, which is not a key fact, and contradicts nothing.",
+      "routing": null,
+      "gold": [
+        "python-style-rules/naming"
+      ],
+      "opened": [],
+      "context_chars": 0
+    },
+    {
+      "id": "q17",
+      "condition": "none",
+      "answer": "According to the Google Python Style Guide, even a file meant to be executed as the main program should be importable, so its main functionality should live in a `main()` function. The script should then call it under a guard: `if __name__ == '__main__': main()`, which ensures the code doesn't run when the module is imported. Top-level code runs on import, so keeping logic out of it avoids unwanted side effects. When using `absl`, the guide's example calls `app.run(main)` inside that guard instead.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - The answer puts the main functionality in `main()`, guards the call with `if __name__ == '__main__':`, and mentions `app.run(main)` for absl, so it covers both key facts and contradicts nothing in the reference.",
+      "routing": null,
+      "gold": [
+        "python-style-rules/main"
+      ],
+      "opened": [],
+      "context_chars": 0
+    },
+    {
+      "id": "q18",
+      "condition": "none",
+      "answer": "No, the Google Python Style Guide doesn't require you to annotate every function; annotating is strongly encouraged but not mandatory, and you can use your judgment to balance safety and clarity against readability. It says you should annotate public APIs, and also code that is prone to type-related mistakes, hard to understand, or that has become stable and could benefit from annotations. You aren't expected to annotate everything, and it's fine to leave out annotations such as `self` or `cls` and, where needed, to skip the return type when it's obvious, though it recommends adding annotations where they make the code clearer.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - The candidate says annotating every function isn't required and that public APIs should be annotated, which is the key fact, and nothing it says contradicts the reference.",
+      "routing": null,
+      "gold": [
+        "python-language-rules/type-annotated-code",
+        "python-style-rules/type-annotations"
+      ],
+      "opened": [],
+      "context_chars": 0
+    },
+    {
+      "id": "q19",
+      "condition": "none",
+      "answer": "The Google Python Style Guide sets the maximum line length at 80 characters. Exceptions include long import statements, URLs, pathnames, or flag names in comments, long string constants that can't reasonably be broken across lines (such as module-level constants that contain URLs or paths), pylint disable comments, and, in some cases, prior-to-formatting-tool constructs where a line can't be split without hurting readability. The guide also advises against using backslash line continuation, preferring implicit joining inside parentheses, brackets, or braces.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - It gives 80 characters and lists long imports, URLs, and pathnames or flags in comments, along with module-level string constants and pylint disable comments. The \"prior-to-formatting-tool constructs\" item is a dubious extra, but it does not contradict the reference.",
+      "routing": null,
+      "gold": [
+        "python-style-rules/line-length"
+      ],
+      "opened": [],
+      "context_chars": 0
+    },
+    {
+      "id": "q20",
+      "condition": "none",
+      "answer": "The Google Python Style Guide says to avoid backslash line continuation, and prefer implicit line joining inside parentheses, brackets, or braces instead. The exception is long `with` statements (and similar cases like `assert`) where implicit joining isn't possible, and there a backslash is acceptable. Otherwise, wrap the expression in parentheses and break the line there.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - It says to avoid backslash continuation and to use implicit joining inside parentheses, brackets, or braces, which covers both key facts. Its with-statement exception matches the Google guide and doesn't contradict the reference in substance, though the `assert` example is doubtful and it omits the point about backslash-escaped newlines in strings.",
+      "routing": null,
+      "gold": [
+        "python-style-rules/line-length"
+      ],
+      "opened": [],
+      "context_chars": 0
+    },
+    {
+      "id": "q21",
+      "condition": "none",
+      "answer": "The Google Python Style Guide says to indent code blocks with 4 spaces per indentation level. Never use tabs, and don't mix tabs and spaces. For line continuations, you should align wrapped elements either vertically with the opening delimiter or use a hanging indent of 4 spaces.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - The candidate states 4-space indentation and never using tabs, matching both key facts, and its continuation-line guidance (vertical alignment or 4-space hanging indent) agrees with the reference without contradiction.",
+      "routing": null,
+      "gold": [
+        "python-style-rules/indentation"
+      ],
+      "opened": [],
+      "context_chars": 0
+    },
+    {
+      "id": "q22",
+      "condition": "none",
+      "answer": "Break after the opening parenthesis, put each parameter on its own line with a 4-space hanging indent, and place the closing parenthesis and return annotation on their own line, aligned with `def`. Adding a trailing comma after the last parameter is encouraged, since it keeps the formatting stable. For example:\n\n```python\ndef my_method(\n    self,\n    first_arg: str,\n    other_arg: int | None = None",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - It states both key facts, each parameter on its own line and a trailing comma after the last parameter, and contradicts nothing in the reference. The code example is cut off and omits the trailing comma, but the prose is accurate.",
+      "routing": null,
+      "gold": [
+        "python-style-rules/type-annotations"
+      ],
+      "opened": [],
+      "context_chars": 0
+    },
+    {
+      "id": "q23",
+      "condition": "none",
+      "answer": "According to the Google Python Style Guide, you should separate top-level definitions (functions and classes) with two blank lines. Method definitions inside a class, as well as the space between a class line and its first method, should be separated by one blank line. The guide also says no blank line should follow a `def` line, and it allows a single blank line within functions where it helps readability.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - It gives two blank lines between top-level definitions and one between methods, and also notes that no blank line follows a `def` line. Its wording \"between the class line and its first method\" differs slightly from the reference's \"class docstring\", but it does not contradict the key facts.",
+      "routing": null,
+      "gold": [
+        "python-style-rules/blank-lines"
+      ],
+      "opened": [],
+      "context_chars": 0
+    },
+    {
+      "id": "q24",
+      "condition": "none",
+      "answer": "According to the Google Python Style Guide, don't put spaces around `=` for a keyword argument or default parameter value when there's no type annotation, so write `def complex(real, imag=0.0):`. When the parameter has a type annotation, do put spaces around the `=`, so write `def complex(real: float, imag: float = 0.0):`. This follows the same convention as PEP 8.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - It states that unannotated defaults take no spaces around `=` and that annotated parameters do take spaces, matching the reference's key facts, and it contradicts nothing.",
+      "routing": null,
+      "gold": [
+        "python-style-rules/type-annotations",
+        "python-style-rules/whitespace"
+      ],
+      "opened": [],
+      "context_chars": 0
+    },
+    {
+      "id": "q25",
+      "condition": "none",
+      "answer": "No, not all of them. Per the Google Python Style Guide, only the main file that will be executed directly should start with a shebang, and library or imported modules don't need one. When used, it should be `#!/usr/bin/env python3` (or `#!/usr/bin/python3`), following PEP 394, and it is used to help the kernel locate the interpreter.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - It says only the main, directly executed file needs a shebang, and it gives `#!/usr/bin/env python3` (or `#!/usr/bin/python3`), which matches the reference and the key fact without contradicting anything.",
+      "routing": null,
+      "gold": [
+        "python-style-rules/shebang-line"
+      ],
+      "opened": [],
+      "context_chars": 0
+    },
+    {
+      "id": "q26",
+      "condition": "none",
+      "answer": "According to the Google Python Style Guide, a docstring should begin with a one-line summary that fits on a single line (within the 80-character limit), ends in a period, question mark, or exclamation point, and describes what the function or class does. If the docstring has more content, this summary line must be followed by a blank line, and then the rest of the docstring should start at the same cursor position as the first quote of the first line. The summary is written as a descriptive-style or imperative-style phrase, with the guide favoring descriptive style such as \"Fetches rows from a Bigtable.\" over \"Fetch rows from a Bigtable.\"",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - It includes both key facts (the 80-character limit and ending in a period, question mark, or exclamation point) and adds the blank-line rule, with nothing that contradicts the reference.",
+      "routing": null,
+      "gold": [
+        "python-style-rules/comments-and-docstrings"
+      ],
+      "opened": [],
+      "context_chars": 0
+    },
+    {
+      "id": "q27",
+      "condition": "none",
+      "answer": "According to the Google Python Style Guide, files should start with a license boilerplate if the project uses one (and it should match the license the project requires). Next comes a module docstring that describes the file's contents, usually a one-line summary followed by a more detailed description of the module's usage, and optionally a list of exported classes and functions. The imports come after that, grouped and sorted, and `#!/usr/bin/env python3` is only included in files meant to be executed directly as the main program.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - The candidate states that files start with license boilerplate followed by a module docstring describing the file's contents and usage, which matches both key facts, and its extra details about imports and the shebang line do not contradict the reference.",
+      "routing": null,
+      "gold": [
+        "python-style-rules/comments-and-docstrings"
+      ],
+      "opened": [],
+      "context_chars": 0
+    },
+    {
+      "id": "q28",
+      "condition": "none",
+      "answer": "According to the Google Python Style Guide, a function must have a docstring unless it meets all of these conditions: it is not externally visible, it is very short, and its purpose is obvious. So any public function, or any non-trivial one, needs a docstring, and so does any function whose logic isn't evident from its name and signature. Docstrings are especially expected for public APIs, and they should describe what the function does and cover its arguments (`Args:`), return values (`Returns:` or `Yields:`), and any exceptions raised (`Raises:`).",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 0.3333333333333333,
+      "verdict": "correct - The candidate covers all three key facts (public/externally visible functions, non-trivial size, and non-obvious logic) and contradicts nothing in the reference.",
+      "routing": null,
+      "gold": [
+        "python-style-rules/comments-and-docstrings"
+      ],
+      "opened": [],
+      "context_chars": 0
+    },
+    {
+      "id": "q29",
+      "condition": "none",
+      "answer": "According to the Google Python Style Guide, a generator function's docstring should use a **\"Yields:\"** section instead of a \"Returns:\" section. In it, describe the type and meaning of the values the generator yields (for example, `Yields: The next batch of rows as a list of strings.`). The docstring should still begin with a short summary line, and \"Args:\" should be included if the function takes parameters.",
+      "grade": "partial",
+      "judge": 0.5,
+      "terms": 0.5,
+      "verdict": "partial - It correctly says to use \"Yields:\" instead of \"Returns:\", but it never mentions `next()` or that the docstring should describe what `next()` returns rather than the generator object itself.",
+      "routing": null,
+      "gold": [
+        "python-language-rules/generators",
+        "python-style-rules/comments-and-docstrings"
+      ],
+      "opened": [],
+      "context_chars": 0
+    },
+    {
+      "id": "q30",
+      "condition": "none",
+      "answer": "It depends on whether the `ValueError` is part of the function's documented interface. The guide says to list exceptions relevant to the interface in the Raises section, using the same \"ExceptionName: description\" format with hanging indent as Args. It also says *not* to document exceptions raised only when the API's documented contract is violated (for example, passing the wrong type or an out-of-contract value), because that would make behavior under misuse part of the API.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - It states the key facts: the Raises section lists exceptions relevant to the interface, and exceptions raised only when the documented contract is violated should not be documented, because that would make misuse behavior part of the API. Its \"it depends\" framing is hedged but does not contradict the reference.",
+      "routing": null,
+      "gold": [
+        "python-language-rules/exceptions",
+        "python-style-rules/comments-and-docstrings"
+      ],
+      "opened": [],
+      "context_chars": 0
+    },
+    {
+      "id": "q31",
+      "condition": "none",
+      "answer": "Not necessarily. According to the guide, an overriding method doesn't need a docstring if it is explicitly decorated with `@override` (from `typing` or `typing_extensions`). The exception is when it materially refines the base method's contract or has details worth documenting, such as additional side effects. In that case it needs a docstring covering at least those differences.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - It states that an `@override`-decorated method needs no docstring, includes the exception for materially refined contracts or side effects, and contradicts nothing in the reference. It does not explicitly say that a docstring is required without `@override`, but that follows from the conditional it gives, and the key fact (`@override`) is present.",
+      "routing": null,
+      "gold": [
+        "python-style-rules/comments-and-docstrings"
+      ],
+      "opened": [],
+      "context_chars": 0
+    },
+    {
+      "id": "q32",
+      "condition": "none",
+      "answer": "No, not necessarily. The guide says module docstrings aren't required for test files unless they add useful information, such as how to run the test, unusual setup, or dependence on external resources. Function docstrings are mandatory only for public API, nontrivial size, or non-obvious logic, so a `test_` method with a clear, descriptive name usually needs none, but it should get one",
+      "grade": "partial",
+      "judge": 0.5,
+      "terms": 0.0,
+      "verdict": "partial - It correctly says test modules and `test_` methods don't require docstrings, but it never mentions `unittest.TestCase` subclasses, and its last sentence (\"but it should get one\") is cut off.",
+      "routing": null,
+      "gold": [
+        "python-style-rules/comments-and-docstrings"
+      ],
+      "opened": [],
+      "context_chars": 0
+    },
+    {
+      "id": "q33",
+      "condition": "none",
+      "answer": "According to the Google Python Style Guide, a class (including a custom exception) should have a docstring directly below its definition, starting with a one-line summary, followed by a description. If the class has public attributes, document them in an `Attributes:` section placed after the description, formatted like a function's `Args:` section (attribute name, then a description). For exceptions, the docstring should describe what the exception represents, not how it's raised, and any \"Raises:\" documentation in functions should reference the exception by name. For example:\n\n```python\nclass SampleError(Exception):\n    \"\"\"Raised when a sample cannot be processed.\n\n    Attributes:\n        sample_id: The ID of the sample that caused the failure.\n        reason: A human-readable explanation of the failure.\n    \"\"\"\n```",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - It says the exception docstring should describe what the exception represents rather than how it is raised, and that public attributes go in an `Attributes:` section. Its example docstring opens with \"Raised when\u2026\", which sits awkwardly with that advice, but the stated guidance matches both key facts.",
+      "routing": null,
+      "gold": [
+        "python-style-rules/comments-and-docstrings"
+      ],
+      "opened": [],
+      "context_chars": 0
+    },
+    {
+      "id": "q34",
+      "condition": "none",
+      "answer": "Inline comments should be separated from the code by at least two spaces, with the `#` followed by at least one space before the comment text. For example: `x = x + 1  # Compensate for border`. Keep them sparing, and use them for tricky or non-obvious code rather than stating what the code plainly does.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 0.5,
+      "verdict": "correct - The answer gives both key facts (at least two spaces before the `#`, at least one space after it) and contradicts nothing; its extra advice on using inline comments sparingly is consistent with the reference.",
+      "routing": null,
+      "gold": [
+        "python-style-rules/comments-and-docstrings"
+      ],
+      "opened": [],
+      "context_chars": 0
+    },
+    {
+      "id": "q35",
+      "condition": "none",
+      "answer": "The Google Python Style Guide advises against using `+=` (or `+`) to accumulate a string in a loop because strings are immutable, so each operation creates a new string object, which can lead to quadratic rather than linear running time. Instead, append each item to a list and then call `''.join(...)` on the list after the loop finishes, or write to an `io.StringIO` buffer. This approach is more efficient and scales better with large amounts of data.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - The candidate mentions the quadratic running time and recommends appending to a list and using `''.join`, or using `io.StringIO`, matching the reference with no contradictions.",
+      "routing": null,
+      "gold": [
+        "python-style-rules/strings"
+      ],
+      "opened": [],
+      "context_chars": 0
+    },
+    {
+      "id": "q36",
+      "condition": "none",
+      "answer": "No, the Google Python Style Guide says not to. For logging functions that take a pattern string with %-placeholders, you should pass a string literal as the first argument, not an f-string, and supply the values as later arguments, for example `logging.info(\"Processed %d items\", count)`. This lets the logging module skip formatting when the message won't be emitted, and it lets log-aggregation tools group messages by their unformatted pattern.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - The candidate says no, and it names both key facts: pass a string literal pattern with %-placeholders as the first argument, not an f-string, with the values as later arguments. The extra rationale about deferred formatting and log aggregation does not contradict the reference.",
+      "routing": null,
+      "gold": [
+        "python-style-rules/strings"
+      ],
+      "opened": [],
+      "context_chars": 0
+    },
+    {
+      "id": "q37",
+      "condition": "none",
+      "answer": "The Google Python Style Guide says to explicitly close files and sockets when you're done with them, and the preferred way to do that is the `with` statement. Relying on the interpreter to clean up when an object is garbage collected is discouraged, because that behavior is implementation-specific and can leave resources open and cause problems. If an object doesn't support the context manager protocol, use `contextlib.closing()` to get the same effect.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - The candidate names both key facts, the `with` statement and `contextlib.closing()` for objects that lack context manager support, and it warns against relying on garbage collection or destructors, which matches the reference.",
+      "routing": null,
+      "gold": [
+        "python-style-rules/files-sockets-and-similar-stateful-resources"
+      ],
+      "opened": [],
+      "context_chars": 0
+    },
+    {
+      "id": "q38",
+      "condition": "none",
+      "answer": "The Google Python Style Guide says TODO comments should start with the word `TODO` in all caps, followed by a colon and a link to a resource (ideally a bug tracker URL) that explains the context, with a short explanation after it. For example: `# TODO: crbug.com/192795 - Investigate cpufreq optimizations.` Older versions of the guide used a name or email in parentheses, like `# TODO(username): ...`, but that style is now discouraged in favor of linking to an issue.",
+      "grade": "partial",
+      "judge": 0.5,
+      "terms": 1.0,
+      "verdict": "partial - It gets the all-caps `TODO` and the bug/context link, but puts the link after a colon instead of in parentheses (`TODO(...)`) and presents the parenthesized form only as a discouraged older style, which conflicts with the reference format.",
+      "routing": null,
+      "gold": [
+        "python-style-rules/todo-comments"
+      ],
+      "opened": [],
+      "context_chars": 0
+    },
+    {
+      "id": "q39",
+      "condition": "none",
+      "answer": "The Google Python Style Guide says imports should be grouped from most generic to least generic, with a blank line between groups: (1) `from __future__` imports, (2) Python standard library imports, (3) third-party modules or packages, and (4) code repository sub-package imports (your own project's modules). Within each group, imports should be sorted lexicographically, ignoring case, according to each module's full package path. Each import should typically be on its own line, except for multiple names from the `typing` and `collections.abc` modules.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - It gives the same group order (`__future__`, standard library, third-party, repository sub-package) and says imports within a group are sorted lexicographically, ignoring case, by full package path. The extra detail about blank lines and the `typing` and `collections.abc` exceptions does not contradict the reference.",
+      "routing": null,
+      "gold": [
+        "python-style-rules/imports-formatting"
+      ],
+      "opened": [],
+      "context_chars": 0
+    },
+    {
+      "id": "q40",
+      "condition": "none",
+      "answer": "Yes, it's allowed. The Google Python Style Guide makes explicit exceptions for the `typing` and `collections.abc` modules (and a few others like `typing_extensions` and six.moves), so you may import multiple specific symbols from them on a single line. The \"one import per line, modules only\" rule applies to ordinary code, but these typing imports are exempt.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 0.6666666666666666,
+      "verdict": "correct - It says `from typing import Any, Sequence` is allowed, names the `typing` and `collections.abc` exemptions, and says multiple symbols can go on one line. The extra mentions of `typing_extensions` and `six.moves` match the actual guide and do not contradict the reference.",
+      "routing": null,
+      "gold": [
+        "python-language-rules/imports",
+        "python-style-rules/type-annotations"
+      ],
+      "opened": [],
+      "context_chars": 0
+    },
+    {
+      "id": "q01",
+      "condition": "raw",
+      "answer": "Add a line-level comment of the form `# pylint: disable=symbolic-name`, for example `def do_PUT(self):  # WSGI name, so pylint: disable=invalid-name`. Use `pylint: disable` rather than the deprecated older `pylint: disable-msg`, and if the reason isn't clear from the warning's symbolic name, add an explanation in the comment. Suppressing this way also makes it easy to search for and revisit suppressions later.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - The candidate gives the `# pylint: disable=symbolic-name` form, says to prefer it over the deprecated `disable-msg`, and advises adding an explanation when the reason isn't clear, which matches the reference and contradicts nothing.",
+      "routing": null,
+      "gold": [
+        "python-language-rules/lint"
+      ],
+      "opened": [],
+      "context_chars": 118141
+    },
+    {
+      "id": "q02",
+      "condition": "raw",
+      "answer": "There is no hard limit on function length. However, if a function exceeds about 40 lines, you should think about whether it can be broken up without harming the program's structure. The guide prefers small, focused functions, since long ones are harder to read and modify safely.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - It states there is no hard limit and gives the roughly 40-line threshold, and its extra remark about small, focused functions does not contradict the reference.",
+      "routing": null,
+      "gold": [
+        "python-style-rules/function-length"
+      ],
+      "opened": [],
+      "context_chars": 118141
+    },
+    {
+      "id": "q03",
+      "condition": "raw",
+      "answer": "Yes, `import numpy as np` is allowed, because `import y as z` is permitted only when `z` is a standard abbreviation. Separately, `from x import y as z` may be used when two modules named `y` are imported, `y` conflicts with a top-level name or a common public-API parameter name, `y` is inconveniently long, or `y` is too generic in your code's context.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - It says `import numpy as np` is allowed because `z` must be a standard abbreviation, which is the key fact, and its account of when `from x import y as z` applies (name collisions, public parameter name conflicts, long or generic names) matches the reference.",
+      "routing": null,
+      "gold": [
+        "python-language-rules/imports"
+      ],
+      "opened": [],
+      "context_chars": 118141
+    },
+    {
+      "id": "q04",
+      "condition": "raw",
+      "answer": "No. The guide says not to use relative names in imports, and that even if the module is in the same package, you should use the full package name. This helps prevent unintentionally importing a package twice.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - The candidate says no, states that the full package name should be used even within the same package, and gives the reference's reason of avoiding importing a package twice, with no contradictions.",
+      "routing": null,
+      "gold": [
+        "python-language-rules/imports"
+      ],
+      "opened": [],
+      "context_chars": 118141
+    },
+    {
+      "id": "q05",
+      "condition": "raw",
+      "answer": "No. The guide says not to use `assert` in place of conditionals or to validate preconditions, because assert conditionals are not guaranteed to be evaluated and must not be critical to the application logic. Instead, raise a built-in exception such as `ValueError` for violated preconditions, though `assert` is fine in pytest-based tests.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - The candidate says no, recommends raising a built-in exception such as `ValueError`, and notes that `assert` is fine in pytest tests, which covers both key facts and contradicts nothing in the reference.",
+      "routing": null,
+      "gold": [
+        "python-language-rules/exceptions"
+      ],
+      "opened": [],
+      "context_chars": 118141
+    },
+    {
+      "id": "q06",
+      "condition": "raw",
+      "answer": "It is acceptable only in two cases: when you are re-raising the exception, or when you are creating an isolation point in the program where exceptions are recorded and suppressed rather than propagated, such as guarding the outermost block of a thread to keep it from crashing. Otherwise, a bare `except:` is discouraged because it catches everything, including misspelled names, `sys.exit()` calls, Ctrl+C interrupts, and unittest failures.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - It includes both key facts, re-raising and creating an isolation point where exceptions are recorded and suppressed (e.g., guarding a thread's outermost block), and its added remarks about what a bare `except:` catches do not contradict the reference.",
+      "routing": null,
+      "gold": [
+        "python-language-rules/exceptions"
+      ],
+      "opened": [],
+      "context_chars": 118141
+    },
+    {
+      "id": "q07",
+      "condition": "raw",
+      "answer": "Your custom exception must inherit from an existing exception class, and its name should use CapWords and end in `Error` without repeating the package or module name (e.g., avoid `foo.FooError`). Give it a class docstring that starts with a one-line summary of what the exception represents, not the context where it is raised (e.g., `\"\"\"No more cheese is available.\"\"\"` rather than `\"\"\"Raised when no more cheese is available.\"\"\"`).",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - The candidate states that the exception must inherit from an existing exception class, that its name should end in `Error`, and that it should avoid repetition like `foo.FooError`, and the added docstring advice contradicts nothing in the reference.",
+      "routing": null,
+      "gold": [
+        "python-language-rules/exceptions"
+      ],
+      "opened": [],
+      "context_chars": 118141
+    },
+    {
+      "id": "q08",
+      "condition": "raw",
+      "answer": "The guide says to avoid mutable global state, but in the rare cases where it's warranted, declare it at the module level or as a class attribute and make it internal by prepending an `_` to the name. Any external access must go through public functions or class methods. You must also explain the design reasons for using it in a comment, or in a doc linked from a comment.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - The candidate states both key facts: the global must be internal (a leading `_`) and the design reason must be explained in a comment. It also matches the reference on avoiding mutable globals, declaring at module or class level, and exposing access only through public functions or class methods, and it contradicts nothing.",
+      "routing": null,
+      "gold": [
+        "python-language-rules/mutable-global-state"
+      ],
+      "opened": [],
+      "context_chars": 118141
+    },
+    {
+      "id": "q09",
+      "condition": "raw",
+      "answer": "No. The guide says comprehensions are allowed, but \"multiple `for` clauses or filter expressions are not permitted.\" Its example of what not to do is `[(x, y) for x in range(10) for y in range(5) if x * y > 10]`, and it recommends writing nested loops instead when you need that logic.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - The candidate says \"No,\" quotes that multiple `for` clauses or filter expressions are not permitted, and contradicts nothing in the reference. It adds an example and a recommendation to use nested loops, which is consistent with the reference's readability advice.",
+      "routing": null,
+      "gold": [
+        "python-language-rules/comprehensions-generator-expressions"
+      ],
+      "opened": [],
+      "context_chars": 118141
+    },
+    {
+      "id": "q10",
+      "condition": "raw",
+      "answer": "No. The guide says not to use mutable objects as default values in a function or method definition, and it lists `def foo(a, b=[])` as a \"No\" example. Default arguments are evaluated once at module load time, so a function that modifies the list would change the default itself. Instead, use `b=None` and set `b = []` inside the function, or use an immutable default such as an empty tuple.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - The candidate says not to use mutable default values, recommends `b=None` with `b = []` created inside the function, and mentions an empty tuple as an immutable alternative, so it covers both key facts and contradicts nothing in the reference.",
+      "routing": null,
+      "gold": [
+        "python-language-rules/default-argument-values"
+      ],
+      "opened": [],
+      "context_chars": 118141
+    },
+    {
+      "id": "q11",
+      "condition": "raw",
+      "answer": "No. The guide says using a property to simply get and set an internal attribute isn't allowed, because no computation occurs and the property is unnecessary. Make the attribute public instead. Properties are fine when they control access or compute a trivially derived value.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - It says no and advises making the attribute public, which matches the key fact, and the added note that properties are fine for computed or access-controlling cases doesn't contradict the reference.",
+      "routing": null,
+      "gold": [
+        "python-language-rules/properties"
+      ],
+      "opened": [],
+      "context_chars": 118141
+    },
+    {
+      "id": "q12",
+      "condition": "raw",
+      "answer": "Use an explicit identity check: `if foo is None:` (or `is not None`), rather than relying on implicit falsiness. The other value might be one that is false in a boolean context (such as `0` or `[]`), so patterns like `x = x or []` are discouraged. Instead, write `if x is None: x = []`.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - The candidate recommends `if foo is None:` (or `is not None`), gives the same reason about values that are false in a boolean context, and contradicts nothing in the reference.",
+      "routing": null,
+      "gold": [
+        "python-language-rules/true-false-evaluations"
+      ],
+      "opened": [],
+      "context_chars": 118141
+    },
+    {
+      "id": "q13",
+      "condition": "raw",
+      "answer": "The guide permits single-character names only in specific cases:\n\n- Counters or iterators (e.g. `i`, `j`, `k`, `v`).\n- `e` as an exception identifier in `try/except` statements.\n- `f` as a file handle in `with` statements.\n- Private unconstrained type variables (e.g. `_T`, `_P`).\n- Names that match established notation in a reference paper or algorithm, with the source cited.\n\nIt also says not to abuse these, since a name's descriptiveness should be proportional to its scope.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - The candidate covers all key facts (counters/iterators, `e` for exceptions, `f` for file handles) and the other reference items, and its additions (such as citing the source) do not contradict the reference.",
+      "routing": null,
+      "gold": [
+        "python-style-rules/naming"
+      ],
+      "opened": [],
+      "context_chars": 118141
+    },
+    {
+      "id": "q14",
+      "condition": "raw",
+      "answer": "Use `staticmethod` only when you are forced to in order to integrate with an API defined in an existing library; otherwise, write a module-level function instead. Use `classmethod` only when writing a named constructor, or a class-specific routine that modifies necessary global state such as a process-wide cache.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - It states both key facts (use a module-level function instead of `staticmethod`, and use `classmethod` for named constructors) and contradicts nothing in the reference. The \"process-wide cache\" example only illustrates the global-state case.",
+      "routing": null,
+      "gold": [
+        "python-language-rules/function-and-method-decorators"
+      ],
+      "opened": [],
+      "context_chars": 118141
+    },
+    {
+      "id": "q15",
+      "condition": "raw",
+      "answer": "The preferred way to communicate data between threads is the `queue` module's `Queue` data type. Otherwise, use the `threading` module and its locking primitives, preferring condition variables and `threading.Condition` over lower-level locks. Also, don't rely on the atomicity of built-in types.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - It names `queue.Queue` as the preferred approach and `threading.Condition` over lower-level locks as the fallback, and it adds the warning about built-in type atomicity, with no contradictions.",
+      "routing": null,
+      "gold": [
+        "python-language-rules/threading"
+      ],
+      "opened": [],
+      "context_chars": 118141
+    },
+    {
+      "id": "q16",
+      "condition": "raw",
+      "answer": "Python filenames must not contain dashes (`-`), so `my-tool.py` isn't allowed. They must also have a `.py` extension, and the dash-free name is what lets the file be imported and unit tested. If you want an executable to be reachable without the extension, use a symbolic link or a simple bash wrapper containing `exec \"$0.py\" \"$@\"`.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - It says dashes aren't allowed and that a `.py` extension is required, and it gives the same reasons (importing and unit testing) and the same symlink or bash wrapper workaround as the reference, with nothing contradicting it.",
+      "routing": null,
+      "gold": [
+        "python-style-rules/naming"
+      ],
+      "opened": [],
+      "context_chars": 118141
+    },
+    {
+      "id": "q17",
+      "condition": "raw",
+      "answer": "Put the main functionality in a `main()` function, and always check `if __name__ == '__main__':` before running it, so the code isn't executed when the module is imported (for example by `pydoc` or unit tests). When using absl, define `main(argv: Sequence[str])` and call `app.run(main)` under that check; otherwise just call `main()`. Also avoid calling functions or creating objects at the top level that shouldn't run on import.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - It names both key facts, a `main()` function and the `if __name__ == '__main__':` guard, and it also covers `app.run(main)` for absl without contradicting the reference.",
+      "routing": null,
+      "gold": [
+        "python-style-rules/main"
+      ],
+      "opened": [],
+      "context_chars": 118141
+    },
+    {
+      "id": "q18",
+      "condition": "raw",
+      "answer": "No, you aren't required to annotate every function in a module, but you should at least annotate your public APIs. Beyond that, use judgment to balance safety and clarity against flexibility, and annotate code that is prone to type-related errors or hard to understand. You can also annotate code as it becomes stable, and in mature code you can often annotate everything without losing much flexibility.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - It states that not every function needs annotation but public APIs should be annotated, which matches the key fact, and the added advice does not contradict the reference.",
+      "routing": null,
+      "gold": [
+        "python-language-rules/type-annotated-code",
+        "python-style-rules/type-annotations"
+      ],
+      "opened": [],
+      "context_chars": 118141
+    },
+    {
+      "id": "q19",
+      "condition": "raw",
+      "answer": "The maximum line length is 80 characters. Explicit exceptions are long import statements; URLs, pathnames, or long flags in comments; long string module-level constants without whitespace (such as URLs or pathnames); and pylint disable comments. Docstring summary lines must still stay within 80 characters, and other lines that an auto-formatter like Black or Pyink can't shorten are also allowed to exceed the limit.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - It gives 80 characters and lists all four exemptions (long imports, URLs/pathnames/flags in comments, whitespace-free module-level string constants, pylint disable comments). The extra remark about formatter-unshortenable lines goes beyond the reference but does not contradict it.",
+      "routing": null,
+      "gold": [
+        "python-style-rules/line-length"
+      ],
+      "opened": [],
+      "context_chars": 118141
+    },
+    {
+      "id": "q20",
+      "condition": "raw",
+      "answer": "No. The guide says not to use a backslash for explicit line continuation. Instead, use Python's implicit line joining inside parentheses, brackets, and braces, adding an extra pair of parentheses around an expression if needed. This rule doesn't prohibit backslash-escaped newlines within strings, such as `textwrap.dedent(\"\"\"\\`.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - The candidate says no to backslash continuation, recommends implicit line joining inside parentheses, brackets, and braces, and notes that an extra pair of parentheses may be added. It also keeps the exception for backslash-escaped newlines within strings, so it covers both key facts and contradicts nothing in the reference.",
+      "routing": null,
+      "gold": [
+        "python-style-rules/line-length"
+      ],
+      "opened": [],
+      "context_chars": 118141
+    },
+    {
+      "id": "q21",
+      "condition": "raw",
+      "answer": "Indent code blocks with 4 spaces. Tabs are never okay, since the guide says \"Never use tabs.\" For continuation lines, either align wrapped elements vertically or use a hanging 4-space indent.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - It states 4-space indentation and that tabs are never okay, and its continuation-line guidance (vertical alignment or a 4-space hanging indent) matches the reference without contradiction.",
+      "routing": null,
+      "gold": [
+        "python-style-rules/indentation"
+      ],
+      "opened": [],
+      "context_chars": 118141
+    },
+    {
+      "id": "q22",
+      "condition": "raw",
+      "answer": "Put each parameter on its own line with a 4-space hanging indent, and add a trailing comma after the last parameter so the return type gets its own line, with the closing parenthesis aligned with the `def`. For example: `def my_method(` / `    self,` / `    first_var: int,` / `) -> int:`. Prefer breaking between parameters rather than between a name and its annotation, and if a single name and type is too long, use a type alias or, as a last resort, break after the colon and indent by 4.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - It states both key facts (each parameter on its own line, trailing comma after the last parameter) and agrees with the reference on the hanging indent, closing parenthesis alignment, and breaking between parameters; the extra advice on type aliases and breaking after the colon does not contradict it.",
+      "routing": null,
+      "gold": [
+        "python-style-rules/type-annotations"
+      ],
+      "opened": [],
+      "context_chars": 118141
+    },
+    {
+      "id": "q23",
+      "condition": "raw",
+      "answer": "Put two blank lines between top-level definitions (functions or classes), and one blank line between method definitions. There should also be one blank line between a class docstring and the first method, and no blank line right after a `def` line.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - It gives two blank lines between top-level definitions and one between methods, and it also matches the reference on the class docstring and on no blank line after `def`.",
+      "routing": null,
+      "gold": [
+        "python-style-rules/blank-lines"
+      ],
+      "opened": [],
+      "context_chars": 118141
+    },
+    {
+      "id": "q24",
+      "condition": "raw",
+      "answer": "No spaces around `=` when there is no type annotation (`def complex(real, imag=0.0)`). When a type annotation is present, do use spaces around the `=` (`def complex(real, imag: float = 0.0)`). The same rule applies to keyword arguments in calls, which never get spaces around `=`.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - It states that unannotated defaults take no spaces around `=` and annotated defaults do take spaces, which covers both key facts (type annotation, spaces), and its note that call keyword arguments never get spaces agrees with the reference.",
+      "routing": null,
+      "gold": [
+        "python-style-rules/type-annotations",
+        "python-style-rules/whitespace"
+      ],
+      "opened": [],
+      "context_chars": 118141
+    },
+    {
+      "id": "q25",
+      "condition": "raw",
+      "answer": "No. Most `.py` files don't need a shebang line; it's only necessary on the main file of a program, meaning a file meant to be executed directly. For that file, start with `#!/usr/bin/env python3` (which supports virtualenvs) or `#!/usr/bin/python3`, per PEP-394.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - It says not all files need a shebang, only the directly executed main file, and gives `#!/usr/bin/env python3` (with the virtualenv rationale) as well as `#!/usr/bin/python3`, so it matches the reference and contradicts nothing.",
+      "routing": null,
+      "gold": [
+        "python-style-rules/shebang-line"
+      ],
+      "opened": [],
+      "context_chars": 118141
+    },
+    {
+      "id": "q26",
+      "condition": "raw",
+      "answer": "A docstring must use the three-double-quote `\"\"\"` format and begin with a summary line. That summary must be one physical line of at most 80 characters, ending in a period, question mark, or exclamation point. If more follows (which is encouraged), the summary must be followed by a blank line, then the rest of the docstring starting at the same cursor position as the first quote.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - It states the 80-character limit and the period (plus question mark and exclamation point) ending, along with triple double quotes and a following blank line, and the extra detail about alignment doesn't contradict the reference.",
+      "routing": null,
+      "gold": [
+        "python-style-rules/comments-and-docstrings"
+      ],
+      "opened": [],
+      "context_chars": 118141
+    },
+    {
+      "id": "q27",
+      "condition": "raw",
+      "answer": "Per the guide, every file should start with license boilerplate appropriate to the project (e.g., Apache 2.0, BSD, LGPL, GPL). It should then have a module docstring describing the file's contents and usage, beginning with a one-line summary ending in a period, followed by a blank line and a fuller description. The main executable file of a program may also start with a shebang line (`#!/usr/bin/env python3`), though most `.py` files don't need one.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - It states both key facts, license boilerplate followed by a module docstring describing the file's contents and usage, and its extra details (summary line format, optional shebang) do not contradict the reference.",
+      "routing": null,
+      "gold": [
+        "python-style-rules/comments-and-docstrings"
+      ],
+      "opened": [],
+      "context_chars": 118141
+    },
+    {
+      "id": "q28",
+      "condition": "raw",
+      "answer": "A docstring is mandatory for every function (method, function, generator, or property) that is part of the public API, is of nontrivial size, or has non-obvious logic. The exceptions are that a method decorated with `@override` doesn't need one unless it materially refines the base method's contract or adds details such as side effects, and test methods in `unittest.TestCase` subclasses don't require one.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - It states all three key facts (public API, nontrivial size, non-obvious logic) and adds exceptions that refine the answer without contradicting the reference.",
+      "routing": null,
+      "gold": [
+        "python-style-rules/comments-and-docstrings"
+      ],
+      "opened": [],
+      "context_chars": 118141
+    },
+    {
+      "id": "q29",
+      "condition": "raw",
+      "answer": "Use a `Yields:` section instead of `Returns:` in the docstring of a generator function. That section should document the object returned by `next()`, not the generator object itself. It may be omitted if the docstring starts with \"Yield\" or \"Yields\" and the opening sentence is enough to describe what is yielded.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - It names the `Yields:` section in place of `Returns:` and says to document the object returned by `next()` rather than the generator object, and its added note about omitting the section does not contradict the reference.",
+      "routing": null,
+      "gold": [
+        "python-language-rules/generators",
+        "python-style-rules/comments-and-docstrings"
+      ],
+      "opened": [],
+      "context_chars": 118141
+    },
+    {
+      "id": "q30",
+      "condition": "raw",
+      "answer": "No. The guide says not to document exceptions that are raised when the API specified in the docstring is violated, since that would paradoxically make the behavior under violation part of the API. Its example makes the same point: the `ValueError` for an invalid `minimum` is left out of the \"Raises:\" section because it isn't appropriate to guarantee that specific reaction to API misuse.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - The candidate says No, mentions the \"Raises:\" section, and says exceptions raised when the API is violated should not be documented because that would make misuse behavior part of the API. This matches both key facts (raises, violated) and contradicts nothing in the reference.",
+      "routing": null,
+      "gold": [
+        "python-language-rules/exceptions",
+        "python-style-rules/comments-and-docstrings"
+      ],
+      "opened": [],
+      "context_chars": 118141
+    },
+    {
+      "id": "q31",
+      "condition": "raw",
+      "answer": "Not if it is explicitly decorated with `@override`. In that case the docstring can be omitted, since the decorator signals that the docs live in the base class. A docstring is still required, covering at least the differences, if the overriding method materially refines the base method's contract or needs to document extra details such as additional side effects. Without the `@override` decorator, a docstring is required.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - The candidate states the key fact (`@override` removes the need for a docstring), adds the refinement and side-effects exceptions, and says a docstring is required without `@override`, contradicting nothing in the reference.",
+      "routing": null,
+      "gold": [
+        "python-style-rules/comments-and-docstrings"
+      ],
+      "opened": [],
+      "context_chars": 118141
+    },
+    {
+      "id": "q32",
+      "condition": "raw",
+      "answer": "No. Test modules don't need module-level docstrings, and class docstrings aren't required on `unittest.TestCase` subclasses. Method docstrings aren't required on `test_` methods in those subclasses either. A docstring that only repeats the class or method name should be omitted, but one should be included when it adds information, such as how to run the test or an unusual setup or external dependency.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 0.5,
+      "verdict": "correct - The candidate says no docstrings are required for test modules, `unittest.TestCase` subclasses, or `test_` methods, so it covers both key facts (not required, TestCase). It also agrees that docstrings which merely repeat the name should be omitted and that one should be included when it adds information, and it contradicts nothing in the reference.",
+      "routing": null,
+      "gold": [
+        "python-style-rules/comments-and-docstrings"
+      ],
+      "opened": [],
+      "context_chars": 118141
+    },
+    {
+      "id": "q33",
+      "condition": "raw",
+      "answer": "Start the class docstring with a one-line summary of what the exception represents, not the context where it's raised (e.g., `\"\"\"No more cheese is available.\"\"\"`, not `\"\"\"Raised when no more cheese is available.\"\"\"`), and don't say that it's a class. Document public attributes (excluding properties) in an `Attributes:` section of the class docstring, formatted like a function's `Args:` section (name, colon, description).",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - It states that the summary should say what the exception represents rather than when it is raised, and that public attributes (excluding properties) belong in an `Attributes` section, without contradicting the reference.",
+      "routing": null,
+      "gold": [
+        "python-style-rules/comments-and-docstrings"
+      ],
+      "opened": [],
+      "context_chars": 118141
+    },
+    {
+      "id": "q34",
+      "condition": "raw",
+      "answer": "Inline comments should start at least 2 spaces away from the code, using the comment character `#`. That should be followed by at least one space before the text of the comment itself (e.g., `if i & (i-1) == 0:  # True if i is 0 or a power of 2.`).",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - The candidate states the code must be followed by at least 2 spaces, then `#`, then at least one space before the comment text, which matches both key facts and contradicts nothing.",
+      "routing": null,
+      "gold": [
+        "python-style-rules/comments-and-docstrings"
+      ],
+      "opened": [],
+      "context_chars": 118141
+    },
+    {
+      "id": "q35",
+      "condition": "raw",
+      "answer": "Using `+` or `+=` to accumulate a string in a loop can lead to quadratic rather than linear running time. Some CPython versions may optimize this, but that is an implementation detail, and the conditions for the optimization are hard to predict and may change. Instead, append each substring to a list and use `''.join(...)` after the loop, or write each substring to an `io.StringIO` buffer, both of which have amortized-linear run time.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - It names the quadratic running time and recommends building a list and using `''.join`, or an `io.StringIO` buffer, and its note about CPython optimizations does not contradict the reference.",
+      "routing": null,
+      "gold": [
+        "python-style-rules/strings"
+      ],
+      "opened": [],
+      "context_chars": 118141
+    },
+    {
+      "id": "q36",
+      "condition": "raw",
+      "answer": "No. For logging functions that expect a pattern string with %-placeholders, always pass a string literal (not an f-string) as the first argument, with the pattern parameters as later arguments. Some logging implementations collect the unexpanded pattern string as a queryable field, and this also avoids rendering a message that no logger is configured to output.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - It says no, states that a string literal pattern should be passed rather than an f-string, and passes parameters as later arguments, and its extra rationale does not contradict the reference.",
+      "routing": null,
+      "gold": [
+        "python-style-rules/strings"
+      ],
+      "opened": [],
+      "context_chars": 118141
+    },
+    {
+      "id": "q37",
+      "condition": "raw",
+      "answer": "The preferred way is the `with` statement, e.g. `with open(\"hello.txt\") as hello_file:`, which closes the resource automatically. For file-like objects that don't support `with`, use `contextlib.closing()`. In rare cases where context-based management is infeasible, the code documentation must clearly explain how the resource's lifetime is managed.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - It names the `with` statement and `contextlib.closing()` for file-like objects without `with` support. The extra note on documenting lifetime management in rare cases does not contradict the reference.",
+      "routing": null,
+      "gold": [
+        "python-style-rules/files-sockets-and-similar-stateful-resources"
+      ],
+      "opened": [],
+      "context_chars": 118141
+    },
+    {
+      "id": "q38",
+      "condition": "raw",
+      "answer": "A `TODO` comment should begin with the word `TODO` in all caps, followed by a parenthesized link to a resource containing the context (ideally a bug reference), then a colon and an explanatory string, e.g. `# TODO(example.com/12345): Investigate cpufreq optimizations.` The older style `# TODO: example.com/12345 - ...` is discouraged in new code, and you should avoid naming an individual or team as the context. If the TODO says \"do this at a future date,\" include a very specific date or event.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - It gives the `TODO(...)` format in all caps with a parenthesized link, ideally a bug reference, followed by a colon and explanation, and it says to avoid naming an individual or team; the extra details about older styles and future dates do not contradict the reference.",
+      "routing": null,
+      "gold": [
+        "python-style-rules/todo-comments"
+      ],
+      "opened": [],
+      "context_chars": 118141
+    },
+    {
+      "id": "q39",
+      "condition": "raw",
+      "answer": "Import groups go from most generic to least generic:\n\n1. `__future__` imports\n2. Standard library imports\n3. Third-party imports\n4. Code repository sub-package imports\n5. (Deprecated) application-specific imports from the same top-level sub-package. New code should simply treat these like other sub-package imports.\n\nWithin each group, imports are sorted lexicographically, ignoring case, by each module's full package path (the `path` in `from path import ...`). A blank line between sections is optional.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - The candidate gives the same group order (`__future__`, standard library, third-party, repository sub-package) and the same within-group rule (lexicographic, ignoring case, by full package path). Its extra deprecated fifth group and the note about blank lines don't contradict the reference.",
+      "routing": null,
+      "gold": [
+        "python-style-rules/imports-formatting"
+      ],
+      "opened": [],
+      "context_chars": 118141
+    },
+    {
+      "id": "q40",
+      "condition": "raw",
+      "answer": "Yes, it is allowed. The guide exempts symbols from the `typing` and `collections.abc` modules from the \"modules only\" import rule, and it explicitly permits importing multiple specific symbols on one line from them (e.g., `from typing import Any, Generic, cast, TYPE_CHECKING`). The one-import-per-line rule likewise has an exception for `typing` and `collections.abc` imports.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - The candidate says yes, names both `typing` and `collections.abc` as exempt, and says multiple symbols may go on one line, which matches the reference and contradicts none of it.",
+      "routing": null,
+      "gold": [
+        "python-language-rules/imports",
+        "python-style-rules/type-annotations"
+      ],
+      "opened": [],
+      "context_chars": 118141
+    },
+    {
+      "id": "q01",
+      "condition": "bundle:eval/pyguide/bundle-llm",
+      "answer": "Add a line-level comment on that line using `pylint: disable=<symbolic-name>`, for example `def do_PUT(self):  # WSGI name, so pylint: disable=invalid-name`. Prefer `pylint: disable` over the deprecated older form `pylint: disable-msg`. If the reason isn't clear from the symbolic name, add an explanation in the comment.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - It names `pylint: disable` as the line-level comment form, identifies `disable-msg` as the deprecated older form to avoid, and advises adding an explanation when the symbolic name isn't self-explanatory, with nothing contradicting the reference.",
+      "routing": true,
+      "gold": [
+        "python-language-rules/lint"
+      ],
+      "opened": [
+        "python-language-rules/lint"
+      ],
+      "context_chars": 12362
+    },
+    {
+      "id": "q02",
+      "condition": "bundle:eval/pyguide/bundle-llm",
+      "answer": "Once a function exceeds about 40 lines, you should think about whether it can be broken up without harming the structure of the program. There is no hard limit on function length, because long functions are sometimes appropriate.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - It gives the ~40 line threshold and states there is no hard limit, matching both key facts with no contradiction.",
+      "routing": true,
+      "gold": [
+        "python-style-rules/function-length"
+      ],
+      "opened": [
+        "python-style-rules/function-length"
+      ],
+      "context_chars": 11067
+    },
+    {
+      "id": "q03",
+      "condition": "bundle:eval/pyguide/bundle-llm",
+      "answer": "Yes, `import numpy as np` is allowed, because `import y as z` should be used only when `z` is a standard abbreviation, and `np` is the example given. You may use `from x import y as z` when two modules named `y` are imported, when `y` conflicts with a top-level name in the current module or with a common public-API parameter name (e.g., `features`), when `y` is inconveniently long, or when `y` is too generic in context (e.g., `from storage.file_system import options as fs_options`).",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - The candidate says `import numpy as np` is allowed, that `import y as z` is only for a standard abbreviation such as `np`, and that `from x import y as z` covers collisions, conflicts with public parameter names, and overly long or generic names, all consistent with the reference.",
+      "routing": true,
+      "gold": [
+        "python-language-rules/imports"
+      ],
+      "opened": [
+        "python-language-rules/imports",
+        "python-style-rules/imports-formatting",
+        "python-language-rules/packages"
+      ],
+      "context_chars": 15687
+    },
+    {
+      "id": "q04",
+      "condition": "bundle:eval/pyguide/bundle-llm",
+      "answer": "No. The guide says not to use relative names in imports, even when the module is in the same package, and to use the full package name instead. This helps prevent unintentionally importing a package twice.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - The candidate says no relative imports, even within the same package, and to use the full package name, which matches the key fact and the reference's reasoning about avoiding importing a package twice.",
+      "routing": true,
+      "gold": [
+        "python-language-rules/imports"
+      ],
+      "opened": [
+        "python-language-rules/imports",
+        "python-language-rules/packages",
+        "python-style-rules/imports-formatting"
+      ],
+      "context_chars": 15687
+    },
+    {
+      "id": "q05",
+      "condition": "bundle:eval/pyguide/bundle-llm",
+      "answer": "No. The guide says not to use `assert` in place of conditionals or for validating preconditions, because asserts must not be critical to the application logic and aren't guaranteed to be evaluated. Instead, raise a built-in exception such as `ValueError` for violated preconditions like invalid function arguments (asserts are fine in pytest-based tests).",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - It says not to use `assert` for validating preconditions, recommends raising a built-in exception such as `ValueError`, and notes that asserts are fine in pytest-based tests, so it covers both key facts and contradicts nothing.",
+      "routing": true,
+      "gold": [
+        "python-language-rules/exceptions"
+      ],
+      "opened": [
+        "python-language-rules/exceptions"
+      ],
+      "context_chars": 14104
+    },
+    {
+      "id": "q06",
+      "condition": "bundle:eval/pyguide/bundle-llm",
+      "answer": "It is acceptable only in two cases: when you are re-raising the exception, or when you are creating an isolation point where exceptions are recorded and suppressed instead of propagated. An example of the second case is guarding a thread's outermost block so the thread doesn't crash. Otherwise catch-all handlers should never be used, because they catch everything, including misspelled names, `sys.exit()` calls, and Ctrl+C interrupts.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - It states both key facts, re-raising and an isolation point that records and suppresses exceptions (with the thread outermost-block example), and contradicts nothing in the reference. Its claim that catch-all handlers catch `sys.exit()` and Ctrl+C is only strictly true of a bare `except:`, but that is a minor extra detail.",
+      "routing": true,
+      "gold": [
+        "python-language-rules/exceptions"
+      ],
+      "opened": [
+        "python-language-rules/exceptions"
+      ],
+      "context_chars": 14104
+    },
+    {
+      "id": "q07",
+      "condition": "bundle:eval/pyguide/bundle-llm",
+      "answer": "Your custom exception must inherit from an existing exception class, and its name should use CapWords and end in `Error` without repeating the module name (e.g., avoid `foo.FooError`). Give the class a docstring whose one-line summary describes what the exception represents, not when it is raised, for example `class OutOfCheeseError(Exception): \"\"\"No more cheese is available.\"\"\"`.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - The candidate states that the exception must inherit from an existing exception class, that its name should end in `Error`, and that it should avoid repetition like `foo.FooError`. The added points about CapWords and the docstring do not contradict the reference.",
+      "routing": true,
+      "gold": [
+        "python-language-rules/exceptions"
+      ],
+      "opened": [
+        "python-language-rules/exceptions",
+        "python-style-rules/naming",
+        "python-style-rules/comments-and-docstrings"
+      ],
+      "context_chars": 31366
+    },
+    {
+      "id": "q08",
+      "condition": "bundle:eval/pyguide/bundle-llm",
+      "answer": "The guide says to avoid mutable global state, but where it is truly warranted, declare it at the module level or as a class attribute and make it internal by prefixing its name with `_`. Any external access should go through public functions or class methods, and you must explain the design reasons in a comment (or a doc linked from a comment).",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - It covers both key facts (make the global internal with a leading `_`, and explain the design reason in a comment) and contradicts nothing in the reference. The \"or a doc linked from a comment\" addition is a harmless elaboration.",
+      "routing": true,
+      "gold": [
+        "python-language-rules/mutable-global-state"
+      ],
+      "opened": [
+        "python-language-rules/mutable-global-state",
+        "python-style-rules/naming"
+      ],
+      "context_chars": 16511
+    },
+    {
+      "id": "q09",
+      "condition": "bundle:eval/pyguide/bundle-llm",
+      "answer": "No. According to the Decision section, comprehensions are allowed, but multiple `for` clauses or filter expressions are not permitted. The \"Bad examples\" include `[(x, y) for x in range(10) for y in range(5) if x * y > 10]`, and the guide suggests using ordinary nested loops instead.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - The candidate says \"No\" and that multiple `for` clauses are not permitted, which matches the reference's key facts (\"multiple\", \"not\"), and the extra detail about bad examples and nested loops contradicts nothing.",
+      "routing": true,
+      "gold": [
+        "python-language-rules/comprehensions-generator-expressions"
+      ],
+      "opened": [
+        "python-language-rules/comprehensions-generator-expressions"
+      ],
+      "context_chars": 11943
+    },
+    {
+      "id": "q10",
+      "condition": "bundle:eval/pyguide/bundle-llm",
+      "answer": "No. The guide says not to use mutable objects such as lists as default values, and it lists `def foo(a, b=[])` as a \"No\" example. Default arguments are evaluated once at module load time, so if the function modifies the list, the default itself changes. Instead, use `b=None` and set `b = []` inside the function when `b is None`.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - It says not to use mutable objects like lists as defaults and recommends `b=None` with `b = []` created inside the function, which covers both key facts (mutable, None); it leaves out the empty-tuple aside but contradicts nothing.",
+      "routing": true,
+      "gold": [
+        "python-language-rules/default-argument-values"
+      ],
+      "opened": [
+        "python-language-rules/default-argument-values"
+      ],
+      "context_chars": 11901
+    },
+    {
+      "id": "q11",
+      "condition": "bundle:eval/pyguide/bundle-llm",
+      "answer": "No. Using a property to simply get and set an internal attribute is not allowed because no computation occurs, so the property is unnecessary. Make the attribute public instead.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - It says no, explains that no computation occurs so the property is unnecessary, and says to make the attribute public, which matches the key fact. \"Not allowed\" is slightly stronger than the reference's \"unnecessary\" but does not contradict it.",
+      "routing": true,
+      "gold": [
+        "python-language-rules/properties"
+      ],
+      "opened": [
+        "python-style-rules/getters-and-setters",
+        "python-language-rules/properties"
+      ],
+      "context_chars": 13161
+    },
+    {
+      "id": "q12",
+      "condition": "bundle:eval/pyguide/bundle-llm",
+      "answer": "Use an explicit identity check: `if foo is None:` (or `is not None`). Don't rely on implicit falsiness, because the value passed in might itself be false in a boolean context (such as `0` or `[]`). For example, write `def f(x=None): if x is None: x = []` rather than `x = x or []`.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - The candidate recommends `if foo is None:` (or `is not None`), gives the same reason about false values in a boolean context, and contradicts nothing in the reference.",
+      "routing": true,
+      "gold": [
+        "python-language-rules/true-false-evaluations"
+      ],
+      "opened": [
+        "python-language-rules/true-false-evaluations",
+        "python-language-rules/default-argument-values"
+      ],
+      "context_chars": 14002
+    },
+    {
+      "id": "q13",
+      "condition": "bundle:eval/pyguide/bundle-llm",
+      "answer": "Single-character names are allowed only in these cases: counters or iterators (e.g. `i`, `j`, `k`, `v`), `e` as an exception identifier in `try/except`, `f` as a file handle in `with` statements, and private type variables with no constraints (e.g. `_T`, `_P`). They are also allowed when they match established notation in a reference paper or algorithm, provided the source is cited. Even then, descriptiveness should be proportional to the name's scope.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - The candidate covers all the key facts (counters/iterators, `e` for exceptions, `f` for file handles) and the other reference items, and its additions (citing the source, scope-proportional descriptiveness) do not contradict the reference.",
+      "routing": true,
+      "gold": [
+        "python-style-rules/naming"
+      ],
+      "opened": [
+        "python-style-rules/naming"
+      ],
+      "context_chars": 15003
+    },
+    {
+      "id": "q14",
+      "condition": "bundle:eval/pyguide/bundle-llm",
+      "answer": "Use `staticmethod` only when you're forced to in order to integrate with an API defined in an existing library; otherwise, write a module-level function instead. Use `classmethod` only when writing a named constructor, or a class-specific routine that modifies necessary global state such as a process-wide cache.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - It includes both key facts (module-level function instead of staticmethod, and classmethod for named constructors) and contradicts nothing in the reference, only adding a harmless example of a process-wide cache.",
+      "routing": true,
+      "gold": [
+        "python-language-rules/function-and-method-decorators"
+      ],
+      "opened": [
+        "python-language-rules/function-and-method-decorators"
+      ],
+      "context_chars": 12361
+    },
+    {
+      "id": "q15",
+      "condition": "bundle:eval/pyguide/bundle-llm",
+      "answer": "The preferred way to pass data between threads is to use the `queue` module's `Queue` data type. If that isn't suitable, use the `threading` module and its locking primitives, preferring condition variables and `threading.Condition` over lower-level locks.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - It names `queue.Queue` as the preferred approach and `threading.Condition` over lower-level locks as the fallback, covering both key facts and contradicting nothing (the omitted warning about relying on built-in type atomicity is not a required key fact).",
+      "routing": true,
+      "gold": [
+        "python-language-rules/threading"
+      ],
+      "opened": [
+        "python-language-rules/threading"
+      ],
+      "context_chars": 10816
+    },
+    {
+      "id": "q16",
+      "condition": "bundle:eval/pyguide/bundle-llm",
+      "answer": "Never use dashes in module, package, or file names; the guide says to always use a `.py` extension and never use dashes, because that allows files to be imported and unit-tested. Module names should be `lower_with_under` (e.g. `my_tool.py`). If you want an executable available without the extension, use a symbolic link or a simple bash wrapper containing `exec \"$0.py\" \"$@\"`.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - It states that dashes are not allowed and that the `.py` extension is required so files can be imported and unit-tested, and it also gives the symlink/bash wrapper option without contradicting the reference.",
+      "routing": true,
+      "gold": [
+        "python-style-rules/naming"
+      ],
+      "opened": [
+        "python-style-rules/naming",
+        "python-language-rules/packages",
+        "python-style-rules/shebang-line"
+      ],
+      "context_chars": 17229
+    },
+    {
+      "id": "q17",
+      "condition": "bundle:eval/pyguide/bundle-llm",
+      "answer": "Put the script's main functionality in a `main()` function, and call it only after checking `if __name__ == '__main__':` so it doesn't run when the module is imported. If you use absl, call `app.run(main)` inside that check, with `main` taking `argv`; otherwise, call `main()` directly. This matters because `pydoc` and unit tests need to import the module without running the main program.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - It names both key facts, a `main()` function and the `if __name__ == '__main__':` guard, and it adds the absl `app.run(main)` detail without contradicting the reference.",
+      "routing": true,
+      "gold": [
+        "python-style-rules/main"
+      ],
+      "opened": [
+        "python-style-rules/main",
+        "python-style-rules/shebang-line"
+      ],
+      "context_chars": 11661
+    },
+    {
+      "id": "q18",
+      "condition": "bundle:eval/pyguide/bundle-llm",
+      "answer": "No, you are not required to annotate every function in a module. At a minimum, annotate your public APIs, and when you add or modify public APIs, include type annotations and enable type-checking in the build system. Beyond that, use judgment to annotate code that is prone to type-related errors, hard to understand, or stable from a types perspective (mature code can often be fully annotated).",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - It states that not every function needs annotating, that public APIs are the minimum, and that new or modified public APIs need annotations with type checking enabled. The extra guidance on judgment does not contradict the reference.",
+      "routing": true,
+      "gold": [
+        "python-language-rules/type-annotated-code",
+        "python-style-rules/type-annotations"
+      ],
+      "opened": [
+        "python-language-rules/type-annotated-code",
+        "python-style-rules/type-annotations"
+      ],
+      "context_chars": 25232
+    },
+    {
+      "id": "q19",
+      "condition": "bundle:eval/pyguide/bundle-llm",
+      "answer": "The maximum line length is 80 characters. Exceptions are long import statements, URLs, pathnames, or long flags in comments, long module-level string constants without whitespace (such as URLs or pathnames), and Pylint disable comments. Also, if the Black or Pyink formatter can't bring a line under the limit, it may exceed 80 characters, though docstring summary lines must stay within the limit.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - It gives 80 characters and lists the import, URL, long-flag/pathname and pylint-disable exemptions, and the extra note about Black/Pyink formatters does not contradict the reference.",
+      "routing": true,
+      "gold": [
+        "python-style-rules/line-length"
+      ],
+      "opened": [
+        "python-style-rules/line-length"
+      ],
+      "context_chars": 13961
+    },
+    {
+      "id": "q20",
+      "condition": "bundle:eval/pyguide/bundle-llm",
+      "answer": "No. The guide says not to use a backslash for explicit line continuation, and instead to use Python's implicit line joining inside parentheses, brackets, and braces (adding an extra pair of parentheses around an expression if necessary). The one exception is that the rule does not prohibit backslash-escaped newlines within strings.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - It says no to backslash continuation, recommends implicit joining inside parentheses, brackets, and braces (with an extra pair of parentheses if needed), and notes the string exception, matching the reference without contradiction.",
+      "routing": true,
+      "gold": [
+        "python-style-rules/line-length"
+      ],
+      "opened": [
+        "python-style-rules/line-length"
+      ],
+      "context_chars": 13961
+    },
+    {
+      "id": "q21",
+      "condition": "bundle:eval/pyguide/bundle-llm",
+      "answer": "Code blocks should be indented with 4 spaces. Tabs should never be used.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - It states the 4-space indentation and that tabs should never be used, matching both key facts and contradicting nothing in the reference (the continuation-line detail is not listed as a required key fact).",
+      "routing": true,
+      "gold": [
+        "python-style-rules/indentation"
+      ],
+      "opened": [
+        "python-style-rules/indentation"
+      ],
+      "context_chars": 12799
+    },
+    {
+      "id": "q22",
+      "condition": "bundle:eval/pyguide/bundle-llm",
+      "answer": "Prefer putting each parameter and the return type on its own line, with a trailing comma after the last parameter and the closing parenthesis aligned with `def`, indenting parameters by 4 spaces. Break between parameters rather than between a name and its type annotation, and if everything fits on one line, keep it there. If a single name and type is too long, use a type alias, or as a last resort break after the colon and indent by 4.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - The candidate includes both key facts (each parameter on its own line, trailing comma after the last parameter) and agrees with the reference on 4-space indentation, closing parenthesis aligned with `def`, and breaking between parameters rather than between a name and its annotation. Its extra advice (type alias, or breaking after the colon as a last resort) does not contradict the reference.",
+      "routing": true,
+      "gold": [
+        "python-style-rules/type-annotations"
+      ],
+      "opened": [
+        "python-style-rules/type-annotations",
+        "python-style-rules/indentation",
+        "python-style-rules/line-length"
+      ],
+      "context_chars": 30160
+    },
+    {
+      "id": "q23",
+      "condition": "bundle:eval/pyguide/bundle-llm",
+      "answer": "Use two blank lines between top-level definitions, whether they are functions or classes. Use one blank line between method definitions.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - It gives the key facts, two blank lines between top-level definitions and one between methods, and contradicts nothing in the reference. It omits the extra details (class docstring and no blank line after `def`), but these are not required key facts.",
+      "routing": true,
+      "gold": [
+        "python-style-rules/blank-lines"
+      ],
+      "opened": [
+        "python-style-rules/blank-lines"
+      ],
+      "context_chars": 10795
+    },
+    {
+      "id": "q24",
+      "condition": "bundle:eval/pyguide/bundle-llm",
+      "answer": "No spaces around `=` when the parameter has no type annotation (e.g., `imag=0.0`), but do use spaces around `=` when a type annotation is present (e.g., `imag: float = 0.0`). The same rule applies to keyword arguments at call sites, which never get spaces around `=`. Writing `imag = 0.0` or `imag: float=0.0` is incorrect.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - It states that unannotated defaults take no spaces around `=` while annotated defaults take spaces, and it correctly says keyword arguments at call sites never get spaces, so it matches the reference and contradicts nothing.",
+      "routing": true,
+      "gold": [
+        "python-style-rules/type-annotations",
+        "python-style-rules/whitespace"
+      ],
+      "opened": [
+        "python-style-rules/whitespace",
+        "python-style-rules/type-annotations",
+        "python-language-rules/default-argument-values"
+      ],
+      "context_chars": 27662
+    },
+    {
+      "id": "q25",
+      "condition": "bundle:eval/pyguide/bundle-llm",
+      "answer": "No. Most `.py` files don't need a `#!` line, only a file meant to be executed directly (such as the main file of a program) does. For that file, use either `#!/usr/bin/env python3` (which supports virtualenvs) or `#!/usr/bin/python3`, per PEP-394.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - The candidate says not every file needs a shebang, only the main executable file, and gives `#!/usr/bin/env python3` (with the virtualenv note) as well as `#!/usr/bin/python3`, so it matches the reference and contradicts nothing.",
+      "routing": true,
+      "gold": [
+        "python-style-rules/shebang-line"
+      ],
+      "opened": [
+        "python-style-rules/shebang-line"
+      ],
+      "context_chars": 10584
+    },
+    {
+      "id": "q26",
+      "condition": "bundle:eval/pyguide/bundle-llm",
+      "answer": "A docstring's first line must be a summary line: one physical line of at most 80 characters, ending with a period, question mark, or exclamation point. The docstring itself should use the three-double-quote `\"\"\"` format. If more text follows, a blank line must separate it from the summary line.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - The candidate states the 80-character limit and the period ending (plus question mark and exclamation point). It also mentions triple double quotes and the blank line, and it contradicts nothing in the reference.",
+      "routing": true,
+      "gold": [
+        "python-style-rules/comments-and-docstrings"
+      ],
+      "opened": [
+        "python-style-rules/comments-and-docstrings"
+      ],
+      "context_chars": 22299
+    },
+    {
+      "id": "q27",
+      "condition": "bundle:eval/pyguide/bundle-llm",
+      "answer": "Every file should start with a module docstring describing its contents and usage, beginning with a one-line summary that ends in punctuation. It should also contain license boilerplate appropriate to the project's license. A shebang line is needed only for a file meant to be executed directly, and imports go just after the module docstring and comments.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - It includes both key facts, the module docstring and license boilerplate suited to the project's license. Saying the file \"starts with\" the docstring slightly blurs the reference's license-then-docstring order, but it never explicitly contradicts it, and the extra details on shebang and imports are consistent with it.",
+      "routing": true,
+      "gold": [
+        "python-style-rules/comments-and-docstrings"
+      ],
+      "opened": [
+        "python-style-rules/comments-and-docstrings",
+        "python-style-rules/shebang-line",
+        "python-style-rules/imports-formatting"
+      ],
+      "context_chars": 24999
+    },
+    {
+      "id": "q28",
+      "condition": "bundle:eval/pyguide/bundle-llm",
+      "answer": "A docstring is mandatory for any function (method, function, generator, or property) that is part of the public API, is of nontrivial size, or has non-obvious logic. The one exception is a method explicitly decorated with `@override`, which needs no docstring unless it materially refines the base method's contract or adds details such as extra side effects.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - The candidate states all three key facts (public API, nontrivial size, non-obvious logic) and contradicts none; the extra `@override` exception is an elaboration, not a contradiction.",
+      "routing": true,
+      "gold": [
+        "python-style-rules/comments-and-docstrings"
+      ],
+      "opened": [
+        "python-style-rules/comments-and-docstrings",
+        "python-style-rules/function-length",
+        "python-style-rules/getters-and-setters"
+      ],
+      "context_chars": 24758
+    },
+    {
+      "id": "q29",
+      "condition": "bundle:eval/pyguide/bundle-llm",
+      "answer": "Use a `Yields:` section in the docstring instead of `Returns:`. It should document the object returned by `next()`, not the generator object itself. The section may be omitted if the docstring opens with \"Yield\" or \"Yields\" and that sentence sufficiently describes the yielded value.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - It states both key facts: use a `Yields:` section instead of `Returns:`, and document the object returned by `next()` rather than the generator object. The extra note about omitting the section matches common style-guide conventions and does not contradict the reference.",
+      "routing": true,
+      "gold": [
+        "python-language-rules/generators",
+        "python-style-rules/comments-and-docstrings"
+      ],
+      "opened": [
+        "python-language-rules/generators",
+        "python-style-rules/comments-and-docstrings"
+      ],
+      "context_chars": 23380
+    },
+    {
+      "id": "q30",
+      "condition": "bundle:eval/pyguide/bundle-llm",
+      "answer": "No. The context says not to document exceptions raised when the API specified in the docstring is violated, because that would make the behavior under misuse part of the API. The `connect_to_next_port` example makes the same point: it raises `ValueError` for a bad `minimum` without listing it under `Raises:`, but it does list `ConnectionError`, which is relevant to the interface.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - The candidate says No, notes that Raises should list interface-relevant exceptions (using ConnectionError as the example), and says not to document exceptions raised when the API is violated because that would make misuse behavior part of the API, which matches the reference and contradicts nothing.",
+      "routing": true,
+      "gold": [
+        "python-language-rules/exceptions",
+        "python-style-rules/comments-and-docstrings"
+      ],
+      "opened": [
+        "python-style-rules/comments-and-docstrings",
+        "python-language-rules/exceptions"
+      ],
+      "context_chars": 26383
+    },
+    {
+      "id": "q31",
+      "condition": "bundle:eval/pyguide/bundle-llm",
+      "answer": "No, not if the method is explicitly decorated with `@override`. A docstring is still required if the override materially refines the base method's contract or needs to give extra details (such as additional side effects), and then it should cover at least those differences. Without the `@override` decorator a docstring is required, and a trivial one like `\"\"\"See base class.\"\"\"` is considered bad.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - The candidate states that an override decorated with `@override` needs no docstring unless it materially refines the base contract or adds details such as side effects, and that one is required without `@override`. The extra point that a trivial `\"\"\"See base class.\"\"\"` is bad does not contradict the reference.",
+      "routing": true,
+      "gold": [
+        "python-style-rules/comments-and-docstrings"
+      ],
+      "opened": [
+        "python-style-rules/comments-and-docstrings"
+      ],
+      "context_chars": 22299
+    },
+    {
+      "id": "q32",
+      "condition": "bundle:eval/pyguide/bundle-llm",
+      "answer": "No. Test modules don't need module-level docstrings, and `test_` methods in `unittest.TestCase` subclasses don't need method docstrings (nor do those subclasses need class docstrings). A docstring that only repeats the name should be omitted, but one is worth including when it adds information, such as how to run the test, an unusual setup pattern, or an external dependency.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 0.5,
+      "verdict": "correct - It says docstrings are not required for test modules or for `test_` methods in `unittest.TestCase` subclasses, and it also says to omit docstrings that only repeat the name and to include one when it adds information, so it matches the reference and contradicts nothing.",
+      "routing": true,
+      "gold": [
+        "python-style-rules/comments-and-docstrings"
+      ],
+      "opened": [
+        "python-style-rules/comments-and-docstrings"
+      ],
+      "context_chars": 22299
+    },
+    {
+      "id": "q33",
+      "condition": "bundle:eval/pyguide/bundle-llm",
+      "answer": "Start an exception class docstring with a one-line summary of what the exception represents, not the context where it might be raised, for example `\"\"\"No more cheese is available.\"\"\"` rather than `\"\"\"Raised when no more cheese is available.\"\"\"`. Don't repeat unnecessary information, such as saying the class is a class. Document public attributes (excluding properties) in an `Attributes:` section of the class docstring, formatted like a function's `Args:` section, with each attribute name followed by a colon and a description.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - The candidate says the summary should describe what the exception represents rather than when it is raised, and that public attributes (excluding properties) belong in an `Attributes:` section, so it covers both key facts and contradicts nothing.",
+      "routing": true,
+      "gold": [
+        "python-style-rules/comments-and-docstrings"
+      ],
+      "opened": [
+        "python-style-rules/comments-and-docstrings",
+        "python-language-rules/exceptions"
+      ],
+      "context_chars": 26383
+    },
+    {
+      "id": "q34",
+      "condition": "bundle:eval/pyguide/bundle-llm",
+      "answer": "Inline comments should start at least 2 spaces away from the code, using the comment character `#` followed by at least one space before the comment text. For example: `if i & (i-1) == 0:  # True if i is 0 or a power of 2.` The guide also says not to vertically align comments on consecutive lines with extra spaces.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - The candidate states both key facts (at least 2 spaces before `#`, and at least one space after it) and contradicts nothing. The extra example and the note about not vertically aligning comments are consistent with the style guide.",
+      "routing": true,
+      "gold": [
+        "python-style-rules/comments-and-docstrings"
+      ],
+      "opened": [
+        "python-style-rules/comments-and-docstrings",
+        "python-style-rules/whitespace"
+      ],
+      "context_chars": 24640
+    },
+    {
+      "id": "q35",
+      "condition": "bundle:eval/pyguide/bundle-llm",
+      "answer": "Accumulating a string with `+` or `+=` in a loop can lead to quadratic rather than linear running time in some conditions. CPython may optimize common cases, but that is an implementation detail whose conditions are hard to predict and may change. Instead, append each substring to a list and call `''.join` on it after the loop, or write each substring to an `io.StringIO` buffer, both of which have amortized-linear run time.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - It names quadratic running time and recommends appending to a list and using `''.join` (or `io.StringIO`), and nothing it says contradicts the reference.",
+      "routing": true,
+      "gold": [
+        "python-style-rules/strings"
+      ],
+      "opened": [
+        "python-style-rules/strings"
+      ],
+      "context_chars": 16207
+    },
+    {
+      "id": "q36",
+      "condition": "bundle:eval/pyguide/bundle-llm",
+      "answer": "No. For logging functions that expect a pattern string with %-placeholders, the guide says to always pass a string literal (not an f-string) as the first argument, with the pattern parameters as subsequent arguments. This lets some logging implementations collect the unexpanded pattern string as a queryable field, and it avoids rendering a message that no logger is configured to output.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - It says no, states that the first argument must be a string literal rather than an f-string, and passes the pattern parameters as subsequent arguments, which matches the reference; the extra rationale contradicts nothing.",
+      "routing": true,
+      "gold": [
+        "python-style-rules/strings"
+      ],
+      "opened": [
+        "python-style-rules/strings"
+      ],
+      "context_chars": 16207
+    },
+    {
+      "id": "q37",
+      "condition": "bundle:eval/pyguide/bundle-llm",
+      "answer": "The preferred way is the `with` statement, for example `with open(\"hello.txt\") as hello_file:`, which closes the resource automatically when the block ends. For file-like objects that don't support `with`, use `contextlib.closing()`. The guide says not to rely on destructors (`__del__`) for cleanup.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - It names the `with` statement and `contextlib.closing()` for objects that don't support `with`, and it also says not to rely on destructors, so it matches the reference and contradicts nothing.",
+      "routing": true,
+      "gold": [
+        "python-style-rules/files-sockets-and-similar-stateful-resources"
+      ],
+      "opened": [
+        "python-style-rules/files-sockets-and-similar-stateful-resources"
+      ],
+      "context_chars": 12600
+    },
+    {
+      "id": "q38",
+      "condition": "bundle:eval/pyguide/bundle-llm",
+      "answer": "A TODO comment should have the word `TODO` in all caps, followed by a parenthesized link to a resource with context (ideally a bug reference), then a colon, and then an explanatory string. For example: `# TODO(example.com/12345): Investigate cpufreq optimizations.` Avoid naming an individual or team as the context, and avoid the old style `# TODO: example.com/12345 - ...` in new code.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - The candidate states the all-caps `TODO(` format, a parenthesized link with ideally a bug reference, a colon and explanation, and advice to avoid naming individuals or teams, and it contradicts nothing in the reference.",
+      "routing": true,
+      "gold": [
+        "python-style-rules/todo-comments"
+      ],
+      "opened": [
+        "python-style-rules/todo-comments"
+      ],
+      "context_chars": 11439
+    },
+    {
+      "id": "q39",
+      "condition": "bundle:eval/pyguide/bundle-llm",
+      "answer": "Import groups go from most generic to least generic: (1) `__future__` imports, (2) standard library imports, (3) third-party imports, (4) code repository sub-package imports, and (5) the deprecated application-specific imports, which new code should treat like other sub-package imports. Within each group, imports are sorted lexicographically, ignoring case, by each module's full package path (the `path` in `from path import ...`). A blank line between sections is optional.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - It gives the same group order (`__future__`, standard library, third-party, repository sub-package) and the same lexicographic, case-insensitive sort by full package path, with only consistent extra detail about deprecated application-specific imports.",
+      "routing": true,
+      "gold": [
+        "python-style-rules/imports-formatting"
+      ],
+      "opened": [
+        "python-style-rules/imports-formatting"
+      ],
+      "context_chars": 12156
+    },
+    {
+      "id": "q40",
+      "condition": "bundle:eval/pyguide/bundle-llm",
+      "answer": "Yes, it is allowed. The guide exempts `typing` from both rules: imports from `typing` (and `collections.abc`) may share a line, and symbols from `typing` are exempt from the modules-only rule. One caveat is that `Sequence` is shown in the context as coming from `collections.abc`, so the guide's own example would import it with `from collections.abc import Sequence`, though the context doesn't say `typing.Sequence` is forbidden.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 0.6666666666666666,
+      "verdict": "correct - It says yes, names both `typing` and `collections.abc` as exempt, and notes that several symbols may share one line; its caveat about `Sequence` is hedged and does not contradict the reference.",
+      "routing": true,
+      "gold": [
+        "python-language-rules/imports",
+        "python-style-rules/type-annotations"
+      ],
+      "opened": [
+        "python-style-rules/imports-formatting",
+        "python-language-rules/imports"
+      ],
+      "context_chars": 14025
+    },
+    {
+      "id": "q01",
+      "condition": "bundle:eval/pyguide/bundle-verbatim",
+      "answer": "Add a line-level comment on the line that triggers the warning, such as `# WSGI name, so pylint: disable=invalid-name`, using the warning's symbolic name. Use the `pylint: disable` form, not the deprecated `pylint: disable-msg`. If the reason isn't clear from the symbolic name, include an explanation in the comment.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - The candidate names `pylint: disable` as the form to use, identifies `pylint: disable-msg` as deprecated, and adds the line-level comment and explanation advice, so it contradicts nothing in the reference.",
+      "routing": true,
+      "gold": [
+        "python-language-rules/lint"
+      ],
+      "opened": [
+        "python-language-rules/lint"
+      ],
+      "context_chars": 7347
+    },
+    {
+      "id": "q02",
+      "condition": "bundle:eval/pyguide/bundle-verbatim",
+      "answer": "Once a function exceeds about 40 lines, you should think about whether it can be broken up without harming the structure of the program. There is no hard limit, since long functions are sometimes appropriate.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - It states the roughly 40-line threshold and that there is no hard limit, and it contradicts nothing in the reference.",
+      "routing": true,
+      "gold": [
+        "python-style-rules/function-length"
+      ],
+      "opened": [
+        "python-style-rules/function-length"
+      ],
+      "context_chars": 5993
+    },
+    {
+      "id": "q03",
+      "condition": "bundle:eval/pyguide/bundle-verbatim",
+      "answer": "Yes, `import numpy as np` is allowed, because the guide permits `import y as z` only when `z` is a standard abbreviation, and `np` is its example. For `from x import y as z`, you may rename when two modules named `y` are imported, `y` conflicts with a top-level name in the current module or with a common public API parameter name (e.g., `features`), `y` is inconveniently long, or `y` is too generic in your code's context (e.g., `from storage.file_system import options as fs_options`).",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - It says `import numpy as np` is allowed because `import y as z` requires `z` to be a standard abbreviation, and its account of when `from x import y as z` may rename matches the reference without contradicting it.",
+      "routing": true,
+      "gold": [
+        "python-language-rules/imports"
+      ],
+      "opened": [
+        "python-language-rules/imports",
+        "python-language-rules/packages",
+        "python-style-rules/imports-formatting"
+      ],
+      "context_chars": 11428
+    },
+    {
+      "id": "q04",
+      "condition": "bundle:eval/pyguide/bundle-verbatim",
+      "answer": "No. The context says not to use relative names in imports, and that even if the module is in the same package, you should use the full package name. This helps prevent unintentionally importing a package twice.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - The candidate says no, states that the full package name should be used even within the same package, and gives the same reason as the reference (avoiding importing a package twice), with no contradictions.",
+      "routing": true,
+      "gold": [
+        "python-language-rules/imports"
+      ],
+      "opened": [
+        "python-language-rules/packages",
+        "python-language-rules/imports",
+        "python-style-rules/imports-formatting"
+      ],
+      "context_chars": 11428
+    },
+    {
+      "id": "q05",
+      "condition": "bundle:eval/pyguide/bundle-verbatim",
+      "answer": "No. The guide says not to use `assert` in place of conditionals or to validate preconditions, because asserts aren't guaranteed to be evaluated and must not be critical to the application logic. Instead, raise an exception such as `ValueError` for violated preconditions like invalid function arguments. (In pytest-based tests, `assert` is fine and expected.)",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - It says not to use `assert` for validating arguments, recommends raising `ValueError`, and notes that `assert` is fine in pytest tests, so it covers both key facts and contradicts nothing.",
+      "routing": true,
+      "gold": [
+        "python-language-rules/exceptions"
+      ],
+      "opened": [
+        "python-language-rules/exceptions"
+      ],
+      "context_chars": 9427
+    },
+    {
+      "id": "q06",
+      "condition": "bundle:eval/pyguide/bundle-verbatim",
+      "answer": "It is acceptable only in two cases: when you are re-raising the exception, or when you are creating an isolation point in the program where exceptions are recorded and suppressed instead of propagated. An example of the second case is guarding the outermost block of a thread so it doesn't crash. Otherwise, avoid it, because a bare `except:` catches everything, including misspelled names, `sys.exit()` calls, and Ctrl+C interrupts.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - It names both key facts, re-raising and creating an isolation point where exceptions are recorded and suppressed, and its thread-guarding example matches the reference. The extra note about what a bare `except:` catches doesn't contradict the reference.",
+      "routing": true,
+      "gold": [
+        "python-language-rules/exceptions"
+      ],
+      "opened": [
+        "python-language-rules/exceptions"
+      ],
+      "context_chars": 9427
+    },
+    {
+      "id": "q07",
+      "condition": "bundle:eval/pyguide/bundle-verbatim",
+      "answer": "Your custom exception must inherit from an existing exception class, and its name should end in `Error` without introducing repetition (e.g., avoid `foo.FooError`). Exception names also use CapWords, as in the naming table.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - The candidate states that the class must inherit from an existing exception class and that its name should end in `Error` without repetition like `foo.FooError`, and its added CapWords note contradicts nothing in the reference.",
+      "routing": true,
+      "gold": [
+        "python-language-rules/exceptions"
+      ],
+      "opened": [
+        "python-language-rules/exceptions",
+        "python-style-rules/naming"
+      ],
+      "context_chars": 16327
+    },
+    {
+      "id": "q08",
+      "condition": "bundle:eval/pyguide/bundle-verbatim",
+      "answer": "The guide says to avoid mutable global state, but if it is truly warranted, declare it at the module level or as a class attribute and make it internal by prepending `_` to the name. Any external access should go through public functions or class methods. You must also explain the design reasons in a comment, or in a doc linked from a comment.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - The candidate covers both key facts (making the global internal with a leading `_`, and explaining the design reasons in a comment), and it matches the reference on avoiding mutable global state, module-level or class-attribute declaration, and access through public functions or class methods. Its addition of \"or in a doc linked from a comment\" does not contradict the reference.",
+      "routing": true,
+      "gold": [
+        "python-language-rules/mutable-global-state"
+      ],
+      "opened": [
+        "python-language-rules/mutable-global-state",
+        "python-style-rules/naming"
+      ],
+      "context_chars": 13535
+    },
+    {
+      "id": "q09",
+      "condition": "bundle:eval/pyguide/bundle-verbatim",
+      "answer": "No. According to the guide, comprehensions are allowed, but multiple `for` clauses or filter expressions are not permitted. For example, `[(x, y) for x in range(10) for y in range(5) if x * y > 10]` is marked as bad, and the guide suggests using regular nested loops instead.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - The candidate says \"No,\" states that multiple `for` clauses and filter expressions are not permitted, and contradicts nothing in the reference. Its example and its suggestion to use nested loops are consistent with the reference's readability point.",
+      "routing": true,
+      "gold": [
+        "python-language-rules/comprehensions-generator-expressions"
+      ],
+      "opened": [
+        "python-language-rules/comprehensions-generator-expressions"
+      ],
+      "context_chars": 6908
+    },
+    {
+      "id": "q10",
+      "condition": "bundle:eval/pyguide/bundle-verbatim",
+      "answer": "No, the guide marks `def foo(a, b=[])` as a \"No\" example because mutable objects must not be used as default values. Default arguments are evaluated once at module load time, so if the function modifies the list, the default itself changes. Instead, use `def foo(a, b=None):` and set `b = []` inside the function when `b is None`.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - It states that mutable objects must not be used as default values and recommends defaulting to `None` and creating the list inside the function. It omits the empty-tuple aside, but that is not a required key fact, and nothing it says contradicts the reference.",
+      "routing": true,
+      "gold": [
+        "python-language-rules/default-argument-values"
+      ],
+      "opened": [
+        "python-language-rules/default-argument-values",
+        "python-language-rules/mutable-global-state",
+        "python-language-rules/true-false-evaluations"
+      ],
+      "context_chars": 10989
+    },
+    {
+      "id": "q11",
+      "condition": "bundle:eval/pyguide/bundle-verbatim",
+      "answer": "No. The guide says that using a property just to get and set an internal attribute isn't allowed, because no computation occurs and the property is unnecessary. In that case you should make the attribute public instead, and reserve properties for controlling access or calculating trivially derived values.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - It says no and advises making the attribute public, matching the key fact, and its extra note about reserving properties for access control or derived values does not contradict the reference.",
+      "routing": true,
+      "gold": [
+        "python-language-rules/properties"
+      ],
+      "opened": [
+        "python-language-rules/properties",
+        "python-style-rules/getters-and-setters"
+      ],
+      "context_chars": 8275
+    },
+    {
+      "id": "q12",
+      "condition": "bundle:eval/pyguide/bundle-verbatim",
+      "answer": "Use `if x is None:` (or `is not None`) rather than relying on implicit falsiness, because the value passed in might itself be false in a boolean context, such as `0` or `[]`. For example, write `def f(x=None): if x is None: x = []`, and avoid `x = x or []`.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - The candidate recommends `is None` / `is not None` and explains that the value may be falsy in a boolean context, which matches the reference and contradicts nothing.",
+      "routing": true,
+      "gold": [
+        "python-language-rules/true-false-evaluations"
+      ],
+      "opened": [
+        "python-language-rules/true-false-evaluations",
+        "python-language-rules/default-argument-values",
+        "python-language-rules/type-annotated-code"
+      ],
+      "context_chars": 11194
+    },
+    {
+      "id": "q13",
+      "condition": "bundle:eval/pyguide/bundle-verbatim",
+      "answer": "Single-character names are allowed only in specific cases: counters or iterators (e.g. `i`, `j`, `k`, `v`), `e` as an exception identifier in `try/except`, `f` as a file handle in `with` statements, and private unconstrained type variables (e.g. `_T`, `_P`). They are also allowed when they match established notation in a reference paper or algorithm. Even then, descriptiveness should be proportional to the name's scope, so avoid overusing them.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - It covers all the key facts (counters/iterators, `e` for exceptions, `f` for file handles) and the other reference items, and the added note about proportional descriptiveness contradicts nothing.",
+      "routing": true,
+      "gold": [
+        "python-style-rules/naming"
+      ],
+      "opened": [
+        "python-style-rules/naming"
+      ],
+      "context_chars": 11869
+    },
+    {
+      "id": "q14",
+      "condition": "bundle:eval/pyguide/bundle-verbatim",
+      "answer": "Use `staticmethod` only when you're forced to in order to integrate with an API defined in an existing library; otherwise, write a module-level function instead. Use `classmethod` only when writing a named constructor, or a class-specific routine that modifies necessary global state such as a process-wide cache.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - It includes both key facts (module-level function instead of staticmethod, and classmethod for named constructors) and contradicts nothing in the reference, only adding a harmless example of a process-wide cache.",
+      "routing": true,
+      "gold": [
+        "python-language-rules/function-and-method-decorators"
+      ],
+      "opened": [
+        "python-language-rules/function-and-method-decorators",
+        "python-language-rules/power-features",
+        "python-style-rules/naming"
+      ],
+      "context_chars": 15477
+    },
+    {
+      "id": "q15",
+      "condition": "bundle:eval/pyguide/bundle-verbatim",
+      "answer": "The preferred way to communicate data between threads is the `queue` module's `Queue` data type. If that isn't suitable, use the `threading` module and its locking primitives, preferring condition variables (`threading.Condition`) over lower-level locks.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - It names `queue.Queue` as the preferred method and `threading.Condition` over lower-level locks as the fallback, covering both key facts and contradicting nothing (it omits only the non-essential note about built-in type atomicity).",
+      "routing": true,
+      "gold": [
+        "python-language-rules/threading"
+      ],
+      "opened": [
+        "python-language-rules/threading"
+      ],
+      "context_chars": 5750
+    },
+    {
+      "id": "q16",
+      "condition": "bundle:eval/pyguide/bundle-verbatim",
+      "answer": "Dashes are not allowed in module, package, or file names, so `my-tool.py` violates the guide. Filenames must have a `.py` extension and no dashes, which keeps them importable and unit-testable. The guide suggests `lower_with_under.py` (e.g., `my_tool.py`), and if you want an executable available without the extension, use a symbolic link or a simple bash wrapper containing `exec \"$0.py\" \"$@\"`.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - It says dashes are not allowed and that filenames need a `.py` extension, matching the key facts. It also gives the importability/testability rationale and the symlink or bash wrapper option, and contradicts nothing in the reference.",
+      "routing": true,
+      "gold": [
+        "python-style-rules/naming"
+      ],
+      "opened": [
+        "python-style-rules/naming",
+        "python-style-rules/main"
+      ],
+      "context_chars": 12911
+    },
+    {
+      "id": "q17",
+      "condition": "bundle:eval/pyguide/bundle-verbatim",
+      "answer": "An executable script should put its main functionality in a `main()` function and guard the call with `if __name__ == '__main__':`, so the code doesn't run when the module is imported (e.g., by `pydoc` or unit tests). If you use absl, call `app.run(main)` with `main(argv)`; otherwise just call `main()`. Also, avoid running anything else at the top level that shouldn't execute on import.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - The candidate states both key facts (a `main()` function and the `if __name__ == '__main__':` guard), adds the absl `app.run(main)` detail, and contradicts nothing in the reference.",
+      "routing": true,
+      "gold": [
+        "python-style-rules/main"
+      ],
+      "opened": [
+        "python-style-rules/main",
+        "python-style-rules/shebang-line"
+      ],
+      "context_chars": 6537
+    },
+    {
+      "id": "q18",
+      "condition": "bundle:eval/pyguide/bundle-verbatim",
+      "answer": "No, you aren't required to annotate every function in a module. At a minimum, annotate your public APIs, and use judgment to balance safety and clarity against flexibility. Also annotate code that is prone to type-related errors, code that is hard to understand, and code that has become stable from a types perspective.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - It states that not every function must be annotated and that public APIs are the minimum to annotate, which is the key fact, and the extra guidance on error-prone, hard-to-understand and stable code does not contradict the reference.",
+      "routing": true,
+      "gold": [
+        "python-language-rules/type-annotated-code",
+        "python-style-rules/type-annotations"
+      ],
+      "opened": [
+        "python-style-rules/type-annotations",
+        "python-language-rules/type-annotated-code"
+      ],
+      "context_chars": 22694
+    },
+    {
+      "id": "q19",
+      "condition": "bundle:eval/pyguide/bundle-verbatim",
+      "answer": "The maximum line length is 80 characters. Exceptions are long import statements, URLs, pathnames, or long flags in comments, long module-level string constants without whitespace (such as URLs or pathnames), and Pylint disable comments. Lines that still exceed 80 characters after Black or Pyink formatting are also allowed to run over.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - It gives 80 characters and lists the long import, URL, pathname and flag, string-constant and pylint-disable exceptions, and its extra Black/Pyink note does not contradict the reference.",
+      "routing": true,
+      "gold": [
+        "python-style-rules/line-length"
+      ],
+      "opened": [
+        "python-style-rules/line-length"
+      ],
+      "context_chars": 9249
+    },
+    {
+      "id": "q20",
+      "condition": "bundle:eval/pyguide/bundle-verbatim",
+      "answer": "No. The guide says not to use a backslash for explicit line continuation and to use Python's implicit line joining inside parentheses, brackets, and braces instead, adding an extra pair of parentheses around an expression if needed. This doesn't prohibit backslash-escaped newlines within strings.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - The candidate says no to backslash continuation, recommends implicit line joining inside parentheses, brackets, and braces with an extra pair of parentheses if needed, and notes that backslash-escaped newlines within strings are still allowed, so it covers both key facts and contradicts nothing.",
+      "routing": true,
+      "gold": [
+        "python-style-rules/line-length"
+      ],
+      "opened": [
+        "python-style-rules/line-length",
+        "python-style-rules/parentheses",
+        "python-style-rules/statements"
+      ],
+      "context_chars": 10832
+    },
+    {
+      "id": "q21",
+      "condition": "bundle:eval/pyguide/bundle-verbatim",
+      "answer": "Code blocks should be indented with 4 spaces. Tabs should never be used.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - It states the 4-space indentation and that tabs should never be used, matching both key facts and contradicting nothing in the reference (the continuation-line detail is not listed as a required key fact).",
+      "routing": true,
+      "gold": [
+        "python-style-rules/indentation"
+      ],
+      "opened": [
+        "python-style-rules/indentation",
+        "python-style-rules/whitespace"
+      ],
+      "context_chars": 10552
+    },
+    {
+      "id": "q22",
+      "condition": "bundle:eval/pyguide/bundle-verbatim",
+      "answer": "Prefer breaking between parameters, not between a name and its type, and if everything fits on one line, keep it there. Otherwise, put each parameter and the return type on its own line, indented by 4, with the closing parenthesis aligned with `def`. A trailing comma after the last parameter ensures the return type gets its own line, e.g. `def my_method(\\n    self,\\n    first_var: int,\\n) -> int:`. Putting the return type on the last parameter's line is \"okay\", but aligning the closing parenthesis with the opening one is discouraged.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - It says to put each parameter on its own line and to add a trailing comma after the last parameter so the return type gets its own line, which covers both key facts. It also agrees with the reference on 4-space indentation, aligning the closing parenthesis with `def`, and breaking between parameters rather than between a name and its annotation. Its extra remarks about alternatives do not contradict the reference.",
+      "routing": true,
+      "gold": [
+        "python-style-rules/type-annotations"
+      ],
+      "opened": [
+        "python-style-rules/type-annotations",
+        "python-style-rules/line-length",
+        "python-style-rules/indentation"
+      ],
+      "context_chars": 27984
+    },
+    {
+      "id": "q23",
+      "condition": "bundle:eval/pyguide/bundle-verbatim",
+      "answer": "Two blank lines go between top-level definitions, whether they are functions or classes. One blank line goes between method definitions, and also between a class docstring and the first method.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - It states two blank lines between top-level definitions and one between methods (including between a class docstring and the first method), matching the key facts and contradicting nothing; omitting the \"none after a def line\" detail is not a required key fact.",
+      "routing": true,
+      "gold": [
+        "python-style-rules/blank-lines"
+      ],
+      "opened": [
+        "python-style-rules/blank-lines"
+      ],
+      "context_chars": 5633
+    },
+    {
+      "id": "q24",
+      "condition": "bundle:eval/pyguide/bundle-verbatim",
+      "answer": "Don't put spaces around `=` when the parameter has no type annotation, as in `def complex(real, imag=0.0)`. When a type annotation is present, do use spaces around the `=`, as in `def complex(real, imag: float = 0.0)`. Both `imag = 0.0` and `imag: float=0.0` are incorrect.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - It says to omit spaces around `=` for unannotated defaults and to use spaces when a type annotation is present, which matches the reference and contradicts nothing.",
+      "routing": true,
+      "gold": [
+        "python-style-rules/type-annotations",
+        "python-style-rules/whitespace"
+      ],
+      "opened": [
+        "python-style-rules/whitespace",
+        "python-style-rules/type-annotations",
+        "python-language-rules/default-argument-values"
+      ],
+      "context_chars": 25451
+    },
+    {
+      "id": "q25",
+      "condition": "bundle:eval/pyguide/bundle-verbatim",
+      "answer": "No. Most `.py` files don't need a shebang line, only the main file of a program, which is the one meant to be executed directly. That file should start with `#!/usr/bin/env python3` (to support virtualenvs) or `#!/usr/bin/python3`, per PEP-394.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - It says no, only the main executable file needs a shebang, and it gives `#!/usr/bin/env python3` (for virtualenvs) or `#!/usr/bin/python3`. The added PEP-394 reference contradicts nothing in the reference answer.",
+      "routing": true,
+      "gold": [
+        "python-style-rules/shebang-line"
+      ],
+      "opened": [
+        "python-style-rules/shebang-line"
+      ],
+      "context_chars": 5495
+    },
+    {
+      "id": "q26",
+      "condition": "bundle:eval/pyguide/bundle-verbatim",
+      "answer": "A docstring should begin with a summary line that is one physical line of no more than 80 characters, ending in a period, question mark, or exclamation point. If more follows, the summary must be followed by a blank line, and the rest of the docstring starts at the same cursor position as the first quote. The docstring should also use the three-double-quote `\"\"\"` format.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - The candidate states the 80-character limit and the ending punctuation (period, question mark, or exclamation point), plus the blank line and triple double quotes. The extra detail about the rest of the docstring aligning with the first quote matches Google style and does not contradict the reference.",
+      "routing": true,
+      "gold": [
+        "python-style-rules/comments-and-docstrings"
+      ],
+      "opened": [
+        "python-style-rules/comments-and-docstrings"
+      ],
+      "context_chars": 20158
+    },
+    {
+      "id": "q27",
+      "condition": "bundle:eval/pyguide/bundle-verbatim",
+      "answer": "Every file should contain license boilerplate suited to the project's license (e.g., Apache 2.0, BSD, LGPL, GPL). Files should also start with a module docstring, with a one-line summary ending in a period, followed by a blank line and a description of the module's contents and usage. Test modules don't require a module docstring, and a `#!` shebang line is needed only on the main, directly executed file.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - It states both key facts, license boilerplate suited to the project's license and a module docstring describing the module's contents and usage. The extra details about test modules and shebang lines don't contradict the reference.",
+      "routing": true,
+      "gold": [
+        "python-style-rules/comments-and-docstrings"
+      ],
+      "opened": [
+        "python-style-rules/comments-and-docstrings",
+        "python-style-rules/shebang-line",
+        "python-language-rules/modern-python-from-future-imports"
+      ],
+      "context_chars": 22781
+    },
+    {
+      "id": "q28",
+      "condition": "bundle:eval/pyguide/bundle-verbatim",
+      "answer": "A docstring is mandatory for every function (method, function, generator, or property) that is part of the public API, is of nontrivial size, or has non-obvious logic. Overriding methods decorated with `@override` are exempt unless they materially refine the base method's contract or need additional details documented.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - It includes all three key facts (public API, nontrivial size, non-obvious logic) and its added exemption for `@override` methods does not contradict the reference.",
+      "routing": true,
+      "gold": [
+        "python-style-rules/comments-and-docstrings"
+      ],
+      "opened": [
+        "python-style-rules/comments-and-docstrings"
+      ],
+      "context_chars": 20158
+    },
+    {
+      "id": "q29",
+      "condition": "bundle:eval/pyguide/bundle-verbatim",
+      "answer": "Use a `Yields:` section in the docstring instead of `Returns:`. It should document the object returned by `next()`, not the generator object that the call evaluates to. You may omit it if the docstring starts with \"Yield\" or \"Yields\" and that opening sentence fully describes what is yielded.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - It says to use a `Yields:` section instead of `Returns:` and to document the object returned by `next()` rather than the generator object, which matches the reference; the extra note about omitting the section does not contradict it.",
+      "routing": true,
+      "gold": [
+        "python-language-rules/generators",
+        "python-style-rules/comments-and-docstrings"
+      ],
+      "opened": [
+        "python-style-rules/comments-and-docstrings",
+        "python-language-rules/generators"
+      ],
+      "context_chars": 21206
+    },
+    {
+      "id": "q30",
+      "condition": "bundle:eval/pyguide/bundle-verbatim",
+      "answer": "No. The guide says not to document exceptions that are raised when the API specified in the docstring is violated, because doing so would make the behavior under misuse part of the API. Its example leaves the `ValueError` for an invalid `minimum` out of the `Raises:` section and lists only the `ConnectionError`.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - The candidate says no, states that exceptions raised when the documented API is violated should not be listed in Raises because that would make misuse behavior part of the API, and it contradicts nothing in the reference.",
+      "routing": true,
+      "gold": [
+        "python-language-rules/exceptions",
+        "python-style-rules/comments-and-docstrings"
+      ],
+      "opened": [
+        "python-style-rules/comments-and-docstrings",
+        "python-language-rules/exceptions"
+      ],
+      "context_chars": 24616
+    },
+    {
+      "id": "q31",
+      "condition": "bundle:eval/pyguide/bundle-verbatim",
+      "answer": "Not if it is explicitly decorated with `@override`. A docstring is still required, however, if the overriding method materially refines the base method's contract or needs to document details such as additional side effects, and in that case it must cover at least those differences. Without the `@override` decorator, a docstring is required, and a trivial docstring like `\"\"\"See base class.\"\"\"` on an `@override` method is discouraged.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - The candidate states the key fact that `@override` removes the docstring requirement. It also covers the refinement and side-effect exception and the requirement when `@override` is absent, and it contradicts nothing in the reference.",
+      "routing": true,
+      "gold": [
+        "python-style-rules/comments-and-docstrings"
+      ],
+      "opened": [
+        "python-style-rules/comments-and-docstrings"
+      ],
+      "context_chars": 20158
+    },
+    {
+      "id": "q32",
+      "condition": "bundle:eval/pyguide/bundle-verbatim",
+      "answer": "No. Test modules don't need module-level docstrings, and `test_` methods in `unittest.TestCase` subclasses don't need method docstrings (nor do the `TestCase` subclasses need class docstrings). A docstring that only repeats the class or method name should be omitted, though one is worth including when it adds information, such as how to run the test or an unusual setup or external dependency.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 0.5,
+      "verdict": "correct - It says test modules and `test_` methods in `unittest.TestCase` subclasses don't need docstrings (so \"not require\" and \"TestCase\" are both covered), and it agrees with the reference that docstrings should be omitted when they only repeat the name and included when they add information.",
+      "routing": true,
+      "gold": [
+        "python-style-rules/comments-and-docstrings"
+      ],
+      "opened": [
+        "python-style-rules/comments-and-docstrings",
+        "python-style-rules/naming",
+        "python-style-rules/main"
+      ],
+      "context_chars": 28100
+    },
+    {
+      "id": "q33",
+      "condition": "bundle:eval/pyguide/bundle-verbatim",
+      "answer": "A custom exception's docstring should begin with a one-line summary of what the exception represents, not the context where it might occur. For example, use `\"\"\"No more cheese is available.\"\"\"` rather than `\"\"\"Raised when no more cheese is available.\"\"\"`, and don't say that it's a class. Document public attributes (excluding properties) in an `Attributes:` section of the class docstring, formatted like a function's `Args:` section, with each attribute name followed by a colon and a description.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - The candidate says the summary should describe what the exception represents rather than when it is raised, and it says public attributes (excluding properties) go in an `Attributes:` section, so it covers both key facts and contradicts nothing.",
+      "routing": true,
+      "gold": [
+        "python-style-rules/comments-and-docstrings"
+      ],
+      "opened": [
+        "python-style-rules/comments-and-docstrings",
+        "python-language-rules/exceptions"
+      ],
+      "context_chars": 24616
+    },
+    {
+      "id": "q34",
+      "condition": "bundle:eval/pyguide/bundle-verbatim",
+      "answer": "Inline comments should start at least 2 spaces away from the code, using the `#` comment character. The `#` should then be followed by at least one space before the comment text. For example: `if i & (i-1) == 0:  # True if i is 0 or a power of 2.`",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - The candidate states at least 2 spaces between the code and `#`, and at least one space after `#` before the comment text, and it contradicts nothing in the reference.",
+      "routing": true,
+      "gold": [
+        "python-style-rules/comments-and-docstrings"
+      ],
+      "opened": [
+        "python-style-rules/comments-and-docstrings",
+        "python-style-rules/whitespace"
+      ],
+      "context_chars": 22860
+    },
+    {
+      "id": "q35",
+      "condition": "bundle:eval/pyguide/bundle-verbatim",
+      "answer": "Accumulating a string with `+` or `+=` in a loop can lead to quadratic rather than linear running time. CPython may optimize this in some cases, but that is an implementation detail, and the conditions under which it applies are hard to predict and may change. Instead, append each substring to a list and call `''.join` on the list after the loop, or write each substring to an `io.StringIO` buffer, since both have amortized-linear run time.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - It states the quadratic running time problem and recommends `''.join` on a list (or `io.StringIO`), matching the reference, and the CPython optimization caveat does not contradict it.",
+      "routing": true,
+      "gold": [
+        "python-style-rules/strings"
+      ],
+      "opened": [
+        "python-style-rules/strings"
+      ],
+      "context_chars": 12009
+    },
+    {
+      "id": "q36",
+      "condition": "bundle:eval/pyguide/bundle-verbatim",
+      "answer": "No. For logging functions that expect a pattern string with %-placeholders, the guide says to always pass a string literal (not an f-string) as the first argument, with the pattern parameters as subsequent arguments. This keeps the unexpanded pattern available as a queryable field in some logging implementations, and it avoids rendering a message that no logger is configured to output.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - The candidate says no, states that a string literal pattern (not an f-string) must be passed first with the parameters as later arguments, and adds rationale that doesn't contradict the reference.",
+      "routing": true,
+      "gold": [
+        "python-style-rules/strings"
+      ],
+      "opened": [
+        "python-style-rules/strings",
+        "python-style-rules/comments-and-docstrings"
+      ],
+      "context_chars": 27198
+    },
+    {
+      "id": "q37",
+      "condition": "bundle:eval/pyguide/bundle-verbatim",
+      "answer": "The preferred way is to manage them with the `with` statement, for example `with open(\"hello.txt\") as hello_file:`. For file-like objects that don't support `with`, use `contextlib.closing()`. In rare cases where context-based management is infeasible, the code documentation must clearly explain how the resource's lifetime is managed.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - It names both the `with` statement and `contextlib.closing()` for objects without `with` support, and its extra note about documenting lifetime management in rare cases contradicts nothing in the reference.",
+      "routing": true,
+      "gold": [
+        "python-style-rules/files-sockets-and-similar-stateful-resources"
+      ],
+      "opened": [
+        "python-style-rules/files-sockets-and-similar-stateful-resources"
+      ],
+      "context_chars": 8059
+    },
+    {
+      "id": "q38",
+      "condition": "bundle:eval/pyguide/bundle-verbatim",
+      "answer": "A TODO comment should begin with `TODO` in all caps, followed by a parenthesized link to a resource with context (ideally a bug reference), then a colon and an explanatory string, for example `# TODO(example.com/12345): Investigate cpufreq optimizations.` Avoid naming an individual or team as the context, and don't use the old style `# TODO: example.com/12345 - ...` in new code.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - The candidate states the all-caps `TODO(` format with a parenthesized link, ideally a bug reference, followed by a colon and explanation, and says not to name an individual or team, which matches the reference and contradicts nothing.",
+      "routing": true,
+      "gold": [
+        "python-style-rules/todo-comments"
+      ],
+      "opened": [
+        "python-style-rules/todo-comments"
+      ],
+      "context_chars": 6363
+    },
+    {
+      "id": "q39",
+      "condition": "bundle:eval/pyguide/bundle-verbatim",
+      "answer": "Import groups go from most generic to least generic: (1) `__future__` imports, (2) standard library, (3) third-party modules or packages, (4) code repository sub-package imports, and (5) deprecated application-specific imports from the same top-level sub-package, which new code should simply treat as ordinary sub-package imports. Within each group, imports are sorted lexicographically, ignoring case, by each module's full package path (the `path` in `from path import ...`), and a blank line between groups is optional.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - It gives the same order (`__future__`, standard library, third-party, repository sub-package) and the same within-group rule (lexicographic, ignoring case, by full package path); the added fifth deprecated group and the note on blank lines do not contradict the reference.",
+      "routing": true,
+      "gold": [
+        "python-style-rules/imports-formatting"
+      ],
+      "opened": [
+        "python-style-rules/imports-formatting",
+        "python-language-rules/imports",
+        "python-language-rules/packages"
+      ],
+      "context_chars": 11428
+    },
+    {
+      "id": "q40",
+      "condition": "bundle:eval/pyguide/bundle-verbatim",
+      "answer": "Yes, it's allowed. Symbols from `typing` and `collections.abc` (and `typing_extensions`) are exempt from the \"import modules only\" rule, and you may import multiple symbols from them on one line. One caveat: `Sequence` belongs in `collections.abc`, so the guide's own examples would write `from collections.abc import Sequence` and `from typing import Any`.",
+      "grade": "correct",
+      "judge": 1.0,
+      "terms": 1.0,
+      "verdict": "correct - The candidate says the import is allowed, names the `typing` and `collections.abc` exemptions, and confirms several symbols may share one line. Its note that `Sequence` is better imported from `collections.abc` is a style suggestion and does not contradict the reference.",
+      "routing": true,
+      "gold": [
+        "python-language-rules/imports",
+        "python-style-rules/type-annotations"
+      ],
+      "opened": [
+        "python-style-rules/imports-formatting",
+        "python-language-rules/imports",
+        "python-style-rules/type-annotations"
+      ],
+      "context_chars": 25629
+    }
+  ]
+}

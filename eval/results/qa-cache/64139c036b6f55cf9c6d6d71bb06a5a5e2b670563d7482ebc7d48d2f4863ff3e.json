@@ -1,0 +1,1 @@
+{"model": "anthropic/claude-sonnet-5-5", "reply": "No spaces around `=` when the parameter has no type annotation (e.g., `imag=0.0`), but do use spaces around `=` when a type annotation is present (e.g., `imag: float = 0.0`). The same rule applies to keyword arguments at call sites, which never get spaces around `=`. Writing `imag = 0.0` or `imag: float=0.0` is incorrect."}

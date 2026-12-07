@@ -1,0 +1,1 @@
+{"model": "anthropic/claude-sonnet-5-5", "reply": "correct - It states both key facts (use a module-level function instead of `staticmethod`, and use `classmethod` for named constructors) and contradicts nothing in the reference. The \"process-wide cache\" example only illustrates the global-state case."}

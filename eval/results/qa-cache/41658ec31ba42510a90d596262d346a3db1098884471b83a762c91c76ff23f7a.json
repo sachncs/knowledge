@@ -1,0 +1,1 @@
+{"model": "anthropic/claude-sonnet-5-5", "reply": "correct - The candidate states both key facts (at least 2 spaces before `#`, and at least one space after it) and contradicts nothing. The extra example and the note about not vertically aligning comments are consistent with the style guide."}

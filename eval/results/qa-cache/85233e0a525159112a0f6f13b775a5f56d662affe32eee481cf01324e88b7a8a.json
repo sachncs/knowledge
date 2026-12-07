@@ -1,0 +1,1 @@
+{"model": "anthropic/claude-sonnet-5-5", "reply": "Use an explicit identity check: `if foo is None:` (or `is not None`). Don't rely on implicit falsiness, because the value passed in might itself be false in a boolean context (such as `0` or `[]`). For example, write `def f(x=None): if x is None: x = []` rather than `x = x or []`."}

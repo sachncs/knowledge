@@ -1,0 +1,1 @@
+{"model": "anthropic/claude-sonnet-5-5", "reply": "correct - It gives the same group order (`__future__`, standard library, third-party, repository sub-package) and the same lexicographic, case-insensitive sort by full package path, with only consistent extra detail about deprecated application-specific imports."}

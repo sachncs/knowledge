@@ -1,0 +1,1 @@
+{"model": "anthropic/claude-sonnet-5-5", "reply": "correct - It says to use a `Yields:` section instead of `Returns:` and to document the object returned by `next()` rather than the generator object, which matches the reference; the extra note about omitting the section does not contradict it."}

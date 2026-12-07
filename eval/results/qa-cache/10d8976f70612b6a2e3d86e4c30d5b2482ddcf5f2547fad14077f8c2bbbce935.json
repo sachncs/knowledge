@@ -1,0 +1,1 @@
+{"model": "anthropic/claude-sonnet-5-5", "reply": "correct - It states both key facts (each parameter on its own line, trailing comma after the last parameter) and agrees with the reference on the hanging indent, closing parenthesis alignment, and breaking between parameters; the extra advice on type aliases and breaking after the colon does not contradict it."}

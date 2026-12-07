@@ -1,0 +1,1 @@
+{"model": "anthropic/claude-sonnet-5-5", "reply": "correct - The candidate says No, mentions the \"Raises:\" section, and says exceptions raised when the API is violated should not be documented because that would make misuse behavior part of the API. This matches both key facts (raises, violated) and contradicts nothing in the reference."}

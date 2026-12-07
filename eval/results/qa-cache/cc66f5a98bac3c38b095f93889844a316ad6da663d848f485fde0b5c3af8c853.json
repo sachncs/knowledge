@@ -1,0 +1,1 @@
+{"model": "anthropic/claude-sonnet-5-5", "reply": "There is no hard limit on function length. However, if a function exceeds about 40 lines, you should think about whether it can be broken up without harming the program's structure. The guide prefers small, focused functions, since long ones are harder to read and modify safely."}

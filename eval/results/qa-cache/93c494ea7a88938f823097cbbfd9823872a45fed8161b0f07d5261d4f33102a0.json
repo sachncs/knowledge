@@ -1,0 +1,1 @@
+{"model": "anthropic/claude-sonnet-5-5", "reply": "Add a line-level comment on that line using `pylint: disable=<symbolic-name>`, for example `def do_PUT(self):  # WSGI name, so pylint: disable=invalid-name`. Prefer `pylint: disable` over the deprecated older form `pylint: disable-msg`. If the reason isn't clear from the symbolic name, add an explanation in the comment."}

@@ -1,0 +1,1 @@
+{"model": "anthropic/claude-sonnet-5-5", "reply": "correct - The candidate says not to use mutable defaults, recommends `b=None` with `b = []` created inside the function, and contradicts nothing in the reference. It omits the empty-tuple remark, which is not a required key fact."}

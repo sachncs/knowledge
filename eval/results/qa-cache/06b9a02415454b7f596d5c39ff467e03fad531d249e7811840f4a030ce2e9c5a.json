@@ -1,0 +1,1 @@
+{"model": "anthropic/claude-sonnet-5-5", "reply": "correct - It says no, states that the first argument must be a string literal rather than an f-string, and passes the pattern parameters as subsequent arguments, which matches the reference; the extra rationale contradicts nothing."}

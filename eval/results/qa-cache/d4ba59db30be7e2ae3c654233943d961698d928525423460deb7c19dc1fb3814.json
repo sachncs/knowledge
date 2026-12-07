@@ -1,0 +1,1 @@
+{"model": "anthropic/claude-sonnet-5-5", "reply": "No. Most `.py` files don't need a `#!` line, only a file meant to be executed directly (such as the main file of a program) does. For that file, use either `#!/usr/bin/env python3` (which supports virtualenvs) or `#!/usr/bin/python3`, per PEP-394."}

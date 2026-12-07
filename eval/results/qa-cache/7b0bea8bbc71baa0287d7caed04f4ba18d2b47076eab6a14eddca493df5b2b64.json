@@ -1,0 +1,1 @@
+{"model": "anthropic/claude-sonnet-5-5", "reply": "No. The guide says not to document exceptions that are raised when the API specified in the docstring is violated, because doing so would make the behavior under misuse part of the API. Its example leaves the `ValueError` for an invalid `minimum` out of the `Raises:` section and lists only the `ConnectionError`."}

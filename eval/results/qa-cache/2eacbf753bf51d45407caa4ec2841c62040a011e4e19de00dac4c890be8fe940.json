@@ -1,0 +1,1 @@
+{"model": "anthropic/claude-sonnet-5-5", "reply": "correct - It says only the main, directly executed file needs a shebang, and it gives `#!/usr/bin/env python3` (or `#!/usr/bin/python3`), which matches the reference and the key fact without contradicting anything."}

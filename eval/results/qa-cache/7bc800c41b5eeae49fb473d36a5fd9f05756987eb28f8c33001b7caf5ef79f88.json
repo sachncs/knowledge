@@ -1,0 +1,1 @@
+{"model": "anthropic/claude-sonnet-5-5", "reply": "correct - It says no to backslash continuation, recommends implicit joining inside parentheses, brackets, and braces (with an extra pair of parentheses if needed), and notes the string exception, matching the reference without contradiction."}

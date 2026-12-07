@@ -1,0 +1,1 @@
+{"model": "anthropic/claude-sonnet-5-5", "reply": "No, you aren't required to annotate every function in a module. At a minimum, annotate your public APIs, and use judgment to balance safety and clarity against flexibility. Also annotate code that is prone to type-related errors, code that is hard to understand, and code that has become stable from a types perspective."}

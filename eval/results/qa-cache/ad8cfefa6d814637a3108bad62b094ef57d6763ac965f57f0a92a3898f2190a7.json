@@ -1,0 +1,1 @@
+{"model": "anthropic/claude-sonnet-5-5", "reply": "correct - It says not to use `assert` for validating preconditions, recommends raising a built-in exception such as `ValueError`, and notes that asserts are fine in pytest-based tests, so it covers both key facts and contradicts nothing."}

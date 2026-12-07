@@ -1,0 +1,1 @@
+{"model": "anthropic/claude-sonnet-5-5", "reply": "correct - The candidate says \"No,\" quotes that multiple `for` clauses or filter expressions are not permitted, and contradicts nothing in the reference. It adds an example and a recommendation to use nested loops, which is consistent with the reference's readability advice."}

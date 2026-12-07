@@ -1,0 +1,1 @@
+{"model": "anthropic/claude-sonnet-5-5", "reply": "Once a function exceeds about 40 lines, you should think about whether it can be broken up without harming the structure of the program. There is no hard limit, since long functions are sometimes appropriate."}

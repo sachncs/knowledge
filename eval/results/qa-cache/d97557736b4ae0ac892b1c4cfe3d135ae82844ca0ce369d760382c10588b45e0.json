@@ -1,0 +1,1 @@
+{"model": "anthropic/claude-sonnet-5-5", "reply": "partial - It names re-raising and the isolation point, but it also says catching all exceptions is acceptable to work around a poorly behaved library, which contradicts the reference's \"only\" and adds an unsupported exception."}

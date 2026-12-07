@@ -1,0 +1,1 @@
+{"model": "anthropic/claude-sonnet-5-5", "reply": "A docstring's first line must be a summary line: one physical line of at most 80 characters, ending with a period, question mark, or exclamation point. The docstring itself should use the three-double-quote `\"\"\"` format. If more text follows, a blank line must separate it from the summary line."}

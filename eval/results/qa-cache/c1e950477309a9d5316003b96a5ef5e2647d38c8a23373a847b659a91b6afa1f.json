@@ -1,0 +1,1 @@
+{"model": "anthropic/claude-sonnet-5-5", "reply": "Indent code blocks with 4 spaces. Tabs are never okay, since the guide says \"Never use tabs.\" For continuation lines, either align wrapped elements vertically or use a hanging 4-space indent."}

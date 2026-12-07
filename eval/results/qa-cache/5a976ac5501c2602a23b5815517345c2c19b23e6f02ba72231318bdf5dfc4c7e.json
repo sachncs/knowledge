@@ -1,0 +1,1 @@
+{"model": "anthropic/claude-sonnet-5-5", "reply": "correct - It says dashes are not allowed and that filenames should end in `.py`, giving importability and unit-testing as the reasons; it leaves out the symlink/wrapper tip, which is not a key fact, and contradicts nothing."}

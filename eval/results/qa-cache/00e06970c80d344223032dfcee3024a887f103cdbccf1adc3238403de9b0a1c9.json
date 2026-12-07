@@ -1,0 +1,1 @@
+{"model": "anthropic/claude-sonnet-5-5", "reply": "Inline comments should be separated from the code by at least two spaces, with the `#` followed by at least one space before the comment text. For example: `x = x + 1  # Compensate for border`. Keep them sparing, and use them for tricky or non-obvious code rather than stating what the code plainly does."}

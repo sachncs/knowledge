@@ -1,0 +1,1 @@
+{"model": "anthropic/claude-sonnet-5-5", "reply": "correct - It includes both key facts (module-level function instead of staticmethod, and classmethod for named constructors) and contradicts nothing in the reference, only adding a harmless example of a process-wide cache."}

@@ -1,0 +1,1 @@
+{"model": "anthropic/claude-sonnet-5-5", "reply": "correct - The candidate names the `queue` module's `Queue` and prefers `threading.Condition` over lower-level locks, and it adds the warning about relying on built-in type atomicity, contradicting nothing in the reference."}

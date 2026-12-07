@@ -1,0 +1,1 @@
+{"model": "anthropic/claude-sonnet-5-5", "reply": "The preferred way to communicate data between threads is the `queue` module's `Queue` data type. Otherwise, use the `threading` module and its locking primitives, preferring condition variables and `threading.Condition` over lower-level locks. Also, don't rely on the atomicity of built-in types."}

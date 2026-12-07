@@ -1,0 +1,1 @@
+{"model": "anthropic/claude-sonnet-5-5", "reply": "correct - It states the key facts: the Raises section lists exceptions relevant to the interface, and exceptions raised only when the documented contract is violated should not be documented, because that would make misuse behavior part of the API. Its \"it depends\" framing is hedged but does not contradict the reference."}
