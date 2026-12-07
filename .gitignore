@@ -28,7 +28,7 @@ env/
 *.log
 
 # Project-specific
-SPEC.md
+/SPEC.md
 
 # Generated bundles
 google-python-style-guide/
