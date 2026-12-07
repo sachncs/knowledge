@@ -401,27 +401,51 @@ class HtmlSource(Source):
             tree = lxml_html.fromstring(self.fetched.text)
         except (ValueError, lxml_html.etree.ParserError):
             return [Section((), 0, self.fetched.text)]
-        root = tree.find(".//main") or tree.find(".//article") or tree.find(".//body") or tree
+        root = next(
+            (
+                found
+                for found in (tree.find(".//main"), tree.find(".//article"), tree.find(".//body"))
+                if found is not None
+            ),
+            tree,
+        )
         builder = SectionBuilder()
-        self.walk(root, builder)
+        self.visit(root, builder)
         return builder.finish()
 
-    def walk(self, element: lxml_html.HtmlElement, builder: SectionBuilder) -> None:
-        """Visits elements in document order, emitting headings and blocks."""
-        for child in element:
-            tag = child.tag if isinstance(child.tag, str) else ""
-            if tag in self.SKIP:
-                continue
-            if re.fullmatch(r"h[1-6]", tag):
-                title = WHITESPACE.sub(" ", child.text_content()).strip()
-                anchor = child.get("id") or self.inner_anchor(child)
-                builder.heading(int(tag[1]), title, (anchor,) if anchor else ())
-            elif tag == "pre":
-                builder.text(child.text_content())
-            elif tag in self.BLOCKS and not self.has_heading(child):
-                builder.text(WHITESPACE.sub(" ", child.text_content()))
-            else:
-                self.walk(child, builder)
+    def visit(self, node: lxml_html.HtmlElement, builder: SectionBuilder) -> None:
+        """Emits one element: a heading, a text block, or its children in order."""
+        tag = node.tag if isinstance(node.tag, str) else ""
+        if tag in self.SKIP:
+            return
+        if re.fullmatch(r"h[1-6]", tag):
+            title = WHITESPACE.sub(" ", node.text_content()).strip()
+            anchor = node.get("id") or self.inner_anchor(node)
+            builder.heading(int(tag[1]), title, (anchor,) if anchor else ())
+        elif tag == "pre":
+            builder.text(node.text_content())
+        elif not self.has_structure(node):
+            builder.text(WHITESPACE.sub(" ", node.text_content()))
+        else:
+            if node.text and node.text.strip():
+                builder.text(WHITESPACE.sub(" ", node.text))
+            for child in node:
+                self.visit(child, builder)
+                if child.tail and child.tail.strip():
+                    builder.text(WHITESPACE.sub(" ", child.tail))
+
+    def has_structure(self, element: lxml_html.HtmlElement) -> bool:
+        """Whether an element holds headings or blocks, so it must be walked.
+
+        A block or an inline-only container is emitted as one text block.
+        """
+        if element.tag in self.BLOCKS:
+            return self.has_heading(element)
+        return any(
+            isinstance(node.tag, str)
+            and (node.tag in self.BLOCKS or node.tag == "pre" or re.fullmatch(r"h[1-6]", node.tag))
+            for node in element.iterdescendants()
+        )
 
     @staticmethod
     def has_heading(element: lxml_html.HtmlElement) -> bool:
