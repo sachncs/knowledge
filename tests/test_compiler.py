@@ -494,3 +494,18 @@ def test_deprecation_by_a_person_survives_rebuild(tmp_path: Path) -> None:
     compile_guide(tmp_path, at=SECOND + dt.timedelta(days=1))
 
     assert concept(root, "naming/functions").status is Status.DEPRECATED
+
+
+def test_local_source_resource_resolves_from_nested_concepts(tmp_path: Path) -> None:
+    path = tmp_path / "guide.md"
+    path.write_text(GUIDE, encoding="utf-8")
+    root = tmp_path / "bundle"
+    Compiler(VerbatimExtractor(), clock=lambda: FIRST).build(
+        Source.open(Fetcher().read_file(str(path))), root
+    )
+
+    nested = concept(root, "naming/functions")
+    resource = nested.sources[0]["resource"].split("#", 1)[0]
+
+    assert (nested.path.parent / resource).resolve() == path.resolve()
+    assert not Linter(Bundle(root), LINT_AT).run().findings

@@ -198,7 +198,7 @@ class VerbatimExtractor(Extractor):
             if not FENCE.match(p.splitlines()[0]) and not p.lstrip().startswith(("#", "|"))
         ]
         claims = [Claim(normalize_text(p)[:200], p) for p in paragraphs]
-        first = MARKDOWN_LINK.sub(r"\1", normalize_text(prose[0])) if prose else section.title
+        first = plain_sentence(prose[0]) if prose else section.title
         sentence = SENTENCE_END.split(first, maxsplit=1)[0]
         description = sentence if len(sentence) <= 200 else sentence[:197].rstrip() + "..."
         groups = [Section((part,), 1, "").title.lower() for part in section.path[1:-1]]
@@ -316,6 +316,25 @@ class CachedExtractor(Extractor):
         self.directory.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(draft.as_json(), indent=2, sort_keys=True), encoding="utf-8")
         return draft
+
+
+def plain_sentence(text: str) -> str:
+    """Turns a Markdown paragraph into plain prose for a description.
+
+    Unlike :func:`normalize_text`, underscores inside words survive, so
+    names such as ``module_name`` stay readable.
+
+    Args:
+        text: A Markdown paragraph.
+
+    Returns:
+        One line of plain text.
+    """
+    text = MARKDOWN_LINK.sub(r"\1", text)
+    text = re.sub(r"<!--.*?-->|<a\s[^>]*>\s*</a>", "", text, flags=re.DOTALL)
+    text = text.replace("`", "")
+    text = re.sub(r"(?<!\w)(\*{1,2}|_{1,2})(?=\S)(.+?)(?<=\S)\1(?!\w)", r"\2", text)
+    return re.sub(r"\s+([.,;:!?])", r"\1", " ".join(text.split()))
 
 
 def strip_fence(text: str) -> str:

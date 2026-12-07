@@ -538,10 +538,11 @@ class Compiler:
         """The ``sources[].id`` and footnote label for the source."""
         return slugify(self.source.title)[:32] if self.source else "source"
 
-    def source_entry(self, section: Section) -> CommentedMap:
-        """The ``sources`` entry for a section."""
+    def source_entry(self, planned: Planned) -> CommentedMap:
+        """The ``sources`` entry for a planned concept."""
         assert self.source is not None
-        location = self.source_url or self.portable_location()
+        section = planned.section
+        location = self.source_url or self.portable_location(planned.filename)
         resource = f"{location}#{section.anchor}" if section.anchor else location
         entry = CommentedMap()
         entry["id"] = self.source_id
@@ -556,13 +557,18 @@ class Compiler:
             entry["last_modified"] = Timestamp.format(modified)
         return entry
 
-    def portable_location(self) -> str:
-        """The source location, relative to the bundle for local files."""
+    def portable_location(self, filename: str) -> str:
+        """The source location; for a local file, relative to the concept (§6).
+
+        Args:
+            filename: Bundle-relative path of the concept that cites it.
+        """
         assert self.source is not None
         location = self.source.location
         if "://" in location:
             return location
-        relative = os.path.relpath(Path(location).resolve(), self.root.resolve())
+        directory = (self.root / filename).parent.resolve()
+        relative = os.path.relpath(Path(location).resolve(), directory)
         return Path(relative).as_posix()
 
     @property
@@ -597,7 +603,15 @@ class Compiler:
         if re.match(r"^[a-zA-Z][a-zA-Z0-9+.-]*:", target) or target.startswith("/"):
             return target
         base = self.link_base
-        return urllib.parse.urljoin(base, target) if base else target
+        if base:
+            return urllib.parse.urljoin(base, target)
+        if self.source is None:
+            return target
+        relative_target, _, fragment = target.partition("#")
+        local = Path(self.source.location).resolve().parent / relative_target
+        here = (self.root / f"{concept_id}.md").parent.resolve()
+        relative = Path(os.path.relpath(local, here)).as_posix()
+        return f"{relative}#{fragment}" if fragment else relative
 
     def rewrite_links(self, body: str, concept_id: str) -> str:
         """Rewrites every Markdown link target in a body."""
@@ -679,7 +693,7 @@ class Compiler:
             document.set("verified", [flow(item) for item in events])
         else:
             document.remove("verified")
-        document.set("sources", [self.source_entry(planned.section)])
+        document.set("sources", [self.source_entry(planned)])
         if self.review_every is not None:
             document.set("stale_after", Timestamp.format(self.now + self.review_every))
         document.set(PROVENANCE, self.provenance(planned, document, result))
