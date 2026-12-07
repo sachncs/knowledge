@@ -106,6 +106,8 @@ class Draft:
             if isinstance(item, dict) and item.get("quote")
         ]
         tags = data.get("tags") or []
+        if isinstance(tags, str):
+            tags = [part for part in re.split(r"[,;]", tags)]
         return cls(
             description=str(data.get("description") or "").strip(),
             type=str(data.get("type") or "Reference").strip() or "Reference",
