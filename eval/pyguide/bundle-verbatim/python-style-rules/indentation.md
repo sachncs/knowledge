@@ -17,6 +17,8 @@ x-knowledge-provenance:
     - 3 Python Style Rules
     - 3.4 Indentation
   digest: 6dd6dda8bf21e8c8f6d5a9365a4c61321fb3f9d0ff1c230fb634fdf94f9f5ec5
+  text: cbd960c9804e08216460cb5ce94871b72af69200b36883b440dfd5aec31fff5f
+  links: 807cb4403f179f652026960029d0b6930acd1945760701cd72915dc30a59c03a
   body: 9772fcc0792bac45cbcb59090a8a2cdc9f4c8db81f5bf64194dec7b885e79572
   extractor: knowledge/0.2.0
   quotes: {found: 18, missing: 0}

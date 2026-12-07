@@ -17,6 +17,8 @@ x-knowledge-provenance:
     - 2 Python Language Rules
     - 2.12 Default Argument Values
   digest: 6604d1722c95bd447dd411fe75af30ac2ab908fb9ca9417c03a67b7ba41ad081
+  text: 6369f4dcb296aaae8ce7c5a3ccf7f485b1d89e367549e12082f253f34dc57f0b
+  links: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
   body: 7f4adb61a6b678f4339f5ee856dbfd3039178fa060db45a2ec89afc55dd477bc
   extractor: knowledge/0.2.0
   quotes: {found: 15, missing: 0}

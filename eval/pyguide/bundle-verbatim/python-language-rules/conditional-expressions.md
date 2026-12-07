@@ -17,6 +17,8 @@ x-knowledge-provenance:
     - 2 Python Language Rules
     - 2.11 Conditional Expressions
   digest: b0cbcf289241b402053210e72d1c25406e36533ba130e924d3f7b8213e096bd6
+  text: 47404204aed7a069375bd0971c51c111c2261ec02f91d0f54bd53369973f7e35
+  links: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
   body: a1adafb25d69643a744b812b6867a671b121e2a9a79cfb5b5d070819c2b4b010
   extractor: knowledge/0.2.0
   quotes: {found: 13, missing: 0}

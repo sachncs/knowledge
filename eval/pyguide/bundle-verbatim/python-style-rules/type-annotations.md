@@ -1,7 +1,7 @@
 ---
 type: Reference
 title: Type Annotations
-description: Familiarize yourself with type hints.
+description: '* Familiarize yourself with type hints.'
 tags:
   - python style rules
 generated: {by: knowledge/0.2.0, at: "2026-12-07T00:00:00Z"}
@@ -17,7 +17,9 @@ x-knowledge-provenance:
     - 3 Python Style Rules
     - 3.19 Type Annotations
   digest: 7ec86fb797fd4843aac1c5f4ade8b119343246af86b3b7167d99b800fb81f0f3
-  body: 7f17cc7bb8ec06bf0e6725230107250aa3c28ca2129974beddd6550b1fc2eb06
+  text: bc6b99140bf680608f171724be36a7eee3be9f0210aff5934110d00a02c462ab
+  links: ec1a1cd7293c7f94542553599401d4af05888bb606f59a66f4ee2b7ee4b727bd
+  body: 7c9568e98ca5666a83d23c088c5f7bd6b7eb519831da517fe084e794c6af7d60
   extractor: knowledge/0.2.0
   quotes: {found: 149, missing: 0}
 ---

@@ -17,6 +17,8 @@ x-knowledge-provenance:
     - 2 Python Language Rules
     - '2.20 Modern Python: from \_\_future\_\_ imports'
   digest: 7a881008629b4ef81289acc78d03ee7a782f3442766e77f2f1c1107745cfacf9
+  text: 7b9519ee470b40ecf24d74a10a5cd2d104eb3a96d1bf608e3c6364ffd88d4e91
+  links: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
   body: af24185144a2d8bc9d23d1d81bc18851651545e26fe3d865a896400b1313c381
   extractor: knowledge/0.2.0
   quotes: {found: 16, missing: 0}

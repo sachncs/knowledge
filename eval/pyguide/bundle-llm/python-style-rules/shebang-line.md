@@ -19,6 +19,8 @@ x-knowledge-provenance:
     - 3 Python Style Rules
     - 3.7 Shebang Line
   digest: 8e1acf9eb5e8ac631658a58e3fc30471566296bca6f2360d81d6f51457a55375
+  text: d2a7d6de547d2a4537146e277e67464263a3ba895ae2be95849ba3cb538739da
+  links: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
   body: e21c969e6a39ee7c1c9c9c1c5a5ba1fc7c1b9f4fa225353ebaf3352630a80021
   extractor: anthropic/claude-sonnet-5-5|prompt-2|tdefault
   quotes: {found: 6, missing: 0}

@@ -19,6 +19,8 @@ x-knowledge-provenance:
     - Google Python Style Guide
     - 1 Background
   digest: 358f883658b210282d3dde61e1f34ef8f258880388fe0d54586cc82d2eab2aef
+  text: 97d94ceb4057a4384c64b8642b42c661a2f7b4809c580b45c8d5694bc14fc644
+  links: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
   body: 092fa8df46ef7a6b6fbc946f07a6ea46e5b280d082b253aa39161d37c6ca008b
   extractor: anthropic/claude-sonnet-5-5|prompt-2|tdefault
   quotes: {found: 5, missing: 0}

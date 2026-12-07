@@ -1,7 +1,7 @@
 ---
 type: Reference
 title: Shebang Line
-description: 'Most .py files do not need to start with a #! line.'
+description: 'Most.py files do not need to start with a #! line.'
 tags:
   - python style rules
 generated: {by: knowledge/0.2.0, at: "2026-12-07T00:00:00Z"}
@@ -17,7 +17,9 @@ x-knowledge-provenance:
     - 3 Python Style Rules
     - 3.7 Shebang Line
   digest: 8e1acf9eb5e8ac631658a58e3fc30471566296bca6f2360d81d6f51457a55375
-  body: 63e3f003731387c310645de7d53224ca1983028f3d2a9b9944a3d1912ff8a736
+  text: d2a7d6de547d2a4537146e277e67464263a3ba895ae2be95849ba3cb538739da
+  links: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+  body: ed694d79e5e3c47d3ae3281cd3deb6c77af3ad475f3667eca00bd55777dbc324
   extractor: knowledge/0.2.0
   quotes: {found: 2, missing: 0}
 ---

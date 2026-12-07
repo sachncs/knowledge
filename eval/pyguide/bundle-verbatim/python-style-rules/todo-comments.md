@@ -17,6 +17,8 @@ x-knowledge-provenance:
     - 3 Python Style Rules
     - 3.12 TODO Comments
   digest: 60de0bb6ce0b8a3f906d0aa64ddea34f14e992896bf2d83c71685843e2f42929
+  text: 2907117d30c2a4ed7cca9d6a1151ba3a53a88199fd5d1f0a691d5510ba647600
+  links: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
   body: 07be7d3f99e519e9ca85364cdeed66c3cf24ba9a5c4749971ec28a54b7a1f5ed
   extractor: knowledge/0.2.0
   quotes: {found: 11, missing: 0}

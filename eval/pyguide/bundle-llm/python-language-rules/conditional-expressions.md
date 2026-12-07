@@ -20,6 +20,8 @@ x-knowledge-provenance:
     - 2 Python Language Rules
     - 2.11 Conditional Expressions
   digest: b0cbcf289241b402053210e72d1c25406e36533ba130e924d3f7b8213e096bd6
+  text: 47404204aed7a069375bd0971c51c111c2261ec02f91d0f54bd53369973f7e35
+  links: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
   body: aae7c9c61e1f70b8cbd86c7983069bff2b4db0bca933b55ae0ea6a4acac37ce8
   extractor: anthropic/claude-sonnet-5-5|prompt-2|tdefault
   quotes: {found: 7, missing: 0}

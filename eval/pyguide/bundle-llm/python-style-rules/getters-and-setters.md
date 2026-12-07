@@ -20,6 +20,8 @@ x-knowledge-provenance:
     - 3 Python Style Rules
     - 3.15 Getters and Setters
   digest: 3b7d3f3bb576282f76604ad985d268c55fceae0a804e9fcfab1af3a37c17392a
+  text: 171bd96f4a6dd93a0b6f5fdfa6350f09eeeeb60c4acedcb196aa92ce41e48d85
+  links: 937198f150956d171c1ba2139a59a2e7a609029c761d63cb668462881fd17e42
   body: dccb28c33b21f97028b42030463eab5fc0c0a95f7c570ff38f1458a334493af0
   extractor: anthropic/claude-sonnet-5-5|prompt-2|tdefault
   quotes: {found: 8, missing: 0}

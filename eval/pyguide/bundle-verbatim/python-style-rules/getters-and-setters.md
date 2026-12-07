@@ -17,6 +17,8 @@ x-knowledge-provenance:
     - 3 Python Style Rules
     - 3.15 Getters and Setters
   digest: 3b7d3f3bb576282f76604ad985d268c55fceae0a804e9fcfab1af3a37c17392a
+  text: 171bd96f4a6dd93a0b6f5fdfa6350f09eeeeb60c4acedcb196aa92ce41e48d85
+  links: 937198f150956d171c1ba2139a59a2e7a609029c761d63cb668462881fd17e42
   body: d5d1a5939a9f074c982672dec2e0344ceca94a8f721f9ba5c42a6253433af683
   extractor: knowledge/0.2.0
   quotes: {found: 5, missing: 0}

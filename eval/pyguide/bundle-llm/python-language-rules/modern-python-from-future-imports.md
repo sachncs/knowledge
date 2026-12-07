@@ -20,6 +20,8 @@ x-knowledge-provenance:
     - 2 Python Language Rules
     - '2.20 Modern Python: from \_\_future\_\_ imports'
   digest: 7a881008629b4ef81289acc78d03ee7a782f3442766e77f2f1c1107745cfacf9
+  text: 7b9519ee470b40ecf24d74a10a5cd2d104eb3a96d1bf608e3c6364ffd88d4e91
+  links: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
   body: 5b6ecb3ac8994556f740f510223a703465da6f0c477a0c8721e649681ef4aadc
   extractor: anthropic/claude-sonnet-5-5|prompt-2|tdefault
   quotes: {found: 7, missing: 0}

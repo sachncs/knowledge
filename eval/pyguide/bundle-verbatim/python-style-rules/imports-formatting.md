@@ -17,6 +17,8 @@ x-knowledge-provenance:
     - 3 Python Style Rules
     - 3.13 Imports formatting
   digest: 5cfee36710e3af707514c319c0fc17a6f67925e39c7f82a2b8ee21ed71ea9d5d
+  text: 3fea04b31e461fa62d5a69848ebcf8eb12d3cd7222a9fc20357ac08f07cf3f5f
+  links: 7183e936b87abd4e3209f6b833b53ecb6e172e0be7a1871ab195416a6f8ee6b8
   body: 82908e14509c8a6c15f5eae12597dbb86a402de625f26c5d12d74d69a51a4486
   extractor: knowledge/0.2.0
   quotes: {found: 30, missing: 0}

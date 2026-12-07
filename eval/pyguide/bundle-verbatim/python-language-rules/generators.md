@@ -17,6 +17,8 @@ x-knowledge-provenance:
     - 2 Python Language Rules
     - 2.9 Generators
   digest: c81047a3e612cd0a11f3887b7699c2ec5ed69366409f6e19eb87e6f82b33ee10
+  text: 165f232fcba2e77bd58cc95c9093908d64dc6be10c1df7c07385ec3153f92938
+  links: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
   body: be789ba16065da487d8bee9844e6fd406a797d15d172faa45d5e036722dc4cdd
   extractor: knowledge/0.2.0
   quotes: {found: 11, missing: 0}

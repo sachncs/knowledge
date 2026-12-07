@@ -20,6 +20,8 @@ x-knowledge-provenance:
     - 2 Python Language Rules
     - 2.6 Nested/Local/Inner Classes and Functions
   digest: 3d8372e8b7c0c13f2b91cc3526a26a63a248219cf9dd7593c68347d7df91e5d7
+  text: 93826f296908566666971969a25f4bad7d9c6e167f526d74287f8422207afabd
+  links: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
   body: a19aea9d41ad5b2c94ed00f16bf47e23fc1b074bcdcf165af046272ab2e5ed28
   extractor: anthropic/claude-sonnet-5-5|prompt-2|tdefault
   quotes: {found: 8, missing: 0}

@@ -15,6 +15,8 @@ x-knowledge-provenance:
     - Google Python Style Guide
     - 1 Background
   digest: 358f883658b210282d3dde61e1f34ef8f258880388fe0d54586cc82d2eab2aef
+  text: 97d94ceb4057a4384c64b8642b42c661a2f7b4809c580b45c8d5694bc14fc644
+  links: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
   body: 0979e0500f784b39c95a29bb27784c6f116e2b78c01905a5a3587b67c4793ac8
   extractor: knowledge/0.2.0
   quotes: {found: 3, missing: 0}

@@ -17,6 +17,8 @@ x-knowledge-provenance:
     - 2 Python Language Rules
     - 2.14 True/False Evaluations
   digest: 070df26b0517663be742e69b6f50be9f629454b1e8e5f9e112e599ceee3c9d43
+  text: 6a103716db810f565044b14a2d376650f7ac678088b24660a204271fd61b005b
+  links: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
   body: 3403b72e3542c75c094bf764b91176a5eb3dd7835a4ad417d6ae5afbf785a8b2
   extractor: knowledge/0.2.0
   quotes: {found: 23, missing: 0}

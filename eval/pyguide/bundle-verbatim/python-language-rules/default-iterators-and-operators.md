@@ -17,6 +17,8 @@ x-knowledge-provenance:
     - 2 Python Language Rules
     - 2.8 Default Iterators and Operators
   digest: d8d95f5d20de92075deb326ab60bcff8fb25628621f5d869e9b695c715666252
+  text: d9caaf46eeb880e22492987543be96a821978dcab5cf061052cbf58c4ef73904
+  links: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
   body: 294b795ba4a84aca91f2386cf3828cdc836eccaef85156143206d195118a713f
   extractor: knowledge/0.2.0
   quotes: {found: 13, missing: 0}

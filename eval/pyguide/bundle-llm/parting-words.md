@@ -18,6 +18,8 @@ x-knowledge-provenance:
     - Google Python Style Guide
     - 4 Parting Words
   digest: 97661a15c9d62b66ff4d5e4b09a898319cce83c9ad6ef38d4d1417e5971dc27a
+  text: 3996c5254fc942cef43cd63667fd7565490c8e3d8a0b2e1cf4a0f087444ecfb4
+  links: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
   body: 9a441587a3bdc8526a932832d9901786a690ccede34c9c0e6a254659df13c0de
   extractor: anthropic/claude-sonnet-5-5|prompt-2|tdefault
   quotes: {found: 6, missing: 0}

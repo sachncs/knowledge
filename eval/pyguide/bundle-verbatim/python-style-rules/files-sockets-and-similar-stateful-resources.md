@@ -17,6 +17,8 @@ x-knowledge-provenance:
     - 3 Python Style Rules
     - 3.11 Files, Sockets, and similar Stateful Resources
   digest: 5f460a13dda3a15bca0851f59e0d2d7c490ed13d7e33506056f581cad98be52b
+  text: f49182ce0fffd8ab32a5f94f5f95c35e75ce98abb47eae6d678e084272082af5
+  links: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
   body: 50b0020699d559b5d55f50889eca16f9d4922cd4d38f22778dd962167f195285
   extractor: knowledge/0.2.0
   quotes: {found: 14, missing: 0}

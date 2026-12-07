@@ -17,6 +17,8 @@ x-knowledge-provenance:
     - 3 Python Style Rules
     - 3.6 Whitespace
   digest: 52be11525d6fb2fec1c738009e4b013ff6286f897f4c198d8c3017f754cabac8
+  text: 25355ab7446ffe2870b6549105a02bbe8c7c0f6d89b150f39932e122b50c9c4f
+  links: f4fd89290daf4d7b227648d10df66d8ade2058f8434ab1976a35823387c17417
   body: b7482c90b4cb26d40c24584509dfd71a4962dbc95bef8fac6e424550f64b48b8
   extractor: knowledge/0.2.0
   quotes: {found: 38, missing: 0}

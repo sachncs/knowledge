@@ -20,6 +20,8 @@ x-knowledge-provenance:
     - 2 Python Language Rules
     - 2.10 Lambda Functions
   digest: e3272396795d2fee9f9f0fd586b40c49963433815423e43ea01aea2e5a956766
+  text: 3de3aa9dccaac8af12fe0d7213914e12b13fbc22caf01b02f7c2dd2093345359
+  links: 3313fb881fe57a8085d9c1bfb74ab6ce919d453dc70f22c60525e98f01cea892
   body: 3c1b557bb8a942f673463e189547b0c77fd72d82d8b4ac66b9d209a3f587b480
   extractor: anthropic/claude-sonnet-5-5|prompt-2|tdefault
   quotes: {found: 8, missing: 0}

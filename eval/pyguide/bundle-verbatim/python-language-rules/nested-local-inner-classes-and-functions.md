@@ -17,6 +17,8 @@ x-knowledge-provenance:
     - 2 Python Language Rules
     - 2.6 Nested/Local/Inner Classes and Functions
   digest: 3d8372e8b7c0c13f2b91cc3526a26a63a248219cf9dd7593c68347d7df91e5d7
+  text: 93826f296908566666971969a25f4bad7d9c6e167f526d74287f8422207afabd
+  links: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
   body: 864da06ae83384551877729841e8ca16807f65d1ad260ed214a96296edb3fd19
   extractor: knowledge/0.2.0
   quotes: {found: 9, missing: 0}

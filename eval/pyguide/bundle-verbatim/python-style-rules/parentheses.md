@@ -17,6 +17,8 @@ x-knowledge-provenance:
     - 3 Python Style Rules
     - 3.3 Parentheses
   digest: d227ac7fd918357fc19ffeb20485d8d3bd4667c1b8dfa97cdb124b7980642bbf
+  text: cc30129380db7fe50c41f7e999decefa039464074d724f6d2975979870cf679b
+  links: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
   body: 02a6c24ced1282e41c47e002109725fef711cbdc03f8106171c4d1c6bedbfd24
   extractor: knowledge/0.2.0
   quotes: {found: 6, missing: 0}

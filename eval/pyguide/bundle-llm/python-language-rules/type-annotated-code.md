@@ -20,6 +20,8 @@ x-knowledge-provenance:
     - 2 Python Language Rules
     - 2.21 Type Annotated Code
   digest: c09772ca70f83f909f12651f125c8025248af42d306ce018083fb53d005f1706
+  text: ecbc5667df907d8336cfdec117a897f63d10f23fb464eb4c14eac603dc2c4e52
+  links: ed044996cc3212ded542b10d9070eef918e43828698441502b7221ff3976d13a
   body: 8293e59dfde58acc2815348d32997c66e8883d219eb8d7788117da8873509dce
   extractor: anthropic/claude-sonnet-5-5|prompt-2|tdefault
   quotes: {found: 8, missing: 0}

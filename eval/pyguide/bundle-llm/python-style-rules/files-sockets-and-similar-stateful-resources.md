@@ -20,6 +20,8 @@ x-knowledge-provenance:
     - 3 Python Style Rules
     - 3.11 Files, Sockets, and similar Stateful Resources
   digest: 5f460a13dda3a15bca0851f59e0d2d7c490ed13d7e33506056f581cad98be52b
+  text: f49182ce0fffd8ab32a5f94f5f95c35e75ce98abb47eae6d678e084272082af5
+  links: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
   body: 7d080d73b0365f81204f3ff79a2ed67d95939ff9a674b4e5302f98bfae629fe3
   extractor: anthropic/claude-sonnet-5-5|prompt-2|tdefault
   quotes: {found: 8, missing: 0}

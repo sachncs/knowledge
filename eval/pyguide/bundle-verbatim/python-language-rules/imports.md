@@ -17,6 +17,8 @@ x-knowledge-provenance:
     - 2 Python Language Rules
     - 2.2 Imports
   digest: 7b5a8c62176853f515f28b2632153aa923c315d959fb018152b107c7d51bbb95
+  text: cba985d215dfce616f971adfe7a1f8e54cfba4b342cff88cc6fbe57298010e16
+  links: 749fd2f5a43d0382efc17a81d463075cac7bc6e9f6717a3e2fb9cbac5ccb90b4
   body: 6e0d44c29dcfc303d6fc136a40385fa3a24cb2695cfd3f5f0272d72244ad2dc5
   extractor: knowledge/0.2.0
   quotes: {found: 16, missing: 0}

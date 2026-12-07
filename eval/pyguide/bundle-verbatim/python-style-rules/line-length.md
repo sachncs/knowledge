@@ -17,6 +17,8 @@ x-knowledge-provenance:
     - 3 Python Style Rules
     - 3.2 Line length
   digest: db19af294c8dc631e5075f4ad3bac683926545fa9488d5cf50b963a45dd19896
+  text: 2307e27afc0484827d002f39103dc0dc468acaf3e565f6685dfa70c1070afb48
+  links: 1c4a2427c7a54fe42b37e13677f88181298e41beaff8ccf4ef8414ff16d0ef6c
   body: ad637d876eece7cefca26b68022a39c8569b1f155bab8befaf8eddab201afb42
   extractor: knowledge/0.2.0
   quotes: {found: 38, missing: 0}

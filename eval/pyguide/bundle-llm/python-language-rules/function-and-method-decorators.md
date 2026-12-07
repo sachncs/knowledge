@@ -20,6 +20,8 @@ x-knowledge-provenance:
     - 2 Python Language Rules
     - 2.17 Function and Method Decorators
   digest: 54c67b147016471ebe071da0f643bd84936e73c9ef25d5d64abb75b8c987c9cb
+  text: cca7f722f68461d9435cc513a4074a64bd0e4f5728679c14c26352d759863fd7
+  links: 939046c8e1f8458b1fc1451f0eb5e755f9855826f15bd7cbff994191d98fc52a
   body: 840ce4e56130a7680a20dde70160f7f7ef4f4e4d22c177e7b53336b7ae673642
   extractor: anthropic/claude-sonnet-5-5|prompt-2|tdefault
   quotes: {found: 8, missing: 0}

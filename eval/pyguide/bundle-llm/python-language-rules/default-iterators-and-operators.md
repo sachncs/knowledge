@@ -20,6 +20,8 @@ x-knowledge-provenance:
     - 2 Python Language Rules
     - 2.8 Default Iterators and Operators
   digest: d8d95f5d20de92075deb326ab60bcff8fb25628621f5d869e9b695c715666252
+  text: d9caaf46eeb880e22492987543be96a821978dcab5cf061052cbf58c4ef73904
+  links: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
   body: 97b843ab6eb0a29cb24f11ceaf047449be476f4bbad05b47f5a710327d01b548
   extractor: anthropic/claude-sonnet-5-5|prompt-2|tdefault
   quotes: {found: 7, missing: 0}

@@ -17,6 +17,8 @@ x-knowledge-provenance:
     - 2 Python Language Rules
     - 2.7 Comprehensions & Generator Expressions
   digest: c253325c99efa5897e471b875e635c933a42a1c6da299389eb4cf14ebb473c28
+  text: 548ab5c3ef65a4bdb58474715a8169dc4a44f00bd83c435e13064330f15a39a7
+  links: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
   body: cadf5bd8351952cd5036b4bbd70abf28f07863516a4a081b9f6a3cf0fc831c29
   extractor: knowledge/0.2.0
   quotes: {found: 20, missing: 0}

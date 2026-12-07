@@ -17,6 +17,8 @@ x-knowledge-provenance:
     - 2 Python Language Rules
     - 2.5 Mutable Global State
   digest: 73fdf7191a943003dc80b45b141915a58699f3f322af0559d22908be2ca2553a
+  text: ff24c55fec545de24b59ab84ffb74ae152c9a7a64bd5e04f011d333fe89fef1d
+  links: 947b070c2f12d14ecf7316833bec5ac73f6bbdabd179a95e8f6cfa28ab44da77
   body: 4b2c910f6ca8fa61892d6a5f5c8690384f738a80457a08f93f852df4ae070c92
   extractor: knowledge/0.2.0
   quotes: {found: 12, missing: 0}

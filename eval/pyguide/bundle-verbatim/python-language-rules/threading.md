@@ -17,6 +17,8 @@ x-knowledge-provenance:
     - 2 Python Language Rules
     - 2.18 Threading
   digest: f41e07750a4d5132fa0590d43ff2125483aeae5c49fd8f549df1ade8b7ee7a7a
+  text: 79541496c9295e786895097925326afd6f03efa2218aaf0d01c95b1221eae379
+  links: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
   body: 0d7e973b2e2d8532ffff188b4b9de465e841eebc173f2cc5d31ef97b295a209e
   extractor: knowledge/0.2.0
   quotes: {found: 3, missing: 0}

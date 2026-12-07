@@ -17,6 +17,8 @@ x-knowledge-provenance:
     - 2 Python Language Rules
     - 2.4 Exceptions
   digest: 03878a3d256338997477fd922ee276a5a6ae70c77db5089c4a70c4dccf57e910
+  text: 593a0090783e9e7f2251524bb928cc3741a42307a963b5bcf4222ac957ce030c
+  links: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
   body: 899d9715c13197a5299f40319d3791bf7b1d5ae52bf880f7a5bfa51b15c96072
   extractor: knowledge/0.2.0
   quotes: {found: 26, missing: 0}

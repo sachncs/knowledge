@@ -20,6 +20,8 @@ x-knowledge-provenance:
     - 3 Python Style Rules
     - 3.3 Parentheses
   digest: d227ac7fd918357fc19ffeb20485d8d3bd4667c1b8dfa97cdb124b7980642bbf
+  text: cc30129380db7fe50c41f7e999decefa039464074d724f6d2975979870cf679b
+  links: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
   body: 0f4cda61b6393c5e2747fb58ab38cdf3bf27c11121d73eefd0a0d7477a9efc5c
   extractor: anthropic/claude-sonnet-5-5|prompt-2|tdefault
   quotes: {found: 3, missing: 0}

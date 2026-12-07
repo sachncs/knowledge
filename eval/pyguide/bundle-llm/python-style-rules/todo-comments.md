@@ -20,6 +20,8 @@ x-knowledge-provenance:
     - 3 Python Style Rules
     - 3.12 TODO Comments
   digest: 60de0bb6ce0b8a3f906d0aa64ddea34f14e992896bf2d83c71685843e2f42929
+  text: 2907117d30c2a4ed7cca9d6a1151ba3a53a88199fd5d1f0a691d5510ba647600
+  links: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
   body: 9ebd1b036d42b9368bb6e234f8a8cd22bb65e03057fcf5308ec4fc5038a08dc7
   extractor: anthropic/claude-sonnet-5-5|prompt-2|tdefault
   quotes: {found: 8, missing: 0}

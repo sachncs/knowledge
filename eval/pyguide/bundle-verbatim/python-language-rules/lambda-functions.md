@@ -17,6 +17,8 @@ x-knowledge-provenance:
     - 2 Python Language Rules
     - 2.10 Lambda Functions
   digest: e3272396795d2fee9f9f0fd586b40c49963433815423e43ea01aea2e5a956766
+  text: 3de3aa9dccaac8af12fe0d7213914e12b13fbc22caf01b02f7c2dd2093345359
+  links: 3313fb881fe57a8085d9c1bfb74ab6ce919d453dc70f22c60525e98f01cea892
   body: 0189bbbb9fa0ca7b8414269f1aaccce7805ebe6cf55570c3a16c1c8dd6203026
   extractor: knowledge/0.2.0
   quotes: {found: 10, missing: 0}

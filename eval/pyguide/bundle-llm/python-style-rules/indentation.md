@@ -20,6 +20,8 @@ x-knowledge-provenance:
     - 3 Python Style Rules
     - 3.4 Indentation
   digest: 6dd6dda8bf21e8c8f6d5a9365a4c61321fb3f9d0ff1c230fb634fdf94f9f5ec5
+  text: cbd960c9804e08216460cb5ce94871b72af69200b36883b440dfd5aec31fff5f
+  links: 807cb4403f179f652026960029d0b6930acd1945760701cd72915dc30a59c03a
   body: e1553c39c711493f570890ebe2b8d321e61af17bdf773d4a25ade72eef2d6615
   extractor: anthropic/claude-sonnet-5-5|prompt-2|tdefault
   quotes: {found: 7, missing: 0}

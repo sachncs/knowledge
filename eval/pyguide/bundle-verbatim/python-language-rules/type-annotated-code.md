@@ -17,6 +17,8 @@ x-knowledge-provenance:
     - 2 Python Language Rules
     - 2.21 Type Annotated Code
   digest: c09772ca70f83f909f12651f125c8025248af42d306ce018083fb53d005f1706
+  text: ecbc5667df907d8336cfdec117a897f63d10f23fb464eb4c14eac603dc2c4e52
+  links: ed044996cc3212ded542b10d9070eef918e43828698441502b7221ff3976d13a
   body: ff35db9cbf4927d6f3c89a4097c5f04c2748ca7456adc1e668606b96714a1e5c
   extractor: knowledge/0.2.0
   quotes: {found: 14, missing: 0}

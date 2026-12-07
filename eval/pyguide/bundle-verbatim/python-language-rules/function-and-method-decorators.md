@@ -17,6 +17,8 @@ x-knowledge-provenance:
     - 2 Python Language Rules
     - 2.17 Function and Method Decorators
   digest: 54c67b147016471ebe071da0f643bd84936e73c9ef25d5d64abb75b8c987c9cb
+  text: cca7f722f68461d9435cc513a4074a64bd0e4f5728679c14c26352d759863fd7
+  links: 939046c8e1f8458b1fc1451f0eb5e755f9855826f15bd7cbff994191d98fc52a
   body: aa44da188894d02365502274f33c16433753c14bbe7a541530b7eb67028f717a
   extractor: knowledge/0.2.0
   quotes: {found: 18, missing: 0}

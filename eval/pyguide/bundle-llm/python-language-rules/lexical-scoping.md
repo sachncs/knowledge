@@ -20,6 +20,8 @@ x-knowledge-provenance:
     - 2 Python Language Rules
     - 2.16 Lexical Scoping
   digest: 5080bbe9c31139e2fb8a225342d82097cae15ee9d24781a2c29901af1e5a3425
+  text: e3e92a4f61c643719f9af7ce75b19a2f2c9ed2cc81933a82f419f326c1d91af2
+  links: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
   body: be101f45e04ef3654f71a696f35fea2adb0964e58a4195834fc83d061594b4c2
   extractor: anthropic/claude-sonnet-5-5|prompt-2|tdefault
   quotes: {found: 7, missing: 0}

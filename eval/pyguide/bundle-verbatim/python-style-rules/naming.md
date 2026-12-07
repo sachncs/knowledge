@@ -1,7 +1,7 @@
 ---
 type: Reference
 title: Naming
-description: modulename, packagename, ClassName, methodname, ExceptionName, functionname, GLOBALCONSTANTNAME, globalvarname, instancevarname, functionparametername, localvarname, querypropernounforthing, sendac...
+description: module_name, package_name, ClassName, method_name, ExceptionName, function_name, GLOBAL_CONSTANT_NAME, global_var_name, instance_var_name, function_parameter_name, local_var_name, query_proper_noun...
 tags:
   - python style rules
 generated: {by: knowledge/0.2.0, at: "2026-12-07T00:00:00Z"}
@@ -17,7 +17,9 @@ x-knowledge-provenance:
     - 3 Python Style Rules
     - 3.16 Naming
   digest: 5d438984263ca324bf4781624aaf972978061c6022f42fbc05ea4785e312e7eb
-  body: 7666a51eed75b79a62fa155c035be0c8d0e6990f78f09b6c1df615828809c771
+  text: a1bf827cf071759bbef16c0d612f646553bf9859feeda8ee17823a5341ce91f7
+  links: 356d3c9207e1c77e0bc8d34eefb811f88e2aed908f43a4df2945e134848cbf30
+  body: 97b5aa310a38cb12cf6ba35b1c47af56b95e9a57c276f71a8c6cd5d871298431
   extractor: knowledge/0.2.0
   quotes: {found: 46, missing: 0}
 ---

@@ -20,6 +20,8 @@ x-knowledge-provenance:
     - 2 Python Language Rules
     - 2.5 Mutable Global State
   digest: 73fdf7191a943003dc80b45b141915a58699f3f322af0559d22908be2ca2553a
+  text: ff24c55fec545de24b59ab84ffb74ae152c9a7a64bd5e04f011d333fe89fef1d
+  links: 947b070c2f12d14ecf7316833bec5ac73f6bbdabd179a95e8f6cfa28ab44da77
   body: 1a3dc56ef82b928d5f80c5ca1560c4b47d311fa9ef657a96af0f63b036c655a5
   extractor: anthropic/claude-sonnet-5-5|prompt-2|tdefault
   quotes: {found: 8, missing: 0}

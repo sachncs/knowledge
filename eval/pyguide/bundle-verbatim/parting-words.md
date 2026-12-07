@@ -15,6 +15,8 @@ x-knowledge-provenance:
     - Google Python Style Guide
     - 4 Parting Words
   digest: 97661a15c9d62b66ff4d5e4b09a898319cce83c9ad6ef38d4d1417e5971dc27a
+  text: 3996c5254fc942cef43cd63667fd7565490c8e3d8a0b2e1cf4a0f087444ecfb4
+  links: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
   body: 24abcb5ecd912a14e0282a4f9e3f4b73af1c5c272f0138397cc5129e1fcbef62
   extractor: knowledge/0.2.0
   quotes: {found: 4, missing: 0}

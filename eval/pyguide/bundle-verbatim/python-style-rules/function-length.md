@@ -17,6 +17,8 @@ x-knowledge-provenance:
     - 3 Python Style Rules
     - 3.18 Function length
   digest: 231c83a784971150a1836751745b6141c26dd9f0fa7140e13e91774773108e76
+  text: 96c59aba8287cb2fb6bbe0e88c5fe1d8687ddaa4a1d4f7f0963cc13d81be41a9
+  links: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
   body: 95ff2994bc35dc9590bb35bd571c3d2cdcdc13fed3a47360c39757fed8870be8
   extractor: knowledge/0.2.0
   quotes: {found: 4, missing: 0}
