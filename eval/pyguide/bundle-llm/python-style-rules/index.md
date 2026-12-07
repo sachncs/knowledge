@@ -1,0 +1,20 @@
+# Python Style Rules
+
+* [Semicolons](semicolons.md) - States the Google Python Style Guide rule against semicolons: do not end lines with them and do not use them to put two statements on one line.
+* [Line length](line-length.md) - Sets the 80-character maximum line length for Python code, its exceptions, how to wrap long lines (implicit joining, not backslashes), and when auto-formatters may leave longer lines.
+* [Parentheses](parentheses.md) - Rule to use parentheses sparingly in Python: optional around tuples, but not in return or conditional statements unless for implied line continuation or to indicate a tuple, with good and bad examples.
+* [Indentation](indentation.md) - Python indentation rules: 4 spaces, no tabs, how to align or hang-indent wrapped lines and closing brackets, and when to use trailing commas in multi-line containers.
+* [Blank Lines](blank-lines.md) - Specifies how many blank lines to use between top-level definitions, methods, and after def lines, and notes that comments may directly precede definitions without a blank line.
+* [Whitespace](whitespace.md) - Python whitespace rules: spacing inside brackets, around punctuation and operators, in keyword arguments and default values, trailing whitespace, and why not to vertically align tokens.
+* [Shebang Line](shebang-line.md) - Explains when a Python file needs a shebang line, which two forms to use for a program's main file, and what the line does.
+* [Comments and Docstrings](comments-and-docstrings.md) - Google Python style rules for docstrings (modules, test modules, functions, overridden methods, classes) and for block/inline comments, punctuation and grammar, including required sections, formats, and good/bad examples.
+* [Strings](strings.md) - Google Python style rules for strings: formatting methods, avoiding + accumulation in loops, quote consistency, multi-line strings, logging with pattern strings, and error message guidelines.
+* [Files, Sockets, and similar Stateful Resources](files-sockets-and-similar-stateful-resources.md) - Rule requiring explicit closing of files, sockets, and similar stateful resources, preferably via the with statement or contextlib.closing, with reasons against relying on destructors for cleanup.
+* [TODO Comments](todo-comments.md) - Defines when to use TODO comments in Python and their required format: all-caps TODO, parenthesized context link (ideally a bug reference), colon, explanation; avoid naming individuals or teams.
+* [Imports formatting](imports-formatting.md) - Rules for formatting Python imports: one import per line (with typing and collections.abc exceptions), placement at top of file, grouping from generic to specific, and lexicographic sorting within groups.
+* [Statements](statements.md) - States the Google Python rule of one statement per line, and the narrow exception allowing a test and its result on one line only for an `if` without `else`, never for `try`/`except`.
+* [Getters and Setters](getters-and-setters.md) - Explains when to use getter/setter functions in Python (only when they add meaningful behavior or cost), when to use public attributes or properties instead, naming, and how to handle legacy property access.
+* [Naming](naming.md) - Python naming rules: descriptive names, avoided names, case conventions per entity type, file naming, internal-name prefixes, exemptions, and mathematical-notation exceptions.
+* [Main](main.md) - Explains that executable Python files should put their main functionality in a main() function guarded by an __main__ check, with absl's app.run when using absl, and avoid side effects at module top level.
+* [Function length](function-length.md) - Guidance to prefer small, focused functions: no hard length limit, but consider splitting functions over about 40 lines, and refactor long existing functions when they prove hard to work with.
+* [Type Annotations](type-annotations.md) - Google Python style rules for type annotations: what to annotate, line breaking, forward references, None, aliases, type variables, typing imports, circular dependencies and generics.

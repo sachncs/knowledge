@@ -1,0 +1,37 @@
+{
+  "body": "## Do not rely on atomicity of built-in types\n\n- Built-in data types such as dictionaries appear to have atomic operations, but there are corner cases where they are not atomic. For example, this happens if `__hash__` or `__eq__` are implemented as Python methods.\n- Do not rely on their atomicity.\n- Do not rely on atomic variable assignment either, since it in turn depends on dictionaries.\n\n## Communicating data between threads\n\n- Preferred: use the `queue` module's `Queue` data type to communicate data between threads.\n- Otherwise: use the `threading` module and its locking primitives.\n- Prefer condition variables and `threading.Condition` over lower-level locks.\n",
+  "claims": [
+    {
+      "quote": "Do not rely on the atomicity of built-in types.",
+      "statement": "Do not rely on the atomicity of built-in types."
+    },
+    {
+      "quote": "there are corner cases where they aren't atomic (e.g. if `__hash__` or `__eq__` are implemented as Python methods)",
+      "statement": "Built-in types such as dictionaries have corner cases where operations are not atomic, for example when `__hash__` or `__eq__` are implemented as Python methods."
+    },
+    {
+      "quote": "Neither should you rely on atomic variable assignment (since this in turn depends on dictionaries).",
+      "statement": "Atomic variable assignment should not be relied upon, because it depends on dictionaries."
+    },
+    {
+      "quote": "Use the `queue` module's `Queue` data type as the preferred way to communicate data between threads.",
+      "statement": "The preferred way to communicate data between threads is the `queue` module's `Queue` type."
+    },
+    {
+      "quote": "Otherwise, use the `threading` module and its locking primitives.",
+      "statement": "When not using Queue, use the `threading` module and its locking primitives."
+    },
+    {
+      "quote": "Prefer condition variables and `threading.Condition` instead of using lower-level locks.",
+      "statement": "Condition variables and `threading.Condition` are preferred over lower-level locks."
+    }
+  ],
+  "description": "Python threading rules: do not rely on atomicity of built-in types or variable assignment; prefer queue.Queue for inter-thread data, otherwise threading locking primitives, preferring threading.Condition.",
+  "tags": [
+    "python",
+    "threading",
+    "concurrency",
+    "atomicity"
+  ],
+  "type": "Rule"
+}

@@ -1,0 +1,45 @@
+{
+  "body": "Use the \"implicit\" false if at all possible, with a few caveats.\n\n## Definition\n\nPython evaluates certain values as `False` in a boolean context. As a rule of thumb, all \"empty\" values are false, so `0, None, [], {}, ''` all evaluate as false.\n\n## Pros\n\n- Conditions using Python booleans are easier to read and less error-prone.\n- In most cases they are also faster.\n\n## Cons\n\n- May look strange to C/C++ developers.\n\n## Decision\n\nUse the implicit false if possible, e.g., `if foo:` rather than `if foo != []:`. Keep these caveats in mind:\n\n- **None:** Always use `if foo is None:` (or `is not None`) to check for a `None` value, e.g., when testing whether a variable or argument that defaults to `None` was set to some other value. The other value might be false in a boolean context.\n- **False:** Never compare a boolean variable to `False` using `==`. Use `if not x:`. To distinguish `False` from `None`, chain the expressions: `if not x and x is not None:`.\n- **Sequences (strings, lists, tuples):** Empty sequences are false, so `if seq:` and `if not seq:` are preferable to `if len(seq):` and `if not len(seq):`.\n- **Integers:** Implicit false may involve more risk than benefit (i.e., accidentally handling `None` as 0). You may compare a value known to be an integer (and not the result of `len()`) against the integer 0.\n- **String `'0'`:** `'0'` (i.e., `0` as a string) evaluates to true.\n- **Numpy:** Numpy arrays may raise an exception in an implicit boolean context. Prefer the `.size` attribute when testing emptiness of an `np.array` (e.g. `if not users.size`).\n\n### Good\n\n```python\nYes: if not users:\n         print('no users')\n\n     if i % 10 == 0:\n         self.handle_multiple_of_ten()\n\n     def f(x=None):\n         if x is None:\n             x = []\n```\n\n### Bad\n\n```python\nNo:  if len(users) == 0:\n         print('no users')\n\n     if not i % 10:\n         self.handle_multiple_of_ten()\n\n     def f(x=None):\n         x = x or []\n```\n",
+  "claims": [
+    {
+      "quote": "\"rule of thumb\" is that all \"empty\" values are considered false, so",
+      "statement": "Empty values such as 0, None, [], {} and '' are treated as false in a boolean context."
+    },
+    {
+      "quote": "Conditions using Python booleans are easier to read and less error-prone.",
+      "statement": "Boolean conditions are easier to read and less error-prone than explicit comparisons."
+    },
+    {
+      "quote": "Always use `if foo is None:` (or `is not None`) to check for a `None` value.",
+      "statement": "Prefer implicit false over comparing to an empty value."
+    },
+    {
+      "quote": "Never compare a boolean variable to `False` using `==`.",
+      "statement": "Booleans must not be compared to False with ==."
+    },
+    {
+      "quote": "For sequences (strings, lists, tuples), use the fact that empty sequences",
+      "statement": "For sequences, rely on empty sequences being false instead of using len()."
+    },
+    {
+      "quote": "When handling integers, implicit false may involve more risk than benefit",
+      "statement": "With integers, implicit false can be riskier than helpful, so explicit comparison to 0 is allowed."
+    },
+    {
+      "quote": "Note that `'0'` (i.e., `0` as string) evaluates to true.",
+      "statement": "The string '0' is truthy."
+    },
+    {
+      "quote": "Note that Numpy arrays may raise an exception in an implicit boolean",
+      "statement": "Numpy arrays may raise an exception when used in an implicit boolean context."
+    }
+  ],
+  "description": "Rule to use implicit boolean truthiness in Python conditions, with caveats for None, False, sequences, integers, the string '0', and Numpy arrays.",
+  "tags": [
+    "python",
+    "booleans",
+    "conditions",
+    "style"
+  ],
+  "type": "Rule"
+}

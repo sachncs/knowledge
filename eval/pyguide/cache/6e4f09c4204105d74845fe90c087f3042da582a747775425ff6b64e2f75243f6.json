@@ -1,0 +1,37 @@
+{
+  "body": "## Blank line rules\n\n- Use **two blank lines** between top-level definitions, whether function or class definitions.\n- Use **one blank line** between method definitions.\n- Use **one blank line** between the docstring of a `class` and the first method.\n- Use **no blank line** following a `def` line.\n- Within functions or methods, use single blank lines as you judge appropriate.\n\n## Comments and definitions\n\nBlank lines need not be anchored to the definition. For example, related comments immediately preceding function, class, and method definitions can make sense.\n\nConsider whether your comment might be more useful as part of the docstring.\n",
+  "claims": [
+    {
+      "quote": "Two blank lines between top-level definitions, be they function or class\ndefinitions.",
+      "statement": "Top-level definitions, whether functions or classes, are separated by two blank lines."
+    },
+    {
+      "quote": "One blank line between method definitions and between the docstring\nof a `class` and the first method.",
+      "statement": "Methods are separated by one blank line, and one blank line also separates a class docstring from the first method."
+    },
+    {
+      "quote": "No blank line following a `def` line.",
+      "statement": "No blank line should follow a `def` line."
+    },
+    {
+      "quote": "Use\nsingle blank lines as you judge appropriate within functions or methods.",
+      "statement": "Blank lines inside functions or methods are left to the author's judgment, using single blank lines."
+    },
+    {
+      "quote": "related\ncomments immediately preceding function, class, and method definitions can make\nsense.",
+      "statement": "Comments placed immediately before function, class, and method definitions can make sense."
+    },
+    {
+      "quote": "Consider if your comment might be more useful as part of the docstring.",
+      "statement": "A comment might be more useful as part of the docstring."
+    }
+  ],
+  "description": "Specifies how many blank lines to use between top-level definitions, methods, and after def lines, and notes that comments may directly precede definitions without a blank line.",
+  "tags": [
+    "blank-lines",
+    "formatting",
+    "whitespace",
+    "comments"
+  ],
+  "type": "Rule"
+}

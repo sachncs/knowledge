@@ -1,0 +1,45 @@
+{
+  "body": "## Limit\n\nMaximum line length is **80 characters**.\n\n### Explicit exceptions to the 80 character limit\n\n- Long import statements.\n- URLs, pathnames, or long flags in comments.\n- Long string module-level constants not containing whitespace that would be inconvenient to split across lines, such as URLs or pathnames.\n- Pylint disable comments (e.g. `# pylint: disable=invalid-name`).\n\n## Line continuation\n\nDo not use a backslash for explicit line continuation. Instead, use Python's implicit line joining inside parentheses, brackets and braces. If necessary, you can add an extra pair of parentheses around an expression.\n\nThis rule does not prohibit backslash-escaped newlines within strings (see the strings section).\n\nNote the indentation of the continuation elements in the examples; see the indentation section for explanation.\n\nGood:\n\n```python\nYes: foo_bar(self, width, height, color='black', design=None, x='foo',\n             emphasis=None, highlight=0)\n```\n\n```python\nYes: if (width == 0 and height == 0 and\n         color == 'red' and emphasis == 'strong'):\n\n     (bridge_questions.clarification_on\n      .average_airspeed_of.unladen_swallow) = 'African or European?'\n\n     with (\n         very_long_first_expression_function() as spam,\n         very_long_second_expression_function() as beans,\n         third_thing() as eggs,\n     ):\n       place_order(eggs, beans, spam, beans)\n```\n\nBad (backslash continuation):\n\n```python\nNo:  if width == 0 and height == 0 and \\\n         color == 'red' and emphasis == 'strong':\n\n     bridge_questions.clarification_on \\\n         .average_airspeed_of.unladen_swallow = 'African or European?'\n\n     with very_long_first_expression_function() as spam, \\\n           very_long_second_expression_function() as beans, \\\n           third_thing() as eggs:\n       place_order(eggs, beans, spam, beans)\n```\n\n## Long literal strings\n\nWhen a literal string won't fit on a single line, use parentheses for implicit line joining.\n\n```python\nx = ('This will build a very long long '\n     'long long long long long long string')\n```\n\n## Where to break\n\nPrefer to break lines at the highest possible syntactic level. If you must break a line twice, break it at the same syntactic level both times.\n\nGood:\n\n```python\nYes: bridgekeeper.answer(\n         name=\"Arthur\", quest=questlib.find(owner=\"Arthur\", perilous=True))\n\n     answer = (a_long_line().of_chained_methods()\n               .that_eventually_provides().an_answer())\n\n     if (\n         config is None\n         or 'editor.language' not in config\n         or config['editor.language'].use_spaces is False\n     ):\n       use_tabs()\n```\n\nBad:\n\n```python\nNo: bridgekeeper.answer(name=\"Arthur\", quest=questlib.find(\n        owner=\"Arthur\", perilous=True))\n\n    answer = a_long_line().of_chained_methods().that_eventually_provides(\n        ).an_answer()\n\n    if (config is None or 'editor.language' not in config or config[\n        'editor.language'].use_spaces is False):\n      use_tabs()\n```\n\n## Long URLs in comments\n\nWithin comments, put long URLs on their own line if necessary. Do not split them with a backslash.\n\n```python\nYes:  # See details at\n      # http://www.example.com/us/developer/documentation/api/content/v2.0/csv_file_name_extension_full_specification.html\n```\n\n```python\nNo:  # See details at\n     # http://www.example.com/us/developer/documentation/api/content/\\\n     # v2.0/csv_file_name_extension_full_specification.html\n```\n\n## Docstrings and other cases\n\n- Docstring summary lines must remain within the 80 character limit.\n- In all other cases where a line exceeds 80 characters, and the Black or Pyink auto-formatter does not help bring the line below the limit, the line is allowed to exceed this maximum. Authors are encouraged to manually break the line up per the notes above when it is sensible.\n",
+  "claims": [
+    {
+      "quote": "Maximum line length is *80 characters*.",
+      "statement": "The maximum line length is 80 characters."
+    },
+    {
+      "quote": "Pylint disable comments. (e.g.: `# pylint: disable=invalid-name`)",
+      "statement": "Pylint disable comments are exempt from the 80 character limit."
+    },
+    {
+      "quote": "Do not use a backslash for",
+      "statement": "Backslashes must not be used for explicit line continuation."
+    },
+    {
+      "quote": "If necessary, you can add an extra pair of parentheses around an expression.",
+      "statement": "An extra pair of parentheses may be added around an expression when needed for implicit line joining."
+    },
+    {
+      "quote": "Note that this rule doesn't prohibit backslash-escaped newlines within strings",
+      "statement": "The rule against backslashes does not prohibit backslash-escaped newlines within strings."
+    },
+    {
+      "quote": "Prefer to break lines at the highest possible syntactic level.",
+      "statement": "Lines should be broken at the highest possible syntactic level."
+    },
+    {
+      "quote": "Within comments, put long URLs on their own line if necessary.",
+      "statement": "Long URLs in comments may be placed on their own line."
+    },
+    {
+      "quote": "the line is allowed to exceed this maximum.",
+      "statement": "Lines that auto-formatters cannot bring under the limit may exceed 80 characters."
+    }
+  ],
+  "description": "Sets the 80-character maximum line length for Python code, its exceptions, how to wrap long lines (implicit joining, not backslashes), and when auto-formatters may leave longer lines.",
+  "tags": [
+    "python",
+    "line-length",
+    "formatting",
+    "style"
+  ],
+  "type": "Rule"
+}

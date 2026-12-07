@@ -1,0 +1,45 @@
+{
+  "body": "## Formatting strings\n\nUse an f-string, the `%` operator, or the `format` method for formatting strings, even when the parameters are all strings. Use your best judgment to decide between these options. A single join with `+` is okay, but do not format with `+`.\n\nYes:\n```python\nx = f'name: {name}; score: {n}'\nx = '%s, %s!' % (imperative, expletive)\nx = '{}, {}'.format(first, second)\nx = 'name: %s; score: %d' % (name, n)\nx = 'name: %(name)s; score: %(score)d' % {'name':name, 'score':n}\nx = 'name: {}; score: {}'.format(name, n)\nx = a + b\n```\n\nNo:\n```python\nx = first + ', ' + second\nx = 'name: ' + name + '; score: ' + str(n)\n```\n\n## Accumulating strings in loops\n\nAvoid using `+` and `+=` to accumulate a string within a loop. Accumulating with addition can lead to quadratic rather than linear running time in some conditions. Common accumulations may be optimized on CPython, but that is an implementation detail; the conditions for the optimization are not easy to predict and may change.\n\nInstead, add each substring to a list and `''.join` the list after the loop terminates, or write each substring to an `io.StringIO` buffer. These techniques consistently have amortized-linear run-time complexity.\n\nYes:\n```python\nitems = ['<table>']\nfor last_name, first_name in employee_list:\n    items.append('<tr><td>%s, %s</td></tr>' % (last_name, first_name))\nitems.append('</table>')\nemployee_table = ''.join(items)\n```\n\nNo:\n```python\nemployee_table = '<table>'\nfor last_name, first_name in employee_list:\n    employee_table += '<tr><td>%s, %s</td></tr>' % (last_name, first_name)\nemployee_table += '</table>'\n```\n\n## Quote characters\n\nBe consistent with your choice of string quote character within a file. Pick `'` or `\"` and stick with it. It is okay to use the other quote character on a string to avoid backslash-escaping quote characters within the string.\n\nYes:\n```python\nPython('Why are you hiding your eyes?')\nGollum(\"I'm scared of lint errors.\")\nNarrator('\"Good!\" thought a happy Python reviewer.')\n```\n\nNo:\n```python\nPython(\"Why are you hiding your eyes?\")\nGollum('The lint. It burns. It burns us.')\nGollum(\"Always the great lint. Watching. Watching.\")\n```\n\n## Multi-line strings\n\nPrefer `\"\"\"` for multi-line strings rather than `'''`. Projects may choose to use `'''` for all non-docstring multi-line strings if and only if they also use `'` for regular strings. Docstrings must use `\"\"\"` regardless.\n\nMulti-line strings do not flow with the indentation of the rest of the program. If you need to avoid embedding extra space in the string, use either concatenated single-line strings or a multi-line string with `textwrap.dedent()` to remove the initial space on each line.\n\nNo:\n```python\nlong_string = \"\"\"This is pretty ugly.\nDon't do this.\n\"\"\"\n```\n\nYes (if your use case can accept extraneous leading spaces):\n```python\nlong_string = \"\"\"This is fine if your use case can accept\n    extraneous leading spaces.\"\"\"\n```\n\nYes (if you cannot accept extraneous leading spaces):\n```python\nlong_string = (\"And this is fine if you cannot accept\\n\" +\n               \"extraneous leading spaces.\")\n```\n\n```python\nlong_string = (\"And this too is fine if you cannot accept\\n\"\n               \"extraneous leading spaces.\")\n```\n\n```python\nimport textwrap\n\nlong_string = textwrap.dedent(\"\"\"\\\n    This is also fine, because textwrap.dedent()\n    will collapse common leading spaces in each line.\"\"\")\n```\n\nA backslash here does not violate the prohibition against explicit line continuation; it is escaping a newline in a string literal.\n\n## Logging\n\nFor logging functions that expect a pattern-string (with %-placeholders) as their first argument: always call them with a string literal (not an f-string!) as the first argument, with pattern-parameters as subsequent arguments. Some logging implementations collect the unexpanded pattern-string as a queryable field. It also prevents spending time rendering a message that no logger is configured to output.\n\nYes:\n```python\nimport tensorflow as tf\nlogger = tf.get_logger()\nlogger.info('TensorFlow Version is: %s', tf.__version__)\n```\n\n```python\nimport os\nfrom absl import logging\n\nlogging.info('Current $PAGER is: %s', os.getenv('PAGER', default=''))\n\nhomedir = os.getenv('HOME')\nif homedir is None or not os.access(homedir, os.W_OK):\n  logging.error('Cannot write to home directory, $HOME=%r', homedir)\n```\n\nNo:\n```python\nimport os\nfrom absl import logging\n\nlogging.info('Current $PAGER is:')\nlogging.info(os.getenv('PAGER', default=''))\n\nhomedir = os.getenv('HOME')\nif homedir is None or not os.access(homedir, os.W_OK):\n  logging.error(f'Cannot write to home directory, $HOME={homedir!r}')\n```\n\n## Error messages\n\nError messages (such as message strings on exceptions like `ValueError`, or messages shown to the user) should follow three guidelines:\n\n1. The message needs to precisely match the actual error condition.\n2. Interpolated pieces need to always be clearly identifiable as such.\n3. They should allow simple automated processing (e.g. grepping).\n\nYes:\n```python\nif not 0 <= p <= 1:\n  raise ValueError(f'Not a probability: {p=}')\n\ntry:\n  os.rmdir(workdir)\nexcept OSError as error:\n  logging.warning('Could not remove directory (reason: %r): %r',\n                  error, workdir)\n```\n\nNo:\n```python\nif p < 0 or p > 1:  # PROBLEM: also false for float('nan')!\n  raise ValueError(f'Not a probability: {p=}')\n\ntry:\n  os.rmdir(workdir)\nexcept OSError:\n  # PROBLEM: Message makes an assumption that might not be true:\n  # Deletion might have failed for some other reason, misleading\n  # whoever has to debug this.\n  logging.warning('Directory already was deleted: %s', workdir)\n\ntry:\n  os.rmdir(workdir)\nexcept OSError:\n  # PROBLEM: The message is harder to grep for than necessary, and\n  # not universally non-confusing for all possible values of `workdir`.\n  # Imagine someone calling a library function with such code\n  # using a name such as workdir = 'deleted'. The warning would read:\n  # \"The deleted directory could not be deleted.\"\n  logging.warning('The %s directory could not be deleted.', workdir)\n```\n",
+  "claims": [
+    {
+      "quote": "A single join with `+` is okay but do not format with `+`.",
+      "statement": "A single join with + is acceptable, but formatting with + is not."
+    },
+    {
+      "quote": "Avoid using the `+` and `+=` operators to accumulate a string within a loop.",
+      "statement": "Do not use + or += to accumulate a string inside a loop."
+    },
+    {
+      "quote": "add each substring to a list and `''.join` the list after the loop terminates, or write each substring to an `io.StringIO` buffer.",
+      "statement": "The recommended alternatives to string accumulation are a list joined after the loop or an io.StringIO buffer."
+    },
+    {
+      "quote": "Be consistent with your choice of string quote character within a file.",
+      "statement": "Quote character choice must be consistent within a file."
+    },
+    {
+      "quote": "Prefer `\"\"\"` for multi-line strings rather than `'''`.",
+      "statement": "Triple double quotes are preferred for multi-line strings."
+    },
+    {
+      "quote": "Docstrings must use `\"\"\"` regardless.",
+      "statement": "Docstrings must always use triple double quotes."
+    },
+    {
+      "quote": "Always call them with a string literal (not an f-string!) as their first argument with pattern-parameters as subsequent arguments.",
+      "statement": "Logging calls with a pattern string must receive a string literal, not an f-string, as the first argument."
+    },
+    {
+      "quote": "The message needs to precisely match the actual error condition.",
+      "statement": "Error messages must precisely match the actual error condition."
+    }
+  ],
+  "description": "Google Python style rules for strings: formatting methods, avoiding + accumulation in loops, quote consistency, multi-line strings, logging with pattern strings, and error message guidelines.",
+  "tags": [
+    "python",
+    "strings",
+    "logging",
+    "error-messages"
+  ],
+  "type": "Rule"
+}

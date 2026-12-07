@@ -1,0 +1,45 @@
+{
+  "body": "Avoid mutable global state.\n\n## Definition\n\nModule-level values or class attributes that can get mutated during program execution.\n\n## Pros\n\n- Occasionally useful.\n\n## Cons\n\n- **Breaks encapsulation.** The design can make it hard to achieve valid objectives. For example, if global state manages a database connection, connecting to two different databases at the same time (such as for computing differences during a migration) becomes difficult. Similar problems easily arise with global registries.\n- **Can change module behavior during import.** Assignments to global variables are done when the module is first imported.\n\n## Decision\n\nAvoid mutable global state.\n\nIn those rare cases where global state is warranted:\n\n- Declare mutable global entities at the module level or as a class attribute.\n- Make them internal by prepending an `_` to the name.\n- If necessary, external access must be done through public functions or class methods (see the Naming section).\n- Explain the design reasons for using mutable global state in a comment, or in a doc linked from a comment.\n\n## Constants\n\nModule-level constants are permitted and encouraged. Name constants using all caps with underscores (see the Naming section). Examples:\n\n```python\n_MAX_HOLY_HANDGRENADE_COUNT = 3  # internal use constant\nSIR_LANCELOTS_FAVORITE_COLOR = \"blue\"  # public API constant\n```\n",
+  "claims": [
+    {
+      "quote": "Module-level values or class attributes that can get mutated during program execution.",
+      "statement": "Mutable global state means module-level values or class attributes that can be mutated during program execution."
+    },
+    {
+      "quote": "if global state is used to manage a database connection, then connecting to two different databases at the same time (such as for computing differences during a migration) becomes difficult.",
+      "statement": "Mutable global state breaks encapsulation, for example making it hard to connect to two databases at once when global state manages the connection."
+    },
+    {
+      "quote": "Has the potential to change module behavior during the import, because assignments to global variables are done when the module is first imported.",
+      "statement": "Mutable global state can change module behavior at import time because global assignments run on first import."
+    },
+    {
+      "quote": "mutable global entities should be declared at the module level or as a class attribute and made internal by prepending an `_` to the name.",
+      "statement": "When mutable global state is warranted, it should be declared at module level or as a class attribute and made internal with a leading underscore."
+    },
+    {
+      "quote": "If necessary, external access to mutable global state must be done through public functions or class methods.",
+      "statement": "External access to mutable global state must go through public functions or class methods when necessary."
+    },
+    {
+      "quote": "Please explain the design reasons why mutable global state is being used in a comment or a doc linked to from a comment.",
+      "statement": "The design reasons for using mutable global state must be explained in a comment or a doc linked from a comment."
+    },
+    {
+      "quote": "Module-level constants are permitted and encouraged.",
+      "statement": "Module-level constants are permitted and encouraged."
+    },
+    {
+      "quote": "Constants must be named using all caps with underscores.",
+      "statement": "Constants must be named in all caps with underscores."
+    }
+  ],
+  "description": "Rule to avoid mutable global state, covering its definition, drawbacks, how to declare and access it in rare justified cases, and the permitted naming of module-level constants.",
+  "tags": [
+    "global-state",
+    "encapsulation",
+    "constants",
+    "naming"
+  ],
+  "type": "Rule"
+}

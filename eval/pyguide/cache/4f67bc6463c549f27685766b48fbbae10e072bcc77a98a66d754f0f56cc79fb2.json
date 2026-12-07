@@ -1,0 +1,41 @@
+{
+  "body": "Okay to use for simple cases.\n\n## Definition\n\nList, Dict, and Set comprehensions as well as generator expressions provide a concise and efficient way to create container types and iterators without resorting to the use of traditional loops, `map()`, `filter()`, or `lambda`.\n\n## Pros\n\n- Simple comprehensions can be clearer and simpler than other dict, list, or set creation techniques.\n- Generator expressions can be very efficient, since they avoid the creation of a list entirely.\n\n## Cons\n\n- Complicated comprehensions or generator expressions can be hard to read.\n\n## Decision\n\nComprehensions are allowed, however multiple `for` clauses or filter expressions are not permitted. Optimize for readability, not conciseness.\n\n### Good examples\n\n```python\nYes:\n  result = [mapping_expr for value in iterable if filter_expr]\n\n  result = [\n      is_valid(metric={'key': value})\n      for value in interesting_iterable\n      if a_longer_filter_expression(value)\n  ]\n\n  descriptive_name = [\n      transform({'key': key, 'value': value}, color='black')\n      for key, value in generate_iterable(some_input)\n      if complicated_condition_is_met(key, value)\n  ]\n\n  result = []\n  for x in range(10):\n    for y in range(5):\n      if x * y > 10:\n        result.append((x, y))\n\n  return {\n      x: complicated_transform(x)\n      for x in long_generator_function(parameter)\n      if x is not None\n  }\n\n  return (x**2 for x in range(10))\n\n  unique_names = {user.name for user in users if user is not None}\n```\n\n### Bad examples\n\n```python\nNo:\n  result = [(x, y) for x in range(10) for y in range(5) if x * y > 10]\n\n  return (\n      (x, y, z)\n      for x in range(5)\n      for y in range(5)\n      if x != y\n      for z in range(5)\n      if y != z\n  )\n```\n",
+  "claims": [
+    {
+      "quote": "Okay to use for simple cases.",
+      "statement": "Comprehensions and generator expressions are okay to use only for simple cases."
+    },
+    {
+      "quote": "Comprehensions are allowed, however multiple `for` clauses or filter expressions",
+      "statement": "Comprehensions are allowed, but multiple for clauses or filter expressions are not permitted."
+    },
+    {
+      "quote": "Optimize for readability, not conciseness.",
+      "statement": "Readability should be prioritized over conciseness."
+    },
+    {
+      "quote": "Generator expressions can be very efficient, since they avoid the creation of a list entirely.",
+      "statement": "Generator expressions can be very efficient because they avoid creating a list."
+    },
+    {
+      "quote": "Complicated comprehensions or generator expressions can be hard to read.",
+      "statement": "Complicated comprehensions or generator expressions can be hard to read."
+    },
+    {
+      "quote": "Simple comprehensions can be clearer and simpler than other dict, list, or set",
+      "statement": "Simple comprehensions can be clearer and simpler than other ways of creating dicts, lists, or sets."
+    },
+    {
+      "quote": "List, Dict, and Set comprehensions as well as generator expressions provide a",
+      "statement": "List, dict, and set comprehensions and generator expressions are covered by this guidance."
+    }
+  ],
+  "description": "Rule for list, dict, and set comprehensions and generator expressions: allowed only for simple cases, with no multiple for clauses or filter expressions; includes pros, cons, and good and bad examples.",
+  "tags": [
+    "comprehensions",
+    "generator-expressions",
+    "readability",
+    "python"
+  ],
+  "type": "Rule"
+}

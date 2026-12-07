@@ -1,0 +1,45 @@
+{
+  "body": "You can annotate Python code with [type hints](https://docs.python.org/3/library/typing.html). Type-check the code at build time with a type checking tool like [pyrefly](https://pyrefly.org/). In most cases, when feasible, type annotations are in source files. For third-party or extension modules, annotations can be in [stub `.pyi` files](https://peps.python.org/pep-0484/#stub-files).\n\n## Definition\n\nType annotations (or \"type hints\") are for function or method arguments and return values:\n\n```python\ndef func(a: int) -> list[int]:\n```\n\nYou can also declare the type of a variable using similar syntax:\n\n```python\na: SomeType = some_func()\n```\n\n## Pros\n\n- Type annotations improve the readability and maintainability of your code.\n- The type checker will convert many runtime errors to build-time errors.\n- The type checker reduces your ability to use Power Features.\n\n## Cons\n\n- You will have to keep the type declarations up to date.\n- You might see type errors that you think are valid code.\n- Use of a type checker may reduce your ability to use Power Features.\n\n## Decision\n\n- You are strongly encouraged to enable Python type analysis when updating code.\n- When adding or modifying public APIs, include type annotations and enable type-checking in the build system.\n- Static analysis is relatively new to Python, so undesired side-effects (such as wrongly inferred types) may prevent adoption by some projects.\n- In those situations, authors are encouraged to add a comment with a TODO or link to a bug describing the issue(s) currently preventing type annotation adoption. Put it in the BUILD file or in the code itself, as appropriate.\n",
+  "claims": [
+    {
+      "quote": "Type-check the code\nat build time with a type checking tool like [pyrefly](https://pyrefly.org/).",
+      "statement": "Type checking should be done at build time using a tool such as pyrefly."
+    },
+    {
+      "quote": "For third-party\nor extension modules, annotations can be in\n[stub `.pyi` files]",
+      "statement": "For third-party or extension modules, annotations can go in stub .pyi files."
+    },
+    {
+      "quote": "Type annotations (or \"type hints\") are for function or method arguments and\nreturn values:",
+      "statement": "Type annotations apply to function or method arguments and return values."
+    },
+    {
+      "quote": "The\ntype checker will convert many runtime errors to build-time errors",
+      "statement": "The type checker converts many runtime errors into build-time errors."
+    },
+    {
+      "quote": "You will have to keep the type declarations up to date.",
+      "statement": "Type declarations must be kept up to date, which is a cost."
+    },
+    {
+      "quote": "You might see type errors that you think are valid code.",
+      "statement": "Type checkers may report errors on code the author believes is valid."
+    },
+    {
+      "quote": "When adding or modifying public APIs, include type annotations and enable\ntype-checking in the build system.",
+      "statement": "Public APIs that are added or modified should have type annotations and build-system type-checking."
+    },
+    {
+      "quote": "authors are\nencouraged to add a comment with a TODO or link to a bug describing the issue(s)\ncurrently preventing type annotation adoption",
+      "statement": "When adoption is blocked, authors should record the blocking issues in a TODO comment or bug link."
+    }
+  ],
+  "description": "Explains Google's rule on Python type annotations: how to write them, their pros and cons, and the expectation to annotate public APIs and enable type checking, with a TODO fallback.",
+  "tags": [
+    "type-hints",
+    "type-checking",
+    "python",
+    "annotations"
+  ],
+  "type": "Rule"
+}

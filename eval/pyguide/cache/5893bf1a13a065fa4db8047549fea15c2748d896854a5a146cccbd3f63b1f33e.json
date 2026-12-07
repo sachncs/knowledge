@@ -1,0 +1,45 @@
+{
+  "body": "Use `import` statements for packages and modules only, not for individual types, classes, or functions.\n\n## Definition\n\nImports are a reusability mechanism for sharing code from one module to another.\n\n## Pros\n\nThe namespace management convention is simple. The source of each identifier is indicated in a consistent way; `x.Obj` says that object `Obj` is defined in module `x`.\n\n## Cons\n\n- Module names can still collide.\n- Some module names are inconveniently long.\n\n## Decision\n\n- Use `import x` for importing packages and modules.\n- Use `from x import y` where `x` is the package prefix and `y` is the module name with no prefix.\n- Use `from x import y as z` in any of the following circumstances:\n  - Two modules named `y` are to be imported.\n  - `y` conflicts with a top-level name defined in the current module.\n  - `y` conflicts with a common parameter name that is part of the public API (e.g., `features`).\n  - `y` is an inconveniently long name.\n  - `y` is too generic in the context of your code (e.g., `from storage.file_system import options as fs_options`).\n- Use `import y as z` only when `z` is a standard abbreviation (e.g., `import numpy as np`).\n\nFor example, the module `sound.effects.echo` may be imported as follows (good code):\n\n```python\nfrom sound.effects import echo\n...\necho.EchoFilter(input, output, delay=0.7, atten=4)\n```\n\n### Relative names\n\nDo not use relative names in imports. Even if the module is in the same package, use the full package name. This helps prevent unintentionally importing a package twice.\n\n### Exemptions\n\nSymbols from the following modules, used to support static analysis and type checking, are exempt from this rule:\n\n- `typing` module\n- `collections.abc` module\n- `typing_extensions` module\n",
+  "claims": [
+    {
+      "quote": "Use `import` statements for packages and modules only, not for individual types,\nclasses, or functions.",
+      "statement": "Imports should be used only for packages and modules, not for individual types, classes, or functions."
+    },
+    {
+      "quote": "`x.Obj` says that object `Obj` is defined in\nmodule `x`.",
+      "statement": "The `x.Obj` form shows consistently where an identifier is defined."
+    },
+    {
+      "quote": "Module names can still collide. Some module names are inconveniently long.",
+      "statement": "Module names can still collide, and some are inconveniently long."
+    },
+    {
+      "quote": "Use `from x import y` where `x` is the package prefix and `y` is the module\n    name with no prefix.",
+      "statement": "Use `from x import y` where x is the package prefix and y is the unprefixed module name."
+    },
+    {
+      "quote": "`y` conflicts with a common parameter name that is part of the public\n        API (e.g., `features`).",
+      "statement": "Aliasing with `from x import y as z` is appropriate when y conflicts with a public API parameter name such as `features`."
+    },
+    {
+      "quote": "Use `import y as z` only when `z` is a standard abbreviation (e.g.,\n    `import numpy as np`).",
+      "statement": "`import y as z` is allowed only when z is a standard abbreviation, such as np for numpy."
+    },
+    {
+      "quote": "Do not use relative names in imports. Even if the module is in the same package,\nuse the full package name.",
+      "statement": "Relative names in imports must not be used; full package names are required to avoid importing a package twice."
+    },
+    {
+      "quote": "Symbols from the following modules, used to support static analysis and type\nchecking, are exempt from this rule:",
+      "statement": "Symbols from typing, collections.abc, and typing_extensions are exempt from this rule."
+    }
+  ],
+  "description": "Rule that imports should be used only for packages and modules, not individual types, classes, or functions, with conventions for import forms, aliasing, relative imports, and exemptions for typing modules.",
+  "tags": [
+    "python",
+    "imports",
+    "namespaces",
+    "style"
+  ],
+  "type": "Rule"
+}

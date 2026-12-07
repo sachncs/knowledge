@@ -1,0 +1,45 @@
+{
+  "body": "## When to use getters and setters\n\nGetter and setter functions (also called accessors and mutators) should be used when they provide a meaningful role or behavior for getting or setting a variable's value.\n\nIn particular, use them when getting or setting the variable is complex or the cost is significant, either currently or in a reasonable future.\n\n## When not to use them\n\nIf a pair of getters/setters simply reads and writes an internal attribute, make the internal attribute public instead.\n\nBy comparison, if setting a variable means some state is invalidated or rebuilt, it should be a setter function. The function invocation hints that a potentially non-trivial operation is occurring.\n\n## Alternatives\n\n- [Properties](#properties) may be an option when simple logic is needed.\n- Refactor so getters and setters are no longer needed.\n\n## Naming\n\nGetters and setters should follow the [Naming](#s3.16-naming) guidelines, such as `get_foo()` and `set_foo()`.\n\n## Backward compatibility\n\nIf past behavior allowed access through a property, do not bind the new getter/setter functions to the property. Any code still accessing the variable by the old method should break visibly, so its authors are made aware of the change in complexity.\n",
+  "claims": [
+    {
+      "quote": "should be used\nwhen they provide a meaningful role or behavior for getting or setting a\nvariable's value.",
+      "statement": "Getters and setters should be used when they provide meaningful role or behavior for getting or setting a value."
+    },
+    {
+      "quote": "they should be used when getting or setting the variable is\ncomplex or the cost is significant, either currently or in a reasonable future.",
+      "statement": "They should be used particularly when getting or setting is complex or costly, now or in a reasonable future."
+    },
+    {
+      "quote": "the internal attribute should be made public instead.",
+      "statement": "If getters/setters merely read and write an internal attribute, the attribute should be made public instead."
+    },
+    {
+      "quote": "if setting a variable means some state is invalidated or rebuilt, it should be a\nsetter function.",
+      "statement": "If setting a variable invalidates or rebuilds state, it should be a setter function."
+    },
+    {
+      "quote": "The function invocation hints that a potentially non-trivial\noperation is occurring.",
+      "statement": "A function call signals that a potentially non-trivial operation is occurring."
+    },
+    {
+      "quote": "properties](#properties) may be an\noption when simple logic is needed, or refactoring to no longer need getters and\nsetters.",
+      "statement": "Properties may be an option when simple logic is needed, or code can be refactored to not need getters and setters."
+    },
+    {
+      "quote": "Getters and setters should follow the [Naming](#s3.16-naming) guidelines, such\nas `get_foo()` and `set_foo()`.",
+      "statement": "Getters and setters should follow the naming guidelines, e.g. get_foo() and set_foo()."
+    },
+    {
+      "quote": "do not bind the new\ngetter/setter functions to the property.",
+      "statement": "New getter/setter functions should not be bound to a property that previously allowed access; old-style access should break visibly."
+    }
+  ],
+  "description": "Explains when to use getter/setter functions in Python (only when they add meaningful behavior or cost), when to use public attributes or properties instead, naming, and how to handle legacy property access.",
+  "tags": [
+    "getters-setters",
+    "python",
+    "naming",
+    "properties"
+  ],
+  "type": "Guideline"
+}

@@ -1,0 +1,41 @@
+{
+  "body": "**Decision: okay to use.**\n\n## Definition\n\n- A nested Python function can refer to variables defined in enclosing functions, but cannot assign to them.\n- Variable bindings are resolved using lexical scoping, that is, based on the static program text.\n- Any assignment to a name in a block makes Python treat all references to that name as a local variable, even if the use precedes the assignment.\n- If a `global` declaration occurs, the name is treated as a global variable.\n\nExample of good use:\n\n```python\ndef get_adder(summand1: float) -> Callable[[float], float]:\n    \"\"\"Returns a function that adds numbers to a given number.\"\"\"\n    def adder(summand2: float) -> float:\n        return summand1 + summand2\n\n    return adder\n```\n\n## Pros\n\n- Often results in clearer, more elegant code.\n- Especially comforting to experienced Lisp and Scheme (and Haskell and ML and ...) programmers.\n\n## Cons\n\nCan lead to confusing bugs, such as this example based on [PEP-0227](https://peps.python.org/pep-0227/):\n\n```python\ni = 4\ndef foo(x: Iterable[int]):\n    def bar():\n        print(i, end='')\n    # ...\n    # A bunch of code here\n    # ...\n    for i in x:  # Ah, i *is* local to foo, so this is what bar sees\n        print(i, end='')\n    bar()\n```\n\nSo `foo([1, 2, 3])` will print `1 2 3 3`, not `1 2 3 4`.\n",
+  "claims": [
+    {
+      "quote": "A nested Python function can refer to variables defined in enclosing functions, but cannot assign to them.",
+      "statement": "A nested function can read variables from enclosing functions but cannot assign to them."
+    },
+    {
+      "quote": "Variable bindings are resolved using lexical scoping, that is, based on the static program text.",
+      "statement": "Variable bindings are resolved from the static program text."
+    },
+    {
+      "quote": "Any assignment to a name in a block will cause Python to treat all references to that name as a local variable, even if the use precedes the assignment.",
+      "statement": "Assigning to a name in a block makes all references to it in that block local, even references that come before the assignment."
+    },
+    {
+      "quote": "If a global declaration occurs, the name is treated as a global variable.",
+      "statement": "A global declaration makes the name a global variable."
+    },
+    {
+      "quote": "Often results in clearer, more elegant code.",
+      "statement": "Lexical scoping often produces clearer, more elegant code."
+    },
+    {
+      "quote": "Can lead to confusing bugs, such as this example based on",
+      "statement": "Lexical scoping can lead to confusing bugs, illustrated by an example based on PEP-0227."
+    },
+    {
+      "quote": "So `foo([1, 2, 3])` will print `1 2 3 3`, not `1 2 3 4`.",
+      "statement": "In the bad example, foo([1, 2, 3]) prints 1 2 3 3 rather than 1 2 3 4."
+    }
+  ],
+  "description": "Python lexical scoping for nested functions is okay to use. It covers how names are resolved, the get_adder example, the benefits, and the PEP-0227-based bug where a later assignment makes a name local.",
+  "tags": [
+    "python",
+    "scoping",
+    "nested-functions",
+    "closures"
+  ],
+  "type": "Rule"
+}

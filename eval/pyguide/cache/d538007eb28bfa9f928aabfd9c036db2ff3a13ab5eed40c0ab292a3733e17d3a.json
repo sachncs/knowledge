@@ -1,0 +1,33 @@
+{
+  "body": "Python is the main dynamic language used at Google. This style guide is a list of *dos and don'ts* for Python programs.\n\n## Formatting help\n\n- **Vim:** a [settings file for Vim](google_python_style.vim) has been created to help format code correctly.\n- **Emacs:** the default settings should be fine.\n- **Auto-formatters:** many teams use [Black](https://github.com/psf/black) or [Pyink](https://github.com/google/pyink) to avoid arguing over formatting.\n",
+  "claims": [
+    {
+      "quote": "Python is the main dynamic language used at Google.",
+      "statement": "Python is the main dynamic language used at Google."
+    },
+    {
+      "quote": "This style guide is a list of *dos and don'ts* for Python programs.",
+      "statement": "The style guide is a list of dos and don'ts for Python programs."
+    },
+    {
+      "quote": "we've created a [settings file for Vim](google_python_style.vim)",
+      "statement": "A settings file for Vim is provided to help format code correctly."
+    },
+    {
+      "quote": "For Emacs, the default settings should be fine.",
+      "statement": "For Emacs, the default settings should be fine."
+    },
+    {
+      "quote": "Many teams use the [Black](https://github.com/psf/black) or [Pyink](https://github.com/google/pyink) auto-formatter to avoid arguing over formatting.",
+      "statement": "Many teams use the Black or Pyink auto-formatter to avoid arguing over formatting."
+    }
+  ],
+  "description": "Introduces the Google Python Style Guide as a list of dos and don'ts for Python at Google, and points to formatting tools: a Vim settings file, Emacs defaults, and the Black and Pyink auto-formatters.",
+  "tags": [
+    "python",
+    "style-guide",
+    "formatting",
+    "tooling"
+  ],
+  "type": "Reference"
+}

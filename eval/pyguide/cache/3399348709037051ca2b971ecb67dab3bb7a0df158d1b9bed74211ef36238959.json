@@ -1,0 +1,36 @@
+{
+  "body": "## When to use a shebang\n\nMost `.py` files do not need to start with a `#!` line. Only a file intended to be executed directly needs one.\n\nStart the main file of a program with one of:\n\n- `#!/usr/bin/env python3` (to support virtualenvs)\n- `#!/usr/bin/python3`, per [PEP-394](https://peps.python.org/pep-0394/)\n\n## What the line does\n\nThe kernel uses this line to find the Python interpreter. Python ignores it when importing modules.\n",
+  "claims": [
+    {
+      "quote": "Most `.py` files do not need to start with a `#!` line.",
+      "statement": "Most .py files do not need a shebang line."
+    },
+    {
+      "quote": "Start the main file of a\nprogram with `#!/usr/bin/env python3` (to support virtualenvs)",
+      "statement": "The main file of a program should start with #!/usr/bin/env python3, which supports virtualenvs."
+    },
+    {
+      "quote": "`#!/usr/bin/python3` per [PEP-394](https://peps.python.org/pep-0394/).",
+      "statement": "#!/usr/bin/python3 is an accepted alternative, per PEP-394."
+    },
+    {
+      "quote": "This line is used by the kernel to find the Python interpreter",
+      "statement": "The kernel uses the shebang line to find the Python interpreter."
+    },
+    {
+      "quote": "is ignored\nby Python when importing modules.",
+      "statement": "Python ignores the shebang line when importing modules."
+    },
+    {
+      "quote": "It is only necessary on a file intended to be\nexecuted directly.",
+      "statement": "A shebang is only necessary on a file intended to be executed directly."
+    }
+  ],
+  "description": "Explains when a Python file needs a shebang line, which two forms to use for a program's main file, and what the line does.",
+  "tags": [
+    "shebang",
+    "python",
+    "executables"
+  ],
+  "type": "Rule"
+}

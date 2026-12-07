@@ -1,0 +1,45 @@
+{
+  "body": "Lambdas are okay for one-liners. Prefer generator expressions over `map()` or `filter()` with a `lambda`.\n\n## Definition\n\nLambdas define anonymous functions in an expression, as opposed to a statement.\n\n## Pros\n\n- Convenient.\n\n## Cons\n\n- Harder to read and debug than local functions.\n- The lack of names means stack traces are more difficult to understand.\n- Expressiveness is limited because the function may only contain an expression.\n\n## Decision\n\nLambdas are allowed.\n\n- If the code inside the lambda spans multiple lines or is longer than 60-80 chars, it might be better to define it as a regular nested function (see lexical scoping).\n- For common operations like multiplication, use the functions from the `operator` module instead of lambda functions. For example, prefer `operator.mul` to `lambda x, y: x * y`.\n",
+  "claims": [
+    {
+      "quote": "Prefer generator expressions over `map()` or `filter()` with a `lambda`.",
+      "statement": "Generator expressions are preferred over map() or filter() combined with a lambda."
+    },
+    {
+      "quote": "Lambdas define anonymous functions in an expression, as opposed to a statement.",
+      "statement": "Lambdas define anonymous functions within an expression rather than a statement."
+    },
+    {
+      "quote": "Harder to read and debug than local functions.",
+      "statement": "Lambdas are harder to read and debug than local functions."
+    },
+    {
+      "quote": "The lack of names means stack traces are more difficult to understand.",
+      "statement": "Because lambdas have no names, stack traces are harder to understand."
+    },
+    {
+      "quote": "Expressiveness is limited because the function may only contain an expression.",
+      "statement": "A lambda's expressiveness is limited because it may contain only an expression."
+    },
+    {
+      "quote": "Lambdas are allowed.",
+      "statement": "Lambdas are allowed by the style guide."
+    },
+    {
+      "quote": "If the code inside the lambda function spans multiple lines or is longer than 60-80 chars, it might be better to define it as a regular",
+      "statement": "Multi-line or long lambdas (over roughly 60-80 characters) may be better written as nested functions."
+    },
+    {
+      "quote": "prefer `operator.mul` to `lambda x, y: x * y`.",
+      "statement": "For common operations such as multiplication, use operator module functions, e.g. operator.mul instead of a lambda."
+    }
+  ],
+  "description": "Google's rule on lambda functions: allowed for one-liners, with guidance to prefer generator expressions over map/filter with lambda, use nested functions for long lambdas, and use operator module functions.",
+  "tags": [
+    "python",
+    "lambda",
+    "style",
+    "readability"
+  ],
+  "type": "Rule"
+}

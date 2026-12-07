@@ -1,0 +1,45 @@
+{
+  "body": "Nested local functions or classes are fine when used to close over a local variable. Inner classes are fine.\n\n## Definition\n\n- A class can be defined inside a method, function, or class.\n- A function can be defined inside a method or function.\n- Nested functions have read-only access to variables defined in enclosing scopes.\n\n## Pros\n\n- Allows definition of utility classes and functions that are only used inside a very limited scope.\n- Very ADT-y (abstract data type).\n- Commonly used for implementing decorators.\n\n## Cons\n\n- Nested functions and classes cannot be directly tested.\n- Nesting can make the outer function longer and less readable.\n\n## Decision\n\nThey are fine with some caveats.\n\n- Avoid nested functions or classes except when closing over a local value other than `self` or `cls`.\n- Do not nest a function just to hide it from users of a module. Instead, prefix its name with an `_` at the module level so that it can still be accessed by tests.\n",
+  "claims": [
+    {
+      "quote": "Nested local functions or classes are fine when used to close over a local variable.",
+      "statement": "Nested local functions or classes are acceptable when used to close over a local variable."
+    },
+    {
+      "quote": "Nested functions have read-only access to variables defined in enclosing scopes.",
+      "statement": "Nested functions can only read, not rebind, variables from enclosing scopes."
+    },
+    {
+      "quote": "Commonly used for implementing decorators.",
+      "statement": "Nested functions are commonly used to implement decorators."
+    },
+    {
+      "quote": "Nested functions and classes cannot be directly tested.",
+      "statement": "Nested functions and classes cannot be tested directly."
+    },
+    {
+      "quote": "Nesting can make the outer function longer and less readable.",
+      "statement": "Nesting can make the outer function longer and less readable."
+    },
+    {
+      "quote": "Avoid nested functions or classes except when closing over a local value other than `self` or `cls`.",
+      "statement": "Avoid nesting except when closing over a local value other than self or cls."
+    },
+    {
+      "quote": "Do not nest a function just to hide it from users of a module.",
+      "statement": "Do not nest a function merely to hide it from module users."
+    },
+    {
+      "quote": "prefix its name with an \\_ at the module level so that it can still be accessed by tests.",
+      "statement": "To hide a function, give it an underscore-prefixed name at module level so tests can still access it."
+    }
+  ],
+  "description": "Guidance on nested, local and inner functions and classes in Python: acceptable when closing over a local value other than self or cls, otherwise avoided, with module-level underscore names preferred for hiding.",
+  "tags": [
+    "python",
+    "nested-functions",
+    "inner-classes",
+    "scoping"
+  ],
+  "type": "Rule"
+}

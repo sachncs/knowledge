@@ -1,0 +1,45 @@
+{
+  "body": "Properties may be used to control getting or setting attributes that require trivial computations or logic. Implementations must match the general expectations of regular attribute access: cheap, straightforward, and unsurprising.\n\n## Definition\n\nA way to wrap method calls for getting and setting an attribute as a standard attribute access.\n\n## Pros\n\n- Allows an attribute access and assignment API rather than getter and setter method calls.\n- Can be used to make an attribute read-only.\n- Allows calculations to be lazy.\n- Provides a way to maintain the public interface of a class when the internals evolve independently of class users.\n\n## Cons\n\n- Can hide side-effects much like operator overloading.\n- Can be confusing for subclasses.\n\n## Decision\n\nProperties are allowed, but, like operator overloading, should only be used when necessary and when they match the expectations of typical attribute access. Otherwise, follow the getters and setters rules.\n\n- **Not allowed:** using a property to simply both get and set an internal attribute. No computation occurs, so the property is unnecessary; make the attribute public instead.\n- **Allowed:** using a property to control attribute access or to calculate a *trivially* derived value, because the logic is simple and unsurprising.\n\n### Implementation\n\n- Create properties with the `@property` decorator.\n- Manually implementing a property descriptor is considered a power feature.\n\n### Inheritance\n\nInheritance with properties can be non-obvious. Do not use properties to implement computations a subclass may ever want to override and extend.\n",
+  "claims": [
+    {
+      "quote": "Property implementations must match the general\nexpectations of regular attribute access: that they are cheap, straightforward,\nand unsurprising.",
+      "statement": "Property implementations must be cheap, straightforward, and unsurprising, like regular attribute access."
+    },
+    {
+      "quote": "Can be used to make an attribute read-only.",
+      "statement": "Properties can make an attribute read-only."
+    },
+    {
+      "quote": "Can hide side-effects much like operator overloading.",
+      "statement": "Properties can hide side-effects, much like operator overloading."
+    },
+    {
+      "quote": "should only be used when\nnecessary and match the expectations of typical attribute access",
+      "statement": "Properties should only be used when necessary and when they match typical attribute access expectations."
+    },
+    {
+      "quote": "using a property to simply both get and set an internal attribute\nisn't allowed: there is no computation occurring, so the property is unnecessary",
+      "statement": "A property that merely gets and sets an internal attribute is not allowed; the attribute should be public instead."
+    },
+    {
+      "quote": "using a property to control attribute access or to calculate a *trivially*\nderived value is allowed",
+      "statement": "Using a property to control access or compute a trivially derived value is allowed."
+    },
+    {
+      "quote": "Manually implementing a\nproperty descriptor is considered a [power feature](#power-features).",
+      "statement": "Manually implementing a property descriptor is considered a power feature."
+    },
+    {
+      "quote": "Do not use properties to\nimplement computations a subclass may ever want to override and extend.",
+      "statement": "Do not use properties for computations a subclass may want to override and extend."
+    }
+  ],
+  "description": "Explains when Python properties are allowed under the Google style guide: only for cheap, trivial, unsurprising logic, created with @property, and not for computations subclasses may override.",
+  "tags": [
+    "python",
+    "properties",
+    "style-guide",
+    "attributes"
+  ],
+  "type": "Rule"
+}

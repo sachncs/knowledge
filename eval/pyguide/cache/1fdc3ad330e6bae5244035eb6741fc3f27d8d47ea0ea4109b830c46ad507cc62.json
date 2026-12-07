@@ -1,0 +1,29 @@
+{
+  "body": "## Rule\n\nGenerally, put only one statement per line.\n\n## Exception: a test and its result on one line\n\nYou may put the result of a test on the same line as the test only if the entire statement fits on one line.\n\n- `try`/`except`: never allowed, because the `try` and `except` can't both fit on the same line.\n- `if`: allowed only when there is no `else`.\n\n## Examples\n\nYes:\n\n```python\n  if foo: bar(foo)\n```\n\nNo:\n\n```python\n  if foo: bar(foo)\n  else:   baz(foo)\n\n  try:               bar(foo)\n  except ValueError: baz(foo)\n\n  try:\n      bar(foo)\n  except ValueError: baz(foo)\n```\n",
+  "claims": [
+    {
+      "quote": "Generally only one statement per line.",
+      "statement": "The general rule is one statement per line."
+    },
+    {
+      "quote": "you may put the result of a test on the same line as the test only if the entire statement fits on one line",
+      "statement": "A test and its result may share a line only if the entire statement fits on one line."
+    },
+    {
+      "quote": "you can never do so with `try`/`except` since the `try` and `except` can't both fit on the same line",
+      "statement": "A try/except can never be put on shared lines, because try and except cannot both fit on one line."
+    },
+    {
+      "quote": "you can only do so with an `if` if there is no `else`",
+      "statement": "An if may use the same-line form only when it has no else."
+    }
+  ],
+  "description": "States the Google Python rule of one statement per line, and the narrow exception allowing a test and its result on one line only for an `if` without `else`, never for `try`/`except`.",
+  "tags": [
+    "statements",
+    "formatting",
+    "python",
+    "style"
+  ],
+  "type": "Rule"
+}

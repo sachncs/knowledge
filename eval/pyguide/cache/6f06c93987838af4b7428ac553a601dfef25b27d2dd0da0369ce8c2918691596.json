@@ -1,0 +1,45 @@
+{
+  "body": "Run `pylint` over your code using this [pylintrc](https://google.github.io/styleguide/pylintrc).\n\n## Definition\n\n`pylint` is a tool for finding bugs and style problems in Python source code. It finds problems that are typically caught by a compiler for less dynamic languages like C and C++. Because of Python's dynamic nature, some warnings may be incorrect; however, spurious warnings should be fairly infrequent.\n\n## Pros\n\nCatches easy-to-miss errors like typos, using-vars-before-assignment, etc.\n\n## Cons\n\n`pylint` isn't perfect. To take advantage of it, sometimes we'll need to write around it, suppress its warnings or fix it.\n\n## Decision\n\nMake sure you run `pylint` on your code.\n\n### Suppressing warnings\n\nSuppress warnings if they are inappropriate so that other issues are not hidden. To suppress warnings, set a line-level comment:\n\n```python\ndef do_PUT(self):  # WSGI name, so pylint: disable=invalid-name\n  ...\n```\n\n- `pylint` warnings are each identified by symbolic name (`empty-docstring`). Google-specific warnings start with `g-`.\n- If the reason for the suppression is not clear from the symbolic name, add an explanation.\n- Suppressing this way has the advantage that suppressions can be easily searched for and revisited.\n- Prefer `pylint: disable` to the deprecated older form `pylint: disable-msg`.\n\n### Finding warnings\n\nList all `pylint` warnings:\n\n```shell\npylint --list-msgs\n```\n\nGet more information on a particular message:\n\n```shell\npylint --help-msg=invalid-name\n```\n\n### Unused arguments\n\nUnused argument warnings can be suppressed by deleting the variables at the beginning of the function. Always include a comment explaining why you are deleting it. \"Unused.\" is sufficient. For example:\n\n```python\ndef viking_cafe_order(spam: str, beans: str, eggs: str | None = None) -> str:\n    del beans, eggs  # Unused by vikings.\n    return spam + spam + spam\n```\n\nOther common forms of suppressing this warning are using `_` as the identifier for the unused argument, prefixing the argument name with `unused_`, or assigning them to `_`. These forms are allowed but no longer encouraged, because they break callers that pass arguments by name and do not enforce that the arguments are actually unused.\n",
+  "claims": [
+    {
+      "quote": "Run `pylint` over your code using this",
+      "statement": "Code should be checked with pylint using Google's provided pylintrc."
+    },
+    {
+      "quote": "Because of the dynamic nature of Python, some warnings may be incorrect; however, spurious warnings should be fairly infrequent.",
+      "statement": "Pylint can produce incorrect warnings because Python is dynamic, but such spurious warnings should be fairly infrequent."
+    },
+    {
+      "quote": "Catches easy-to-miss errors like typos, using-vars-before-assignment, etc.",
+      "statement": "Pylint catches easy-to-miss errors such as typos and use of variables before assignment."
+    },
+    {
+      "quote": "Suppress warnings if they are inappropriate so that other issues are not hidden.",
+      "statement": "Inappropriate warnings should be suppressed so other issues are not hidden."
+    },
+    {
+      "quote": "Google-specific warnings start with `g-`.",
+      "statement": "Google-specific pylint warnings have names starting with `g-`."
+    },
+    {
+      "quote": "If the reason for the suppression is not clear from the symbolic name, add an explanation.",
+      "statement": "Suppression comments should carry an explanation when the symbolic name does not make the reason clear."
+    },
+    {
+      "quote": "Prefer `pylint: disable` to the deprecated older form `pylint: disable-msg`.",
+      "statement": "The older `pylint: disable-msg` form is deprecated in favor of `pylint: disable`."
+    },
+    {
+      "quote": "These break callers that pass arguments by name and do not enforce that the arguments are actually unused.",
+      "statement": "Unused-argument alternatives like `_` or `unused_` prefixes are discouraged because they break keyword callers and don't enforce non-use."
+    }
+  ],
+  "description": "Google requires running pylint with its pylintrc on all Python code, and explains how to suppress warnings properly, including line-level disables and handling unused arguments.",
+  "tags": [
+    "pylint",
+    "lint",
+    "python",
+    "warnings"
+  ],
+  "type": "Rule"
+}

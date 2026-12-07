@@ -1,0 +1,41 @@
+{
+  "body": "New language version semantic changes may be gated behind a special future import, enabling them on a per-file basis within earlier runtimes.\n\n## Definition\n\n`from __future__ import` statements turn on some of the more modern features, allowing early use of features from expected future Python versions.\n\n## Pros\n\n- Makes runtime version upgrades smoother: changes can be made per file while declaring compatibility and preventing regressions within those files.\n- Modern code is more maintainable, because it is less likely to accumulate technical debt that is problematic during future runtime upgrades.\n\n## Cons\n\n- Such code may not work on very old interpreter versions prior to the introduction of the needed future statement.\n- This need is more common in projects supporting an extremely wide variety of environments.\n\n## Decision\n\nUse of `from __future__ import` statements is encouraged. It lets a source file use more modern Python syntax features today. Once you no longer need to run on a version where the features are hidden behind a `__future__` import, feel free to remove those lines.\n\nIn code that may execute on versions as old as 3.5 rather than >= 3.7, import:\n\n```python\nfrom __future__ import generator_stop\n```\n\nFor more information, read the [Python future statement definitions](https://docs.python.org/3/library/__future__.html) documentation.\n\n### Removing the imports\n\n- Do not remove these imports until you are confident the code is only ever used in a sufficiently modern environment.\n- Even if you do not currently use the feature a future import enables, keeping it in the file prevents later modifications from inadvertently depending on the older behavior.\n\nUse other `from __future__` import statements as you see fit.\n",
+  "claims": [
+    {
+      "quote": "Use of `from __future__ import` statements is encouraged.",
+      "statement": "Use of `from __future__ import` statements is encouraged."
+    },
+    {
+      "quote": "In code that may execute on versions as old as 3.5 rather than >= 3.7, import:",
+      "statement": "Code that may run on Python 3.5 rather than >= 3.7 should import generator_stop from __future__."
+    },
+    {
+      "quote": "Once you no longer need to run on a version where the features are hidden behind a",
+      "statement": "Future imports can be removed once you no longer need to run on versions where the features are hidden behind them."
+    },
+    {
+      "quote": "Please don't remove these imports until you are confident the code is only ever used in a sufficiently modern environment.",
+      "statement": "Imports should not be removed until the code is confidently only used in a sufficiently modern environment."
+    },
+    {
+      "quote": "keeping it in place in the file prevents later modifications of the code from inadvertently depending on the older behavior.",
+      "statement": "Keeping an unused future import prevents later modifications from depending on older behavior."
+    },
+    {
+      "quote": "This has proven to make runtime version upgrades smoother as changes can be made on a per-file basis",
+      "statement": "Future imports make runtime version upgrades smoother by allowing per-file changes."
+    },
+    {
+      "quote": "Such code may not work on very old interpreter versions prior to the introduction of the needed future statement.",
+      "statement": "Code using future imports may not work on very old interpreters predating the needed future statement."
+    }
+  ],
+  "description": "Explains that Google's Python style encourages `from __future__` imports to adopt modern language features per file, when to import generator_stop, and when imports may be removed.",
+  "tags": [
+    "python",
+    "future-imports",
+    "compatibility",
+    "language-rules"
+  ],
+  "type": "Rule"
+}

@@ -1,0 +1,45 @@
+{
+  "body": "## Rule\n\nExplicitly close files and sockets when done with them. This extends to closeable resources that internally use sockets, such as database connections, and to other resources that must be closed in a similar fashion. Examples include:\n\n- [mmap](https://docs.python.org/3/library/mmap.html) mappings\n- [h5py File objects](https://docs.h5py.org/en/stable/high/file.html)\n- [matplotlib.pyplot figure windows](https://matplotlib.org/2.1.0/api/_as_gen/matplotlib.pyplot.close.html)\n\n## Downsides of leaving resources open\n\n- They may consume limited system resources, such as file descriptors. Code that deals with many such objects may exhaust those resources unnecessarily if they are not returned to the system promptly.\n- Holding files open may prevent other actions such as moving or deleting them, or unmounting a filesystem.\n- Files and sockets shared throughout a program may inadvertently be read from or written to after logically being closed. If they are actually closed, such attempts raise exceptions, making the problem known sooner.\n\n## Do not rely on destructors\n\nFiles and sockets (and some similar resources) are automatically closed when the object is destructed, but coupling the object's lifetime to the state of the resource is poor practice:\n\n- There are no guarantees as to when the runtime will invoke `__del__`. Different Python implementations use different memory management techniques, such as delayed garbage collection, which may increase the object's lifetime arbitrarily and indefinitely.\n- Unexpected references to the file, e.g. in globals or exception tracebacks, may keep it around longer than intended.\n\nRelying on finalizers for automatic cleanup with observable side effects has repeatedly led to major problems across many decades and multiple languages (the guide cites an article about Java finalizers).\n\n## Preferred: the `with` statement\n\n```python\nwith open(\"hello.txt\") as hello_file:\n    for line in hello_file:\n        print(line)\n```\n\n## File-like objects without `with` support\n\nUse `contextlib.closing()`:\n\n```python\nimport contextlib\n\nwith contextlib.closing(urllib.urlopen(\"http://www.python.org/\")) as front_page:\n    for line in front_page:\n        print(line)\n```\n\n## Exception\n\nIn rare cases where context-based resource management is infeasible, code documentation must explain clearly how resource lifetime is managed.\n",
+  "claims": [
+    {
+      "quote": "Explicitly close files and sockets when done with them.",
+      "statement": "Files, sockets, and similar resources such as database connections must be explicitly closed when done."
+    },
+    {
+      "quote": "Holding files open may prevent other actions such as moving or deleting them, or unmounting a filesystem.",
+      "statement": "Open files can prevent moving or deleting them, or unmounting a filesystem."
+    },
+    {
+      "quote": "If they are actually closed, attempts to read or write from them will raise exceptions, making the problem known sooner.",
+      "statement": "Truly closed shared resources raise exceptions on misuse, surfacing bugs sooner."
+    },
+    {
+      "quote": "There are no guarantees as to when the runtime will actually invoke the `__del__` method.",
+      "statement": "The runtime gives no guarantee about when __del__ is invoked."
+    },
+    {
+      "quote": "Unexpected references to the file, e.g. in globals or exception tracebacks, may keep it around longer than intended.",
+      "statement": "Unexpected references such as globals or tracebacks can keep a file alive longer than intended."
+    },
+    {
+      "quote": "The preferred way to manage files and similar resources is using the",
+      "statement": "The with statement is the preferred way to manage files and similar resources."
+    },
+    {
+      "quote": "For file-like objects that do not support the `with` statement, use `contextlib.closing()`:",
+      "statement": "contextlib.closing() should be used for file-like objects that do not support with."
+    },
+    {
+      "quote": "code documentation must explain clearly how resource lifetime is managed.",
+      "statement": "When context-based management is infeasible, documentation must explain how resource lifetime is managed."
+    }
+  ],
+  "description": "Rule requiring explicit closing of files, sockets, and similar stateful resources, preferably via the with statement or contextlib.closing, with reasons against relying on destructors for cleanup.",
+  "tags": [
+    "resources",
+    "files",
+    "with-statement",
+    "cleanup"
+  ],
+  "type": "Rule"
+}

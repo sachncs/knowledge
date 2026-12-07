@@ -1,0 +1,41 @@
+{
+  "body": "Use generators as needed.\n\n## Definition\n\nA generator function returns an iterator that yields a value each time it executes a yield statement. After it yields a value, the runtime state of the generator function is suspended until the next value is needed.\n\n## Pros\n\n- Simpler code, because the state of local variables and control flow are preserved for each call.\n- A generator uses less memory than a function that creates an entire list of values at once.\n\n## Cons\n\n- Local variables in the generator will not be garbage collected until the generator is either consumed to exhaustion or itself garbage collected.\n\n## Decision\n\nGenerators are fine to use.\n\n- Use \"Yields:\" rather than \"Returns:\" in the docstring for generator functions.\n- If the generator manages an expensive resource, make sure to force the clean up.\n- A good way to do the clean up is by wrapping the generator with a context manager (PEP-0533: https://peps.python.org/pep-0533/).\n",
+  "claims": [
+    {
+      "quote": "A generator function returns an iterator that yields a value each time it executes a yield statement.",
+      "statement": "A generator function returns an iterator that yields a value each time it executes a yield statement."
+    },
+    {
+      "quote": "the runtime state of the generator function is suspended until the next value is needed.",
+      "statement": "After yielding, the generator's runtime state is suspended until the next value is needed."
+    },
+    {
+      "quote": "A generator uses less memory than a function that creates an entire list of values at once.",
+      "statement": "Generators use less memory than functions that build an entire list of values at once."
+    },
+    {
+      "quote": "Local variables in the generator will not be garbage collected until the generator is either consumed to exhaustion or itself garbage collected.",
+      "statement": "Generator local variables are not garbage collected until the generator is exhausted or itself garbage collected."
+    },
+    {
+      "quote": "Use \"Yields:\" rather than \"Returns:\" in the docstring for generator functions.",
+      "statement": "Generator functions' docstrings should use \"Yields:\" instead of \"Returns:\"."
+    },
+    {
+      "quote": "If the generator manages an expensive resource, make sure to force the clean up.",
+      "statement": "Generators that manage an expensive resource must have their cleanup forced."
+    },
+    {
+      "quote": "A good way to do the clean up is by wrapping the generator with a context manager",
+      "statement": "Wrapping the generator with a context manager is a good way to do the cleanup."
+    }
+  ],
+  "description": "Generators are acceptable to use as needed; this covers what they are, their pros and cons, the \"Yields:\" docstring convention, and forcing cleanup of expensive resources via a context manager.",
+  "tags": [
+    "generators",
+    "python",
+    "docstrings",
+    "resource-cleanup"
+  ],
+  "type": "Rule"
+}

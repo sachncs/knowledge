@@ -1,0 +1,45 @@
+{
+  "body": "Import each module using the full pathname location of the module. All new code should import each module by its full package name.\n\n## Pros\n\n- Avoids conflicts in module names or incorrect imports due to the module search path not being what the author expected.\n- Makes it easier to find modules.\n\n## Cons\n\n- Makes it harder to deploy code because you have to replicate the package hierarchy. This is not really a problem with modern deployment mechanisms.\n\n## Decision\n\nAll new code should import each module by its full package name.\n\nCorrect imports:\n\n```python\nYes:\n  # Reference absl.flags in code with the complete name (verbose).\n  import absl.flags\n  from doctor.who import jodie\n\n  _FOO = absl.flags.DEFINE_string(...)\n```\n\n```python\nYes:\n  # Reference flags in code with just the module name (common).\n  from absl import flags\n  from doctor.who import jodie\n\n  _FOO = flags.DEFINE_string(...)\n```\n\n(Assume this file lives in `doctor/who/` where `jodie.py` also exists.)\n\nIncorrect import:\n\n```python\nNo:\n  # Unclear what module the author wanted and what will be imported.  The actual\n  # import behavior depends on external factors controlling sys.path.\n  # Which possible jodie module did the author intend to import?\n  import jodie\n```\n\n## sys.path assumption\n\nThe directory the main binary is located in should not be assumed to be in `sys.path`, despite that happening in some environments. Code should therefore assume that `import jodie` refers to a third-party or top-level package named `jodie`, not a local `jodie.py`.\n",
+  "claims": [
+    {
+      "quote": "Import each module using the full pathname location of the module.",
+      "statement": "Modules should be imported using their full pathname location."
+    },
+    {
+      "quote": "Avoids conflicts in module names or incorrect imports due to the module search path not being what the author expected.",
+      "statement": "Full-path imports avoid name conflicts and incorrect imports caused by an unexpected module search path."
+    },
+    {
+      "quote": "Makes it easier to find modules.",
+      "statement": "Full-path imports make modules easier to find."
+    },
+    {
+      "quote": "Makes it harder to deploy code because you have to replicate the package hierarchy.",
+      "statement": "A downside is harder deployment because the package hierarchy must be replicated, though this is not really a problem with modern deployment mechanisms."
+    },
+    {
+      "quote": "All new code should import each module by its full package name.",
+      "statement": "All new code must import each module by its full package name."
+    },
+    {
+      "quote": "The actual import behavior depends on external factors controlling sys.path.",
+      "statement": "A bare `import jodie` is disallowed because the actual import behavior depends on external factors controlling sys.path."
+    },
+    {
+      "quote": "The directory the main binary is located in should not be assumed to be in `sys.path` despite that happening in some environments.",
+      "statement": "The main binary's directory should not be assumed to be in sys.path."
+    },
+    {
+      "quote": "code should assume that `import jodie` refers to a third-party or top-level package named `jodie`, not a local `jodie.py`.",
+      "statement": "`import jodie` should be assumed to refer to a third-party or top-level package, not a local jodie.py."
+    }
+  ],
+  "description": "Rule requiring every module to be imported by its full package path, with pros, cons, and correct and incorrect import examples, including that the main binary's directory must not be assumed to be in sys.path.",
+  "tags": [
+    "python",
+    "imports",
+    "packages",
+    "style"
+  ],
+  "type": "Rule"
+}

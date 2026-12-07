@@ -1,0 +1,45 @@
+{
+  "body": "## Separate lines\n\nImports should be on separate lines. There are exceptions for `typing` and `collections.abc` imports.\n\n```python\nYes: from collections.abc import Mapping, Sequence\n     import os\n     import sys\n     from typing import Any, NewType\n```\n\n```python\nNo:  import os, sys\n```\n\n## Placement\n\nImports always go at the top of the file, just after any module comments and docstrings and before module globals and constants.\n\n## Grouping\n\nGroup imports from most generic to least generic:\n\n1. Python future import statements, e.g. `from __future__ import annotations`.\n2. Python standard library imports, e.g. `import sys`.\n3. Third-party module or package imports, e.g. `import tensorflow as tf`.\n4. Code repository sub-package imports, e.g. `from otherproject.ai import mind`.\n5. **Deprecated:** application-specific imports that are part of the same top-level sub-package as this file, e.g. `from myproject.backend.hgwells import time_machine`. Older Google Python Style code may do this, but it is no longer required. New code is encouraged not to bother with this; treat application-specific sub-package imports the same as other sub-package imports.\n\n## Sorting\n\nWithin each grouping, sort imports lexicographically, ignoring case, according to each module's full package path (the `path` in `from path import ...`). Code may optionally place a blank line between import sections.\n\n```python\nimport collections\nimport queue\nimport sys\n\nfrom absl import app\nfrom absl import flags\nimport bs4\nimport cryptography\nimport tensorflow as tf\n\nfrom book.genres import scifi\nfrom myproject.backend import huxley\nfrom myproject.backend.hgwells import time_machine\nfrom myproject.backend.state_machine import main_loop\nfrom otherproject.ai import body\nfrom otherproject.ai import mind\nfrom otherproject.ai import soul\n\n# Older style code may have these imports down here instead:\n#from myproject.backend.hgwells import time_machine\n#from myproject.backend.state_machine import main_loop\n```\n",
+  "claims": [
+    {
+      "quote": "Imports should be on separate lines; there are",
+      "statement": "Imports should each be on separate lines, with exceptions for typing and collections.abc imports."
+    },
+    {
+      "quote": "Imports are always put at the top of the file, just after any module comments and docstrings and before module globals and constants.",
+      "statement": "Imports go at the top of the file, after module comments and docstrings and before module globals and constants."
+    },
+    {
+      "quote": "Imports should be grouped from most generic to least generic:",
+      "statement": "Imports are grouped from most generic to least generic."
+    },
+    {
+      "quote": "Python future import statements. For example:",
+      "statement": "Future imports are the first group."
+    },
+    {
+      "quote": "New code is encouraged not to bother with this.",
+      "statement": "New code is encouraged not to use the deprecated application-specific import group."
+    },
+    {
+      "quote": "Simply treat application-specific sub-package imports the same as other sub-package imports.",
+      "statement": "Application-specific sub-package imports are treated like other sub-package imports."
+    },
+    {
+      "quote": "Within each grouping, imports should be sorted lexicographically, ignoring case, according to each module's full package path",
+      "statement": "Within each group, imports are sorted lexicographically, ignoring case, by full package path."
+    },
+    {
+      "quote": "Code may optionally place a blank line between import sections.",
+      "statement": "A blank line between import sections is optional."
+    }
+  ],
+  "description": "Rules for formatting Python imports: one import per line (with typing and collections.abc exceptions), placement at top of file, grouping from generic to specific, and lexicographic sorting within groups.",
+  "tags": [
+    "python",
+    "imports",
+    "formatting",
+    "style"
+  ],
+  "type": "Rule"
+}

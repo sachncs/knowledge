@@ -1,0 +1,41 @@
+{
+  "body": "Prefer small and focused functions.\n\n## Length limit\n\n- No hard limit is placed on function length, because long functions are sometimes appropriate.\n- If a function exceeds about 40 lines, think about whether it can be broken up without harming the structure of the program.\n\n## Rationale\n\n- Even if a long function works perfectly now, someone modifying it in a few months may add new behavior. This could result in bugs that are hard to find.\n- Short, simple functions make it easier for other people to read and modify the code.\n\n## Working with existing long functions\n\nYou may find long and complicated functions in existing code. Do not be intimidated by modifying existing code. Consider breaking the function into smaller, more manageable pieces if:\n\n- working with the function proves to be difficult,\n- errors in it are hard to debug, or\n- you want to use a piece of it in several different contexts.\n",
+  "claims": [
+    {
+      "quote": "Prefer small and focused functions.",
+      "statement": "Small and focused functions are preferred."
+    },
+    {
+      "quote": "We recognize that long functions are sometimes appropriate, so no hard limit is",
+      "statement": "The guide sets no hard limit on function length because long functions are sometimes appropriate."
+    },
+    {
+      "quote": "If a function exceeds about 40 lines, think about",
+      "statement": "A function exceeding about 40 lines should prompt consideration of breaking it up without harming program structure."
+    },
+    {
+      "quote": "someone modifying it in a few months may add new behavior.",
+      "statement": "Later modifications to a long function may add behavior and cause hard-to-find bugs."
+    },
+    {
+      "quote": "Keeping your functions short and simple makes it easier for other people to read",
+      "statement": "Short and simple functions are easier for others to read and modify."
+    },
+    {
+      "quote": "Do\nnot be intimidated by modifying existing code",
+      "statement": "Developers should not be intimidated by modifying existing code with long functions."
+    },
+    {
+      "quote": "you want to\nuse a piece of it in several different contexts, consider breaking up the",
+      "statement": "Breaking up a function is advised when it is difficult to work with, hard to debug, or partly reusable in several contexts."
+    }
+  ],
+  "description": "Guidance to prefer small, focused functions: no hard length limit, but consider splitting functions over about 40 lines, and refactor long existing functions when they prove hard to work with.",
+  "tags": [
+    "functions",
+    "function-length",
+    "readability",
+    "refactoring"
+  ],
+  "type": "Guideline"
+}

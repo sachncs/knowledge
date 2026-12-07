@@ -1,0 +1,45 @@
+{
+  "body": "**Avoid these features in your code.**\n\n## Definition\n\nPython is extremely flexible and offers many fancy features, including:\n\n- custom metaclasses\n- access to bytecode\n- on-the-fly compilation\n- dynamic inheritance\n- object reparenting\n- import hacks\n- reflection (e.g. some uses of `getattr()`)\n- modification of system internals\n- `__del__` methods implementing customized cleanup\n\n## Pros\n\nThese are powerful language features. They can make code more compact.\n\n## Cons\n\n- It is tempting to use these \"cool\" features when they are not absolutely necessary.\n- Code that uses unusual features underneath is harder to read, understand, and debug.\n- This does not seem so at first to the original author, but when revisiting the code, it tends to be more difficult than longer code that is straightforward.\n\n## Decision\n\nAvoid these features in your code.\n\n**Exception:** Standard library modules and classes that internally use these features are okay to use. Examples: `abc.ABCMeta`, `dataclasses`, and `enum`.\n",
+  "claims": [
+    {
+      "quote": "Avoid these features in your code.",
+      "statement": "Power features should be avoided in code."
+    },
+    {
+      "quote": "custom metaclasses, access to bytecode, on-the-fly compilation, dynamic\ninheritance, object reparenting, import hacks",
+      "statement": "Custom metaclasses and dynamic inheritance are among the features classed as power features."
+    },
+    {
+      "quote": "reflection (e.g. some uses of\n`getattr()`)",
+      "statement": "Some uses of reflection such as getattr() count as power features."
+    },
+    {
+      "quote": "`__del__` methods implementing\ncustomized cleanup",
+      "statement": "`__del__` methods implementing customized cleanup are listed as a power feature."
+    },
+    {
+      "quote": "They can make your code more compact.",
+      "statement": "Power features can make code more compact."
+    },
+    {
+      "quote": "It's very tempting to use these \"cool\" features when they're not absolutely\nnecessary.",
+      "statement": "Using these features is tempting even when not absolutely necessary."
+    },
+    {
+      "quote": "It's harder to read, understand, and debug code that's using unusual\nfeatures underneath.",
+      "statement": "Code using unusual features is harder to read, understand, and debug."
+    },
+    {
+      "quote": "Standard library modules and classes that internally use these features are okay\nto use",
+      "statement": "Standard library modules and classes that internally use these features are acceptable to use."
+    }
+  ],
+  "description": "Tells the reader to avoid Python power features such as metaclasses, bytecode access, dynamic inheritance, and reflection, while allowing standard library modules like abc.ABCMeta, dataclasses, and enum that use them internally.",
+  "tags": [
+    "python",
+    "power-features",
+    "readability",
+    "language-rules"
+  ],
+  "type": "Rule"
+}

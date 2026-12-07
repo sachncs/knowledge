@@ -1,0 +1,41 @@
+{
+  "body": "Use default iterators and operators for types that support them, like lists, dictionaries, and files.\n\n## Definition\n\nContainer types, like dictionaries and lists, define default iterators and membership test operators (`in` and `not in`).\n\n## Pros\n\n- The default iterators and operators are simple and efficient.\n- They express the operation directly, without extra method calls.\n- A function that uses default operators is generic. It can be used with any type that supports the operation.\n\n## Cons\n\nYou can't tell the type of objects by reading the method names (unless the variable has type annotations). This is also an advantage.\n\n## Decision\n\nUse default iterators and operators for types that support them, like lists, dictionaries, and files. The built-in types define iterator methods, too. Prefer these methods to methods that return lists, except that you should not mutate a container while iterating over it.\n\nYes:\n\n```python\nfor key in adict: ...\nif obj in alist: ...\nfor line in afile: ...\nfor k, v in adict.items(): ...\n```\n\nNo:\n\n```python\nfor key in adict.keys(): ...\nfor line in afile.readlines(): ...\n```\n",
+  "claims": [
+    {
+      "quote": "Use default iterators and operators for types that support them, like lists,\ndictionaries, and files.",
+      "statement": "Default iterators and operators should be used for types that support them, such as lists, dictionaries, and files."
+    },
+    {
+      "quote": "Container types, like dictionaries and lists, define default iterators and\nmembership test operators (\"in\" and \"not in\").",
+      "statement": "Container types define default iterators and membership test operators (in and not in)."
+    },
+    {
+      "quote": "The default iterators and operators are simple and efficient. They express the\noperation directly, without extra method calls.",
+      "statement": "Default iterators and operators are simple and efficient and express the operation without extra method calls."
+    },
+    {
+      "quote": "A function that uses default operators is generic. It can be used with any type that supports the operation.",
+      "statement": "A function using default operators is generic and works with any type supporting the operation."
+    },
+    {
+      "quote": "You can't tell the type of objects by reading the method names (unless the\nvariable has type annotations).",
+      "statement": "Reading method names does not reveal object types unless the variable has type annotations."
+    },
+    {
+      "quote": "Prefer\nthese methods to methods that return lists, except that you should not mutate a\ncontainer while iterating over it.",
+      "statement": "Iterator methods of built-in types are preferred over methods that return lists."
+    },
+    {
+      "quote": "except that you should not mutate a\ncontainer while iterating over it.",
+      "statement": "A container must not be mutated while iterating over it."
+    }
+  ],
+  "description": "Tells the reader to use default iterators and operators (for loops, in/not in) on lists, dictionaries, and files instead of explicit methods like keys() or readlines(), and not to mutate a container while iterating.",
+  "tags": [
+    "iterators",
+    "operators",
+    "containers",
+    "python"
+  ],
+  "type": "Rule"
+}

@@ -1,0 +1,25 @@
+{
+  "body": "Use parentheses sparingly.\n\n## Tuples\n\nIt is fine, though not required, to use parentheses around tuples.\n\n## Return and conditional statements\n\nDo not use parentheses in return statements or conditional statements unless they are used for implied line continuation or to indicate a tuple.\n\n## Good examples\n\n```python\nYes: if foo:\n         bar()\n     while x:\n         x = bar()\n     if x and y:\n         bar()\n     if not x:\n         bar()\n     # For a 1 item tuple the ()s are more visually obvious than the comma.\n     onesie = (foo,)\n     return foo\n     return spam, beans\n     return (spam, beans)\n     for (x, y) in dict.items(): ...\n```\n\n## Bad examples\n\n```python\nNo:  if (x):\n         bar()\n     if not(x):\n         bar()\n     return (foo)\n```\n",
+  "claims": [
+    {
+      "quote": "It is fine, though not required, to use parentheses around tuples.",
+      "statement": "Parentheses around tuples are allowed but not required."
+    },
+    {
+      "quote": "Do not use\nthem in return statements or conditional statements unless using parentheses for\nimplied line continuation or to indicate a tuple.",
+      "statement": "Parentheses should not be used in return or conditional statements except for implied line continuation or to indicate a tuple."
+    },
+    {
+      "quote": "# For a 1 item tuple the ()s are more visually obvious than the comma.",
+      "statement": "For a one-item tuple, parentheses are more visually obvious than the trailing comma."
+    }
+  ],
+  "description": "Rule to use parentheses sparingly in Python: optional around tuples, but not in return or conditional statements unless for implied line continuation or to indicate a tuple, with good and bad examples.",
+  "tags": [
+    "python",
+    "style",
+    "parentheses",
+    "syntax"
+  ],
+  "type": "Rule"
+}

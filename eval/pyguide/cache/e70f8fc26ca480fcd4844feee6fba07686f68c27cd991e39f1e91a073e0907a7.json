@@ -1,0 +1,21 @@
+{
+  "body": "Do not use semicolons in Python code, in either of these ways:\n\n- Do not terminate lines with semicolons.\n- Do not use semicolons to put two statements on the same line.\n",
+  "claims": [
+    {
+      "quote": "Do not terminate your lines with semicolons,",
+      "statement": "Lines must not be terminated with semicolons."
+    },
+    {
+      "quote": "do not use semicolons to put",
+      "statement": "Semicolons must not be used to put two statements on the same line."
+    }
+  ],
+  "description": "States the Google Python Style Guide rule against semicolons: do not end lines with them and do not use them to put two statements on one line.",
+  "tags": [
+    "semicolons",
+    "python",
+    "formatting",
+    "style"
+  ],
+  "type": "Rule"
+}

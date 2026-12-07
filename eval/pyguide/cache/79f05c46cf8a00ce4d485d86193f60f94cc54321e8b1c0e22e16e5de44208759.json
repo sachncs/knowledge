@@ -1,0 +1,41 @@
+{
+  "body": "Follow standard typographic rules for the use of spaces around punctuation.\n\n## Brackets\n\nNo whitespace inside parentheses, brackets or braces.\n\n```python\nYes: spam(ham[1], {'eggs': 2}, [])\nNo:  spam( ham[ 1 ], { 'eggs': 2 }, [ ] )\n```\n\n## Commas, semicolons, colons\n\nNo whitespace before a comma, semicolon, or colon. Do use whitespace after a comma, semicolon, or colon, except at the end of the line.\n\n```python\nYes: if x == 4:\n         print(x, y)\n     x, y = y, x\nNo:  if x == 4 :\n         print(x , y)\n     x , y = y , x\n```\n\n## Before opening parens/brackets\n\nNo whitespace before the open paren/bracket that starts an argument list, indexing or slicing.\n\n```python\nYes: spam(1)\nNo:  spam (1)\n\nYes: dict['key'] = list[index]\nNo:  dict ['key'] = list [index]\n```\n\n## Trailing whitespace\n\nNo trailing whitespace.\n\n## Binary operators\n\nSurround binary operators with a single space on either side for:\n\n- assignment (`=`)\n- comparisons (`==, <, >, !=, <>, <=, >=, in, not in, is, is not`)\n- Booleans (`and, or, not`)\n\nUse your better judgment for the insertion of spaces around arithmetic operators (`+`, `-`, `*`, `/`, `//`, `%`, `**`, `@`).\n\n```python\nYes: x == 1\nNo:  x<1\n```\n\n## Keyword arguments and default parameter values\n\nNever use spaces around `=` when passing keyword arguments or defining a default parameter value. The exception: when a type annotation is present, do use spaces around the `=` for the default parameter value.\n\n```python\nYes: def complex(real, imag=0.0): return Magic(r=real, i=imag)\nYes: def complex(real, imag: float = 0.0): return Magic(r=real, i=imag)\nNo:  def complex(real, imag = 0.0): return Magic(r = real, i = imag)\nNo:  def complex(real, imag: float=0.0): return Magic(r = real, i = imag)\n```\n\n## Vertical alignment\n\nDon't use spaces to vertically align tokens on consecutive lines, since it becomes a maintenance burden (applies to `:`, `#`, `=`, etc.).\n\n```python\nYes:\n  foo = 1000  # comment\n  long_name = 2  # comment that should not be aligned\n\n  dictionary = {\n      'foo': 1,\n      'long_name': 2,\n  }\n\nNo:\n  foo       = 1000  # comment\n  long_name = 2     # comment that should not be aligned\n\n  dictionary = {\n      'foo'      : 1,\n      'long_name': 2,\n  }\n```\n",
+  "claims": [
+    {
+      "quote": "No whitespace inside parentheses, brackets or braces.",
+      "statement": "No whitespace is allowed inside parentheses, brackets or braces."
+    },
+    {
+      "quote": "No whitespace before a comma, semicolon, or colon.",
+      "statement": "No whitespace goes before a comma, semicolon, or colon."
+    },
+    {
+      "quote": "comma, semicolon, or colon, except at the end of the line.",
+      "statement": "Whitespace is used after a comma, semicolon, or colon, except at the end of the line."
+    },
+    {
+      "quote": "No whitespace before the open paren/bracket that starts an argument list,",
+      "statement": "No whitespace goes before the open paren/bracket that starts an argument list, indexing or slicing."
+    },
+    {
+      "quote": "Surround binary operators with a single space on either side for assignment",
+      "statement": "Binary operators for assignment, comparisons and Booleans are surrounded by a single space on each side."
+    },
+    {
+      "quote": "Never use spaces around `=` when passing keyword arguments or defining a default",
+      "statement": "Spaces are never used around `=` for keyword arguments or default parameter values (with an exception for type-annotated defaults)."
+    },
+    {
+      "quote": "Don't use spaces to vertically align tokens on consecutive lines, since it",
+      "statement": "Spaces should not be used to vertically align tokens on consecutive lines, because of maintenance burden."
+    }
+  ],
+  "description": "Python whitespace rules: spacing inside brackets, around punctuation and operators, in keyword arguments and default values, trailing whitespace, and why not to vertically align tokens.",
+  "tags": [
+    "python",
+    "whitespace",
+    "formatting",
+    "style"
+  ],
+  "type": "Rule"
+}

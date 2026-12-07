@@ -1,0 +1,36 @@
+{
+  "body": "## Be consistent\n\nWhen editing code, take a few minutes to look at the code around you and determine its style. Match it.\n\n- If the code uses `_idx` suffixes in index variable names, use them too.\n- If comments have little boxes of hash marks around them, make your comments have little boxes of hash marks around them too.\n\n## Why\n\nStyle guidelines provide a common vocabulary of coding, so people can concentrate on what you're saying rather than on how you're saying it. The global style rules present that vocabulary, but local style is also important. Code you add that looks drastically different from the existing code around it throws readers out of their rhythm.\n\n## Limits of consistency\n\n- Consistency applies more heavily locally, and on choices unspecified by the global style.\n- Consistency should not generally be used as a justification for doing things in an old style without considering the benefits of the new style.\n- Also consider the tendency of the codebase to converge on newer styles over time.\n",
+  "claims": [
+    {
+      "quote": "If you're editing code, take a few minutes to look at the code around you and\ndetermine its style.",
+      "statement": "When editing code, you should examine the surrounding code and determine its style before writing."
+    },
+    {
+      "quote": "The point of having style guidelines is to have a common vocabulary of coding so\npeople can concentrate on what you're saying rather than on how you're saying\nit.",
+      "statement": "Style guidelines exist to provide a common vocabulary so readers can focus on content rather than manner of expression."
+    },
+    {
+      "quote": "We present global style rules here so people know the vocabulary, but local\nstyle is also important.",
+      "statement": "Both global style rules and local style matter."
+    },
+    {
+      "quote": "If code you add to a file looks drastically different\nfrom the existing code around it, it throws readers out of their rhythm",
+      "statement": "Code that looks drastically different from the surrounding code disrupts readers."
+    },
+    {
+      "quote": "It applies more heavily locally and on\nchoices unspecified by the global style.",
+      "statement": "Consistency applies more heavily at the local level and to choices the global style leaves unspecified."
+    },
+    {
+      "quote": "Consistency should not generally be\nused as a justification to do things in an old style without considering the\nbenefits of the new style, or the tendency of the codebase to converge on newer\nstyles over time.",
+      "statement": "Consistency should not generally justify using an old style without weighing the benefits of a newer one and the codebase's drift toward newer styles."
+    }
+  ],
+  "description": "Closing guidance of the Google Python Style Guide: be consistent with the style of the surrounding code when editing, while recognizing that consistency has limits and should not justify outdated styles.",
+  "tags": [
+    "consistency",
+    "style",
+    "code-editing"
+  ],
+  "type": "Guideline"
+}

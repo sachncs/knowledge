@@ -1,0 +1,41 @@
+{
+  "body": "Default argument values are okay to use in most cases, with one caveat: **do not use mutable objects as default values in a function or method definition.**\n\n## Definition\n\nYou can specify values for variables at the end of a function's parameter list, e.g., `def foo(a, b=0):`. If `foo` is called with only one argument, `b` is set to 0. If it is called with two arguments, `b` has the value of the second argument.\n\n## Pros\n\n- A function often uses many default values but occasionally needs to override them. Defaults make this easy without defining many functions for the rare exceptions.\n- Python does not support overloaded methods/functions, so default arguments are an easy way of \"faking\" overloading.\n\n## Cons\n\n- Default arguments are evaluated once at module load time.\n- This may cause problems if the argument is a mutable object such as a list or a dictionary. If the function modifies the object (e.g., by appending an item to a list), the default value is modified.\n\n## Decision\n\nOkay to use, but do not use mutable objects as default values.\n\n### Good\n\n```python\nYes: def foo(a, b=None):\n         if b is None:\n             b = []\nYes: def foo(a, b: Sequence | None = None):\n         if b is None:\n             b = []\nYes: def foo(a, b: Sequence = ()):  # Empty tuple OK since tuples are immutable.\n         ...\n```\n\n### Bad\n\n```python\nfrom absl import flags\n_FOO = flags.DEFINE_string(...)\n\nNo:  def foo(a, b=[]):\n         ...\nNo:  def foo(a, b=time.time()):  # Is `b` supposed to represent when this module was loaded?\n         ...\nNo:  def foo(a, b=_FOO.value):  # sys.argv has not yet been parsed...\n         ...\nNo:  def foo(a, b: Mapping = {}):  # Could still get passed to unchecked code.\n         ...\n```\n",
+  "claims": [
+    {
+      "quote": "Okay to use with the following caveat:",
+      "statement": "Default argument values are permitted, subject to a caveat."
+    },
+    {
+      "quote": "You can specify values for variables at the end of a function's parameter list,",
+      "statement": "Default values are specified at the end of a function's parameter list."
+    },
+    {
+      "quote": "Default argument values provide an easy way to do this, without having to define lots of functions for the rare exceptions.",
+      "statement": "Defaults let callers override rare cases without defining many separate functions."
+    },
+    {
+      "quote": "As Python does not support overloaded methods/functions, default arguments are an easy way of \"faking\" the overloading behavior.",
+      "statement": "Default arguments serve as a way to fake overloading, since Python lacks it."
+    },
+    {
+      "quote": "Default arguments are evaluated once at module load time.",
+      "statement": "Default arguments are evaluated only once, at module load time."
+    },
+    {
+      "quote": "If the function modifies the object (e.g., by appending an item to a list), the default value is modified.",
+      "statement": "A function that modifies a mutable default changes the default value itself."
+    },
+    {
+      "quote": "Do not use mutable objects as default values in the function or method definition.",
+      "statement": "Mutable objects must not be used as default values."
+    }
+  ],
+  "description": "Explains when Python default argument values are acceptable, their pros and cons, and the rule against mutable defaults, with good and bad examples.",
+  "tags": [
+    "python",
+    "functions",
+    "default-arguments",
+    "mutability"
+  ],
+  "type": "Rule"
+}
