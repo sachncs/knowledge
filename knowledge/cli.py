@@ -126,6 +126,12 @@ class BuildCommand(Command):
         )
         parser.add_argument("--cache", type=Path, help="draft cache (default: BUNDLE/.knowledge)")
         parser.add_argument("--workers", type=int, default=4, help="concurrent model calls")
+        parser.add_argument(
+            "--review-every",
+            type=int,
+            metavar="DAYS",
+            help="set stale_after this many days after each (re)generation; default: never",
+        )
         parser.add_argument("--now", type=parse_instant, help="instant to record (for replays)")
 
     def extractor(self, args: argparse.Namespace) -> Extractor:
@@ -145,6 +151,7 @@ class BuildCommand(Command):
             source_url=args.source_url,
             source_modified=args.source_modified,
             workers=args.workers,
+            review_every=dt.timedelta(days=args.review_every) if args.review_every else None,
         )
 
     def run(self, args: argparse.Namespace) -> int:

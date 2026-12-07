@@ -37,6 +37,7 @@ class Knowledge:
         offline: bool = False,
         depth: int = 2,
         workers: int = 4,
+        review_every: dt.timedelta | None = None,
         fetcher: Fetcher | None = None,
         extractor: Extractor | None = None,
     ) -> None:
@@ -47,6 +48,7 @@ class Knowledge:
             offline: Copy sections verbatim instead of calling a model.
             depth: Heading levels that become concepts.
             workers: Concurrent model calls.
+            review_every: Review policy that sets ``stale_after``; None never sets it.
             fetcher: Custom fetcher (timeouts, retries).
             extractor: Custom extractor; overrides ``model`` and ``offline``.
         """
@@ -54,6 +56,7 @@ class Knowledge:
         self.offline = offline
         self.depth = depth
         self.workers = workers
+        self.review_every = review_every
         self.fetcher = fetcher or Fetcher()
         self.extractor = extractor
 
@@ -77,6 +80,7 @@ class Knowledge:
             metadata=BundleMetadata(title, description, license),
             source_url=source_url,
             workers=self.workers,
+            review_every=self.review_every,
         )
 
     def build(

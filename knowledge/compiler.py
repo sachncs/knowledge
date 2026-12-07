@@ -335,6 +335,7 @@ class Compiler:
         source_url: str | None = None,
         source_modified: dt.datetime | None = None,
         workers: int = 4,
+        review_every: dt.timedelta | None = None,
     ) -> None:
         """Configures compilation.
 
@@ -346,8 +347,13 @@ class Compiler:
             source_url: Canonical URL to record as the source resource.
             source_modified: When the source last changed, if known.
             workers: Concurrent extractor calls.
+            review_every: Review policy. When set, each concept written gets
+                ``stale_after = generated.at + review_every``. When None the
+                compiler never writes ``stale_after`` (SPEC.md section 5.5:
+                do not invent one) and keeps any value a person set.
         """
         self.extractor = extractor
+        self.review_every = review_every
         self.outline = outline or Outline()
         self.clock = clock
         self.metadata = metadata or BundleMetadata()
@@ -637,6 +643,8 @@ class Compiler:
         else:
             document.remove("verified")
         document.set("sources", [self.source_entry(planned.section)])
+        if self.review_every is not None:
+            document.set("stale_after", Timestamp.format(self.now + self.review_every))
         document.set(PROVENANCE, self.provenance(planned, document, result))
 
     def write_new(self, planned: Planned, draft: Draft) -> None:
