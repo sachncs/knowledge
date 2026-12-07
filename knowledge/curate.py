@@ -175,8 +175,21 @@ class Curator:
         """
         concept = self.concept(concept_id)
         concept.path.unlink()
+        self.unlist(concept)
         self.log(f"* **Deletion**: {concept.rel}")
         return concept.path
+
+    @staticmethod
+    def unlist(concept: Concept) -> None:
+        """Removes a deleted concept's entry from its directory index."""
+        index = concept.path.parent / "index.md"
+        if not index.is_file():
+            return
+        lines = index.read_text(encoding="utf-8").splitlines(keepends=True)
+        target = f"]({concept.path.name})"
+        kept = [line for line in lines if not (line.lstrip().startswith("*") and target in line)]
+        if len(kept) != len(lines):
+            index.write_text("".join(kept), encoding="utf-8")
 
     def status(self, current_only: bool = False) -> list[ConceptStatus]:
         """Reports trust, freshness, lifecycle, and attestability per concept.

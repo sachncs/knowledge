@@ -234,6 +234,18 @@ def test_status_reports_lifecycle_and_current_id(status_root: Path) -> None:
     assert rows["fresh"]["attestable"] is False
 
 
+def test_purge_removes_the_index_entry(tmp_path: Path) -> None:
+    index = ROOT_INDEX + "\n* [Tabs](plain.md)\n* [Other](other.md)\n"
+    write(tmp_path, {"index.md": index, "plain.md": concept_text(), "other.md": concept_text()})
+
+    Curator(tmp_path, now=NOW).purge("plain")
+
+    text = (tmp_path / "index.md").read_text(encoding="utf-8")
+    assert "plain.md" not in text
+    assert "* [Other](other.md)" in text
+    assert "**Deletion**: plain.md" in (tmp_path / "log.md").read_text(encoding="utf-8")
+
+
 def test_status_has_no_current_version_for_a_retired_concept(tmp_path: Path) -> None:
     write(tmp_path, {"index.md": ROOT_INDEX, "gone.md": concept_text("status: deprecated\n")})
 
