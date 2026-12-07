@@ -1,0 +1,723 @@
+{
+  "skill": "google okf skills/okf-consume/SKILL.md @ 527e81a",
+  "now": "2026-12-08T00:00:00Z",
+  "fields": {
+    "tier": {
+      "agree": 40,
+      "total": 40,
+      "disagreements": []
+    },
+    "freshness": {
+      "agree": 40,
+      "total": 40,
+      "disagreements": []
+    },
+    "status": {
+      "agree": 40,
+      "total": 40,
+      "disagreements": []
+    },
+    "current_id": {
+      "agree": 40,
+      "total": 40,
+      "disagreements": []
+    },
+    "attestable": {
+      "agree": 40,
+      "total": 40,
+      "disagreements": []
+    }
+  },
+  "notes": [
+    "The consumer also answered a routing question (module-level constant naming) by reading the index, then naming.md and mutable-global-state.md, and showed the human-reviewed and machine-confirmed caveats correctly.",
+    "Before this check, a deprecated concept with no replacement was reported as its own current version; the consumer, following the skill, reported none. status now reports no current version.",
+    "The consumer noticed that a deprecation made with 'knowledge deprecate' left no entry in log.md and no marker in the index; both are now written.",
+    "It flagged the 'packages' concept as the only unverified one, with no explanation in the bundle; the reason (one model quote not found in the source) is recorded only in x-knowledge-provenance."
+  ],
+  "per_concept": {
+    "ours": [
+      {
+        "concept_id": "background",
+        "type": "Reference",
+        "tier": "machine-confirmed",
+        "freshness": "stale",
+        "status": "stable",
+        "current_id": "background",
+        "attestable": false
+      },
+      {
+        "concept_id": "parting-words",
+        "type": "Guideline",
+        "tier": "machine-confirmed",
+        "freshness": "unknown",
+        "status": "deprecated",
+        "current_id": null,
+        "attestable": false
+      },
+      {
+        "concept_id": "python-language-rules/comprehensions-generator-expressions",
+        "type": "Rule",
+        "tier": "machine-confirmed",
+        "freshness": "unknown",
+        "status": "stable",
+        "current_id": "python-language-rules/comprehensions-generator-expressions",
+        "attestable": false
+      },
+      {
+        "concept_id": "python-language-rules/conditional-expressions",
+        "type": "Rule",
+        "tier": "machine-confirmed",
+        "freshness": "unknown",
+        "status": "stable",
+        "current_id": "python-language-rules/conditional-expressions",
+        "attestable": false
+      },
+      {
+        "concept_id": "python-language-rules/default-argument-values",
+        "type": "Rule",
+        "tier": "machine-confirmed",
+        "freshness": "unknown",
+        "status": "stable",
+        "current_id": "python-language-rules/default-argument-values",
+        "attestable": false
+      },
+      {
+        "concept_id": "python-language-rules/default-iterators-and-operators",
+        "type": "Rule",
+        "tier": "machine-confirmed",
+        "freshness": "unknown",
+        "status": "stable",
+        "current_id": "python-language-rules/default-iterators-and-operators",
+        "attestable": false
+      },
+      {
+        "concept_id": "python-language-rules/exceptions",
+        "type": "Rule",
+        "tier": "machine-confirmed",
+        "freshness": "unknown",
+        "status": "stable",
+        "current_id": "python-language-rules/exceptions",
+        "attestable": false
+      },
+      {
+        "concept_id": "python-language-rules/function-and-method-decorators",
+        "type": "Rule",
+        "tier": "machine-confirmed",
+        "freshness": "unknown",
+        "status": "stable",
+        "current_id": "python-language-rules/function-and-method-decorators",
+        "attestable": false
+      },
+      {
+        "concept_id": "python-language-rules/generators",
+        "type": "Rule",
+        "tier": "machine-confirmed",
+        "freshness": "unknown",
+        "status": "stable",
+        "current_id": "python-language-rules/generators",
+        "attestable": false
+      },
+      {
+        "concept_id": "python-language-rules/imports",
+        "type": "Rule",
+        "tier": "machine-confirmed",
+        "freshness": "unknown",
+        "status": "stable",
+        "current_id": "python-language-rules/imports",
+        "attestable": false
+      },
+      {
+        "concept_id": "python-language-rules/lambda-functions",
+        "type": "Rule",
+        "tier": "machine-confirmed",
+        "freshness": "unknown",
+        "status": "stable",
+        "current_id": "python-language-rules/lambda-functions",
+        "attestable": false
+      },
+      {
+        "concept_id": "python-language-rules/lexical-scoping",
+        "type": "Rule",
+        "tier": "machine-confirmed",
+        "freshness": "unknown",
+        "status": "stable",
+        "current_id": "python-language-rules/lexical-scoping",
+        "attestable": false
+      },
+      {
+        "concept_id": "python-language-rules/lint",
+        "type": "Rule",
+        "tier": "machine-confirmed",
+        "freshness": "unknown",
+        "status": "stable",
+        "current_id": "python-language-rules/lint",
+        "attestable": false
+      },
+      {
+        "concept_id": "python-language-rules/modern-python-from-future-imports",
+        "type": "Rule",
+        "tier": "machine-confirmed",
+        "freshness": "unknown",
+        "status": "stable",
+        "current_id": "python-language-rules/modern-python-from-future-imports",
+        "attestable": false
+      },
+      {
+        "concept_id": "python-language-rules/mutable-global-state",
+        "type": "Rule",
+        "tier": "machine-confirmed",
+        "freshness": "unknown",
+        "status": "stable",
+        "current_id": "python-language-rules/mutable-global-state",
+        "attestable": false
+      },
+      {
+        "concept_id": "python-language-rules/nested-local-inner-classes-and-functions",
+        "type": "Rule",
+        "tier": "machine-confirmed",
+        "freshness": "unknown",
+        "status": "stable",
+        "current_id": "python-language-rules/nested-local-inner-classes-and-functions",
+        "attestable": false
+      },
+      {
+        "concept_id": "python-language-rules/packages",
+        "type": "Rule",
+        "tier": "unverified",
+        "freshness": "unknown",
+        "status": "stable",
+        "current_id": "python-language-rules/packages",
+        "attestable": false
+      },
+      {
+        "concept_id": "python-language-rules/power-features",
+        "type": "Rule",
+        "tier": "machine-confirmed",
+        "freshness": "unknown",
+        "status": "stable",
+        "current_id": "python-language-rules/power-features",
+        "attestable": false
+      },
+      {
+        "concept_id": "python-language-rules/properties",
+        "type": "Rule",
+        "tier": "machine-confirmed",
+        "freshness": "unknown",
+        "status": "stable",
+        "current_id": "python-language-rules/properties",
+        "attestable": false
+      },
+      {
+        "concept_id": "python-language-rules/threading",
+        "type": "Rule",
+        "tier": "machine-confirmed",
+        "freshness": "unknown",
+        "status": "stable",
+        "current_id": "python-language-rules/threading",
+        "attestable": false
+      },
+      {
+        "concept_id": "python-language-rules/true-false-evaluations",
+        "type": "Rule",
+        "tier": "machine-confirmed",
+        "freshness": "unknown",
+        "status": "stable",
+        "current_id": "python-language-rules/true-false-evaluations",
+        "attestable": false
+      },
+      {
+        "concept_id": "python-language-rules/type-annotated-code",
+        "type": "Rule",
+        "tier": "machine-confirmed",
+        "freshness": "unknown",
+        "status": "stable",
+        "current_id": "python-language-rules/type-annotated-code",
+        "attestable": false
+      },
+      {
+        "concept_id": "python-style-rules/blank-lines",
+        "type": "Rule",
+        "tier": "machine-confirmed",
+        "freshness": "unknown",
+        "status": "stable",
+        "current_id": "python-style-rules/blank-lines",
+        "attestable": false
+      },
+      {
+        "concept_id": "python-style-rules/comments-and-docstrings",
+        "type": "Rule",
+        "tier": "machine-confirmed",
+        "freshness": "unknown",
+        "status": "stable",
+        "current_id": "python-style-rules/comments-and-docstrings",
+        "attestable": false
+      },
+      {
+        "concept_id": "python-style-rules/files-sockets-and-similar-stateful-resources",
+        "type": "Rule",
+        "tier": "machine-confirmed",
+        "freshness": "unknown",
+        "status": "stable",
+        "current_id": "python-style-rules/files-sockets-and-similar-stateful-resources",
+        "attestable": false
+      },
+      {
+        "concept_id": "python-style-rules/function-length",
+        "type": "Guideline",
+        "tier": "machine-confirmed",
+        "freshness": "unknown",
+        "status": "stable",
+        "current_id": "python-style-rules/function-length",
+        "attestable": false
+      },
+      {
+        "concept_id": "python-style-rules/getters-and-setters",
+        "type": "Guideline",
+        "tier": "machine-confirmed",
+        "freshness": "unknown",
+        "status": "stable",
+        "current_id": "python-style-rules/getters-and-setters",
+        "attestable": false
+      },
+      {
+        "concept_id": "python-style-rules/imports-formatting",
+        "type": "Rule",
+        "tier": "machine-confirmed",
+        "freshness": "unknown",
+        "status": "stable",
+        "current_id": "python-style-rules/imports-formatting",
+        "attestable": false
+      },
+      {
+        "concept_id": "python-style-rules/indentation",
+        "type": "Rule",
+        "tier": "machine-confirmed",
+        "freshness": "unknown",
+        "status": "stable",
+        "current_id": "python-style-rules/indentation",
+        "attestable": false
+      },
+      {
+        "concept_id": "python-style-rules/line-length",
+        "type": "Rule",
+        "tier": "machine-confirmed",
+        "freshness": "unknown",
+        "status": "stable",
+        "current_id": "python-style-rules/line-length",
+        "attestable": false
+      },
+      {
+        "concept_id": "python-style-rules/main",
+        "type": "Rule",
+        "tier": "machine-confirmed",
+        "freshness": "unknown",
+        "status": "stable",
+        "current_id": "python-style-rules/main",
+        "attestable": false
+      },
+      {
+        "concept_id": "python-style-rules/naming",
+        "type": "Rule",
+        "tier": "human-reviewed",
+        "freshness": "unknown",
+        "status": "stable",
+        "current_id": "python-style-rules/naming",
+        "attestable": false
+      },
+      {
+        "concept_id": "python-style-rules/parentheses",
+        "type": "Rule",
+        "tier": "machine-confirmed",
+        "freshness": "unknown",
+        "status": "stable",
+        "current_id": "python-style-rules/parentheses",
+        "attestable": false
+      },
+      {
+        "concept_id": "python-style-rules/semicolons",
+        "type": "Rule",
+        "tier": "machine-confirmed",
+        "freshness": "unknown",
+        "status": "stable",
+        "current_id": "python-style-rules/semicolons",
+        "attestable": false
+      },
+      {
+        "concept_id": "python-style-rules/shebang-line",
+        "type": "Rule",
+        "tier": "machine-confirmed",
+        "freshness": "unknown",
+        "status": "stable",
+        "current_id": "python-style-rules/shebang-line",
+        "attestable": false
+      },
+      {
+        "concept_id": "python-style-rules/statements",
+        "type": "Rule",
+        "tier": "machine-confirmed",
+        "freshness": "unknown",
+        "status": "stable",
+        "current_id": "python-style-rules/statements",
+        "attestable": false
+      },
+      {
+        "concept_id": "python-style-rules/strings",
+        "type": "Rule",
+        "tier": "machine-confirmed",
+        "freshness": "unknown",
+        "status": "stable",
+        "current_id": "python-style-rules/strings",
+        "attestable": false
+      },
+      {
+        "concept_id": "python-style-rules/todo-comments",
+        "type": "Rule",
+        "tier": "machine-confirmed",
+        "freshness": "unknown",
+        "status": "stable",
+        "current_id": "python-style-rules/todo-comments",
+        "attestable": false
+      },
+      {
+        "concept_id": "python-style-rules/type-annotations",
+        "type": "Rule",
+        "tier": "machine-confirmed",
+        "freshness": "unknown",
+        "status": "stable",
+        "current_id": "python-style-rules/type-annotations",
+        "attestable": false
+      },
+      {
+        "concept_id": "python-style-rules/whitespace",
+        "type": "Rule",
+        "tier": "machine-confirmed",
+        "freshness": "unknown",
+        "status": "stable",
+        "current_id": "python-style-rules/whitespace",
+        "attestable": false
+      }
+    ],
+    "theirs": [
+      {
+        "concept_id": "background",
+        "tier": "machine-confirmed",
+        "freshness": "stale",
+        "status": "stable",
+        "current_id": "background",
+        "attestable": false
+      },
+      {
+        "concept_id": "parting-words",
+        "tier": "machine-confirmed",
+        "freshness": "unknown",
+        "status": "deprecated",
+        "current_id": null,
+        "attestable": false
+      },
+      {
+        "concept_id": "python-language-rules/comprehensions-generator-expressions",
+        "tier": "machine-confirmed",
+        "freshness": "unknown",
+        "status": "stable",
+        "current_id": "python-language-rules/comprehensions-generator-expressions",
+        "attestable": false
+      },
+      {
+        "concept_id": "python-language-rules/conditional-expressions",
+        "tier": "machine-confirmed",
+        "freshness": "unknown",
+        "status": "stable",
+        "current_id": "python-language-rules/conditional-expressions",
+        "attestable": false
+      },
+      {
+        "concept_id": "python-language-rules/default-argument-values",
+        "tier": "machine-confirmed",
+        "freshness": "unknown",
+        "status": "stable",
+        "current_id": "python-language-rules/default-argument-values",
+        "attestable": false
+      },
+      {
+        "concept_id": "python-language-rules/default-iterators-and-operators",
+        "tier": "machine-confirmed",
+        "freshness": "unknown",
+        "status": "stable",
+        "current_id": "python-language-rules/default-iterators-and-operators",
+        "attestable": false
+      },
+      {
+        "concept_id": "python-language-rules/exceptions",
+        "tier": "machine-confirmed",
+        "freshness": "unknown",
+        "status": "stable",
+        "current_id": "python-language-rules/exceptions",
+        "attestable": false
+      },
+      {
+        "concept_id": "python-language-rules/function-and-method-decorators",
+        "tier": "machine-confirmed",
+        "freshness": "unknown",
+        "status": "stable",
+        "current_id": "python-language-rules/function-and-method-decorators",
+        "attestable": false
+      },
+      {
+        "concept_id": "python-language-rules/generators",
+        "tier": "machine-confirmed",
+        "freshness": "unknown",
+        "status": "stable",
+        "current_id": "python-language-rules/generators",
+        "attestable": false
+      },
+      {
+        "concept_id": "python-language-rules/imports",
+        "tier": "machine-confirmed",
+        "freshness": "unknown",
+        "status": "stable",
+        "current_id": "python-language-rules/imports",
+        "attestable": false
+      },
+      {
+        "concept_id": "python-language-rules/lambda-functions",
+        "tier": "machine-confirmed",
+        "freshness": "unknown",
+        "status": "stable",
+        "current_id": "python-language-rules/lambda-functions",
+        "attestable": false
+      },
+      {
+        "concept_id": "python-language-rules/lexical-scoping",
+        "tier": "machine-confirmed",
+        "freshness": "unknown",
+        "status": "stable",
+        "current_id": "python-language-rules/lexical-scoping",
+        "attestable": false
+      },
+      {
+        "concept_id": "python-language-rules/lint",
+        "tier": "machine-confirmed",
+        "freshness": "unknown",
+        "status": "stable",
+        "current_id": "python-language-rules/lint",
+        "attestable": false
+      },
+      {
+        "concept_id": "python-language-rules/modern-python-from-future-imports",
+        "tier": "machine-confirmed",
+        "freshness": "unknown",
+        "status": "stable",
+        "current_id": "python-language-rules/modern-python-from-future-imports",
+        "attestable": false
+      },
+      {
+        "concept_id": "python-language-rules/mutable-global-state",
+        "tier": "machine-confirmed",
+        "freshness": "unknown",
+        "status": "stable",
+        "current_id": "python-language-rules/mutable-global-state",
+        "attestable": false
+      },
+      {
+        "concept_id": "python-language-rules/nested-local-inner-classes-and-functions",
+        "tier": "machine-confirmed",
+        "freshness": "unknown",
+        "status": "stable",
+        "current_id": "python-language-rules/nested-local-inner-classes-and-functions",
+        "attestable": false
+      },
+      {
+        "concept_id": "python-language-rules/packages",
+        "tier": "unverified",
+        "freshness": "unknown",
+        "status": "stable",
+        "current_id": "python-language-rules/packages",
+        "attestable": false
+      },
+      {
+        "concept_id": "python-language-rules/power-features",
+        "tier": "machine-confirmed",
+        "freshness": "unknown",
+        "status": "stable",
+        "current_id": "python-language-rules/power-features",
+        "attestable": false
+      },
+      {
+        "concept_id": "python-language-rules/properties",
+        "tier": "machine-confirmed",
+        "freshness": "unknown",
+        "status": "stable",
+        "current_id": "python-language-rules/properties",
+        "attestable": false
+      },
+      {
+        "concept_id": "python-language-rules/threading",
+        "tier": "machine-confirmed",
+        "freshness": "unknown",
+        "status": "stable",
+        "current_id": "python-language-rules/threading",
+        "attestable": false
+      },
+      {
+        "concept_id": "python-language-rules/true-false-evaluations",
+        "tier": "machine-confirmed",
+        "freshness": "unknown",
+        "status": "stable",
+        "current_id": "python-language-rules/true-false-evaluations",
+        "attestable": false
+      },
+      {
+        "concept_id": "python-language-rules/type-annotated-code",
+        "tier": "machine-confirmed",
+        "freshness": "unknown",
+        "status": "stable",
+        "current_id": "python-language-rules/type-annotated-code",
+        "attestable": false
+      },
+      {
+        "concept_id": "python-style-rules/blank-lines",
+        "tier": "machine-confirmed",
+        "freshness": "unknown",
+        "status": "stable",
+        "current_id": "python-style-rules/blank-lines",
+        "attestable": false
+      },
+      {
+        "concept_id": "python-style-rules/comments-and-docstrings",
+        "tier": "machine-confirmed",
+        "freshness": "unknown",
+        "status": "stable",
+        "current_id": "python-style-rules/comments-and-docstrings",
+        "attestable": false
+      },
+      {
+        "concept_id": "python-style-rules/files-sockets-and-similar-stateful-resources",
+        "tier": "machine-confirmed",
+        "freshness": "unknown",
+        "status": "stable",
+        "current_id": "python-style-rules/files-sockets-and-similar-stateful-resources",
+        "attestable": false
+      },
+      {
+        "concept_id": "python-style-rules/function-length",
+        "tier": "machine-confirmed",
+        "freshness": "unknown",
+        "status": "stable",
+        "current_id": "python-style-rules/function-length",
+        "attestable": false
+      },
+      {
+        "concept_id": "python-style-rules/getters-and-setters",
+        "tier": "machine-confirmed",
+        "freshness": "unknown",
+        "status": "stable",
+        "current_id": "python-style-rules/getters-and-setters",
+        "attestable": false
+      },
+      {
+        "concept_id": "python-style-rules/imports-formatting",
+        "tier": "machine-confirmed",
+        "freshness": "unknown",
+        "status": "stable",
+        "current_id": "python-style-rules/imports-formatting",
+        "attestable": false
+      },
+      {
+        "concept_id": "python-style-rules/indentation",
+        "tier": "machine-confirmed",
+        "freshness": "unknown",
+        "status": "stable",
+        "current_id": "python-style-rules/indentation",
+        "attestable": false
+      },
+      {
+        "concept_id": "python-style-rules/line-length",
+        "tier": "machine-confirmed",
+        "freshness": "unknown",
+        "status": "stable",
+        "current_id": "python-style-rules/line-length",
+        "attestable": false
+      },
+      {
+        "concept_id": "python-style-rules/main",
+        "tier": "machine-confirmed",
+        "freshness": "unknown",
+        "status": "stable",
+        "current_id": "python-style-rules/main",
+        "attestable": false
+      },
+      {
+        "concept_id": "python-style-rules/naming",
+        "tier": "human-reviewed",
+        "freshness": "unknown",
+        "status": "stable",
+        "current_id": "python-style-rules/naming",
+        "attestable": false
+      },
+      {
+        "concept_id": "python-style-rules/parentheses",
+        "tier": "machine-confirmed",
+        "freshness": "unknown",
+        "status": "stable",
+        "current_id": "python-style-rules/parentheses",
+        "attestable": false
+      },
+      {
+        "concept_id": "python-style-rules/semicolons",
+        "tier": "machine-confirmed",
+        "freshness": "unknown",
+        "status": "stable",
+        "current_id": "python-style-rules/semicolons",
+        "attestable": false
+      },
+      {
+        "concept_id": "python-style-rules/shebang-line",
+        "tier": "machine-confirmed",
+        "freshness": "unknown",
+        "status": "stable",
+        "current_id": "python-style-rules/shebang-line",
+        "attestable": false
+      },
+      {
+        "concept_id": "python-style-rules/statements",
+        "tier": "machine-confirmed",
+        "freshness": "unknown",
+        "status": "stable",
+        "current_id": "python-style-rules/statements",
+        "attestable": false
+      },
+      {
+        "concept_id": "python-style-rules/strings",
+        "tier": "machine-confirmed",
+        "freshness": "unknown",
+        "status": "stable",
+        "current_id": "python-style-rules/strings",
+        "attestable": false
+      },
+      {
+        "concept_id": "python-style-rules/todo-comments",
+        "tier": "machine-confirmed",
+        "freshness": "unknown",
+        "status": "stable",
+        "current_id": "python-style-rules/todo-comments",
+        "attestable": false
+      },
+      {
+        "concept_id": "python-style-rules/type-annotations",
+        "tier": "machine-confirmed",
+        "freshness": "unknown",
+        "status": "stable",
+        "current_id": "python-style-rules/type-annotations",
+        "attestable": false
+      },
+      {
+        "concept_id": "python-style-rules/whitespace",
+        "tier": "machine-confirmed",
+        "freshness": "unknown",
+        "status": "stable",
+        "current_id": "python-style-rules/whitespace",
+        "attestable": false
+      }
+    ]
+  }
+}
