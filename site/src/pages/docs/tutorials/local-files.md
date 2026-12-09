@@ -141,13 +141,13 @@ added       releases/changelog
 added       on-call
 3 added, 0 regenerated, 0 retired, 0 conflict, 0 unchanged; 6 file(s) written
 
-$ find ./handbook -name '*.md'
-./handbook/releases/versioning.md
+$ find ./handbook -name '*.md' | sort
+./handbook/index.md
+./handbook/log.md
+./handbook/on-call.md
 ./handbook/releases/changelog.md
 ./handbook/releases/index.md
-./handbook/log.md
-./handbook/index.md
-./handbook/on-call.md
+./handbook/releases/versioning.md
 
 $ knowledge lint ./handbook
 6 files checked: 0 errors, 0 warnings, 0 info. The bundle is conformant.
