@@ -18,6 +18,7 @@ import unicodedata
 import urllib.error
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 from urllib.parse import urlparse
 from urllib.request import Request, urlopen
 
@@ -53,6 +54,36 @@ def normalize_text(text: str) -> str:
     return WHITESPACE.sub(" ", text).strip()
 
 
+LINK_TARGET = re.compile(r"\]\((?:[^()]|\([^()]*\))*\)|\]\[[^\]]*\]")
+ESCAPE = re.compile(r"\\([\\`*_{}\[\]()#+\-.!|<>~])")
+LIST_MARKER = re.compile(r"(?m)^\s*(?:[-*+\u2022\u25e6\u25aa\u2013]|\d{1,3}[.)])\s+")
+BULLET = re.compile(r"(?<!\S)[\u2022\u25e6\u25aa](?=\s)")
+
+
+def rendered_text(text: str) -> str:
+    """Normalizes text as a reader would see it, for quote matching.
+
+    On top of :func:`normalize_text`, drops what a rendered document never
+    shows: link targets (``[text](url)`` reads as ``text``), backslash
+    escapes, and list markers and bullets. A quote copied from Markdown
+    source then matches the same passage in a PDF or HTML rendering, and the
+    other way round.
+
+    Not used for :attr:`Section.digest`, so changing it never invalidates a
+    bundle.
+
+    Args:
+        text: Markdown or plain text.
+
+    Returns:
+        The normalized visible text.
+    """
+    text = LINK_TARGET.sub("", text).replace("[", "")
+    text = ESCAPE.sub(r"\1", text)
+    text = BULLET.sub(" ", LIST_MARKER.sub("", text))
+    return normalize_text(text)
+
+
 def slugify(text: str) -> str:
     """Makes a filesystem- and URL-safe slug from a heading.
 
@@ -83,6 +114,10 @@ class Section:
         anchors: Fragment ids that point at the heading, primary one last.
         inner_anchors: Fragment ids of merged subsections (see
             :meth:`knowledge.compiler.Outline.merge`).
+        pages: First and last page the section spans, for paged sources
+            such as PDF; empty otherwise. Not part of :attr:`digest`.
+        kind: The concept type the source itself establishes (a database
+            table is a ``Table``); empty to let the extractor decide.
     """
 
     path: tuple[str, ...]
@@ -90,6 +125,8 @@ class Section:
     text: str
     anchors: tuple[str, ...] = ()
     inner_anchors: tuple[str, ...] = ()
+    pages: tuple[int, ...] = ()
+    kind: str = ""
 
     @property
     def anchor(self) -> str | None:
@@ -129,15 +166,39 @@ class Fetched:
 
     Attributes:
         location: URL or file path it came from.
-        text: Decoded content.
+        text: Decoded content; empty for binary formats such as PDF.
         content_type: MIME type, guessed from the extension for files.
         last_modified: When the source last changed, if known.
+        data: The raw bytes, kept for binary formats such as PDF.
     """
 
     location: str
     text: str
     content_type: str
     last_modified: dt.datetime | None = None
+    data: bytes | None = None
+
+
+def fetched_from_bytes(location: str, raw: bytes, modified: dt.datetime | None = None) -> Fetched:
+    """Wraps a file's bytes, telling the format from its extension or content.
+
+    PDF (by extension or by its ``%PDF-`` signature) keeps its bytes; HTML
+    (``.html``, ``.htm``) and everything else (Markdown) are decoded as UTF-8.
+
+    Args:
+        location: Where the bytes came from; its extension names the format.
+        raw: The content.
+        modified: When the file last changed, if known.
+
+    Returns:
+        The fetched content.
+    """
+    suffix = Path(urlparse(location).path).suffix.lower()
+    if suffix == ".pdf" or raw.startswith(b"%PDF-"):
+        return Fetched(location, "", "application/pdf", modified, raw)
+    text = raw.decode("utf-8", errors="replace")
+    content_type = "text/html" if suffix in (".html", ".htm") else "text/markdown"
+    return Fetched(location, text, content_type, modified)
 
 
 class Fetcher:
@@ -193,12 +254,11 @@ class Fetcher:
         """
         path = Path(location)
         try:
-            text = path.read_text(encoding="utf-8", errors="replace")
+            raw = path.read_bytes()
             modified = dt.datetime.fromtimestamp(path.stat().st_mtime, dt.UTC)
         except OSError as error:
             raise FetchError(f"cannot read {location}: {error}") from error
-        content_type = "text/html" if path.suffix.lower() in (".html", ".htm") else "text/markdown"
-        return Fetched(str(location), text, content_type, modified)
+        return fetched_from_bytes(str(location), raw, modified)
 
     def fetch_url(self, url: str) -> Fetched:
         """Fetches a URL, retrying network errors, 429, and 5xx responses.
@@ -225,14 +285,13 @@ class Fetcher:
                     if len(raw) > self.max_bytes:
                         raise FetchError(f"response too large: over {self.max_bytes} bytes")
                     content_type = response.headers.get("Content-Type", "text/html")
-                    charset = response.headers.get_content_charset() or "utf-8"
+                    content_type = content_type.split(";")[0].strip()
                     modified = response.headers.get("Last-Modified")
-                    return Fetched(
-                        url,
-                        raw.decode(charset, errors="replace"),
-                        content_type.split(";")[0].strip(),
-                        email.utils.parsedate_to_datetime(modified) if modified else None,
-                    )
+                    when = email.utils.parsedate_to_datetime(modified) if modified else None
+                    if content_type == "application/pdf" or raw.startswith(b"%PDF-"):
+                        return Fetched(url, "", "application/pdf", when, raw)
+                    charset = response.headers.get_content_charset() or "utf-8"
+                    return Fetched(url, raw.decode(charset, errors="replace"), content_type, when)
             except urllib.error.HTTPError as error:
                 last_error = f"HTTP {error.code} {error.reason} for {url}"
                 if 400 <= error.code < 500 and error.code != 429:
@@ -264,9 +323,49 @@ class Source:
         return self.fetched.location
 
     @property
+    def reader(self) -> str | None:
+        """Identifies the parser that turns raw bytes into text, if one does.
+
+        None for Markdown and HTML, whose sections are the text itself.
+        """
+        return None
+
+    def usage(self, section: Section) -> dict[str, Any] | None:
+        """How much the thing a section describes is used, if the source knows.
+
+        Returns:
+            ``{"usage_count": int, "since": datetime}`` for the window from
+            ``since`` until now (§5.1), or None.
+        """
+        return None
+
+    def transcribed_by(self, section: Section) -> str | None:
+        """The model that transcribed a section's text, when OCR produced it.
+
+        None for text read from the source itself (the default).
+        """
+        return None
+
+    def confirm(self, quotes: list[str], section: Section) -> str | None:
+        """Confirms quotes against the source with an independent parser.
+
+        Sources whose sections are their own text (Markdown, HTML) have
+        nothing to add to the quote check, so the default confirms nothing.
+
+        Args:
+            quotes: Quotes the quote check already found in the section.
+            section: The section they came from.
+
+        Returns:
+            The actor that confirmed every quote, or None.
+        """
+        return None
+
+    @property
     def digest(self) -> str:
         """SHA-256 of the raw content."""
-        return hashlib.sha256(self.fetched.text.encode("utf-8")).hexdigest()
+        raw = self.fetched.data
+        return hashlib.sha256(raw if raw is not None else self.fetched.text.encode()).hexdigest()
 
     @property
     def title(self) -> str:
@@ -285,15 +384,22 @@ class Source:
         raise NotImplementedError
 
     @staticmethod
-    def open(fetched: Fetched) -> Source:
+    def open(fetched: Fetched, ocr: Any = None) -> Source:
         """Returns the subclass that can read the content.
 
         Args:
             fetched: The raw document.
+            ocr: :class:`~knowledge.ocr.Ocr` settings for scanned PDF pages;
+                None leaves such pages unread.
 
         Returns:
-            An :class:`HtmlSource` for HTML, else a :class:`MarkdownSource`.
+            A :class:`~knowledge.pdf.PdfSource` for PDF, an
+            :class:`HtmlSource` for HTML, else a :class:`MarkdownSource`.
         """
+        if fetched.content_type == "application/pdf":
+            from knowledge.pdf import PdfSource
+
+            return PdfSource(fetched, ocr)
         looks_html = fetched.text.lstrip()[:200].lower().startswith(("<!doctype html", "<html"))
         if "html" in fetched.content_type or looks_html:
             return HtmlSource(fetched)

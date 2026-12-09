@@ -18,7 +18,7 @@ from pathlib import Path
 from typing import Any
 
 from knowledge.exceptions import ExtractionError
-from knowledge.sources import Section, normalize_text
+from knowledge.sources import Section, normalize_text, rendered_text
 from knowledge.version import __version__
 
 PROMPT_VERSION = "2"
@@ -137,7 +137,7 @@ class QuoteCheck:
 
     @staticmethod
     def run(draft: Draft, section: Section) -> QuoteResult:
-        """Checks each quote after normalizing both sides.
+        """Checks each quote after normalizing both sides to rendered text.
 
         Args:
             draft: The extractor's draft.
@@ -146,11 +146,11 @@ class QuoteCheck:
         Returns:
             Which quotes were found and which were not.
         """
-        haystack = section.plain_text
+        haystack = rendered_text(section.text)
         found: list[str] = []
         missing: list[str] = []
         for claim in draft.claims:
-            needle = normalize_text(claim.quote)
+            needle = rendered_text(claim.quote)
             (found if needle and needle in haystack else missing).append(claim.quote)
         return QuoteResult(found, missing)
 
