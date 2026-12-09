@@ -36,82 +36,232 @@ print(k.check("guide.md", "bundle"))
 # []
 ```
 
+<!-- BEGIN GENERATED: api-knowledge -->
+
 ## `Knowledge`
 
 ```python
 Knowledge(
-    model: str = "anthropic/claude-sonnet-5-5",
+    model: str = 'anthropic/claude-sonnet-5-5',
     offline: bool = False,
     depth: int = 2,
     workers: int = 4,
-    review_every: datetime.timedelta | None = None,
+    review_every: dt.timedelta | None = None,
     fetcher: Fetcher | None = None,
     extractor: Extractor | None = None,
+    storage_options: dict[str, Any] | None = None,
+    sample: int = 0,
+    ocr: bool | str = False,
+    ocr_budget: int = 500,
+    limits: Limits = Limits(timeout=120.0, memory=2048),
 )
 ```
 
+Configures the SDK.
+
 | Argument | Meaning |
 |---|---|
-| `model` | litellm model id used to draft concepts. The SDK does not read `$KNOWLEDGE_MODEL`; pass the id explicitly. |
-| `offline` | Use the verbatim extractor. No model calls. |
-| `depth` | Heading levels, below the document title, that become concepts. |
+| `model` | litellm model id for extraction. |
+| `offline` | Copy sections verbatim instead of calling a model. |
+| `depth` | Heading levels that become concepts. |
 | `workers` | Concurrent model calls. |
-| `review_every` | When set, each concept written gets `stale_after = generated.at + review_every`. When `None`, `stale_after` is never written. |
-| `fetcher` | A `knowledge.sources.Fetcher` with custom `timeout`, `retries`, `retry_delay`, or `max_bytes`. |
-| `extractor` | A custom `knowledge.extract.Extractor`. Overrides `model` and `offline`. |
+| `review_every` | Review policy that sets `stale_after`; None never sets it. |
+| `fetcher` | Custom fetcher (timeouts, retries). |
+| `extractor` | Custom extractor; overrides `model` and `offline`. |
+| `storage_options` | fsspec options for `s3://`, `gs://`, and `az://` sources, such as `{"endpoint_url": ...}`. |
+| `sample` | For database sources, distinct values to read per column; 0 reads no row data. |
+| `ocr` | Transcribe PDF pages that have no text layer with a vision model: True uses `model`, a string names another litellm model. Transcriptions are cached in the bundle. |
+| `ocr_budget` | Most pages one build may send for OCR; 0 for no limit. |
+| `limits` | Per-document time and memory limits for parsing untrusted documents, also the database and store network timeout (see `knowledge.isolate`). |
 
-The API key is read from the environment by litellm (for example
-`ANTHROPIC_API_KEY`). Do not pass keys in code or store them in files.
-
-Drafts are always cached under `BUNDLE/.knowledge/cache`.
-
-### `build(source, bundle, license=None, title=None, description=None, source_url=None, now=None) -> BuildResult`
-
-Compiles `source` (URL or file path) into `bundle`, merging with what is
-there. `license`, `title`, and `description` are added to the root
-`index.md` only when absent. `source_url` is the canonical URL to record for
-a local source. `now` fixes the recorded time, for reproducible builds.
-
-### `update(...)`
-
-The same method as `build`.
-
-### `check(source, bundle, source_url=None) -> list[Change]`
-
-Plans an update and writes nothing. Returns every change that is not
-`unchanged`; an empty list means the bundle is current.
+### `build`
 
 ```python
-open("guide.md", "a").write("\n## Security\n\nReport issues privately.\n")
-print([c.describe() for c in k.check("guide.md", "bundle")])
-# ['added       security']
+build(
+    source: str,
+    bundle: PathLike,
+    license: str | None = None,
+    title: str | None = None,
+    description: str | None = None,
+    source_url: str | None = None,
+    now: dt.datetime | None = None,
+) -> BuildResult
 ```
 
-### `lint(bundle, now=None) -> Report`
+Compiles a source into a bundle, merging with what exists.
 
-Checks a bundle against OKF v0.3. Static method.
+A document that cannot be read is skipped and its concepts kept as
+they were; see `BuildResult.documents` and `BuildResult.skipped`.
 
-### `status(bundle, current_only=False) -> list[ConceptStatus]`
+| Argument | Meaning |
+|---|---|
+| `source` | What to compile: a Markdown, HTML, or PDF file or `http(s)` URL; a directory or quoted glob of them; an `s3://`, `gs://`, or `az://` prefix; or a SQLAlchemy database URL (`env:NAME` reads it from the environment). |
+| `bundle` | Bundle directory. |
+| `license` | SPDX license to add when the root index has none. |
+| `title` | Bundle title to add when absent. |
+| `description` | Bundle description to add when absent. |
+| `source_url` | Canonical URL to record for a local source. |
+| `now` | Instant to record, for reproducible builds. |
 
-One row per concept, sorted by id. Static method.
+**Returns:** What changed, and each document's outcome.
 
-### `verify(bundle, concept_id, by) -> Concept`
+| Exception | Meaning |
+|---|---|
+| `FetchError` | The source as a whole cannot be read (a single document that is unreadable, or a folder with no documents). |
+| `ExtractionError` | A model call failed after retries. |
+| `BundleError` | The existing bundle cannot be merged with. |
 
-Appends a `verified` event by actor `by` at the current time. Raises
-`BundleError` if the actor is not well formed or the concept does not exist.
-Static method.
+### `check`
 
-### `deprecate(bundle, concept_id, superseded_by=None) -> Concept`
+```python
+check(source: str, bundle: PathLike, source_url: str | None = None) -> list[Change]
+```
 
-Sets `status: deprecated`, and `superseded_by` when given. Raises
-`BundleError` if `superseded_by` does not resolve in the bundle. Static
-method. (Deleting a file, the CLI's `--purge`, is
-`knowledge.curate.Curator(bundle).purge(concept_id)`.)
+Lists the changes an update would make, writing nothing.
 
-### `migrate(bundle) -> list[str]`
+No model is called, so no API key is needed.
 
-Upgrades a knowledge 0.1 bundle to OKF v0.3. Returns the bundle-relative
-paths it changed. Static method.
+| Argument | Meaning |
+|---|---|
+| `source` | What to compile: a Markdown, HTML, or PDF file or `http(s)` URL; a directory or quoted glob of them; an `s3://`, `gs://`, or `az://` prefix; or a SQLAlchemy database URL (`env:NAME` reads it from the environment). |
+| `bundle` | Bundle directory. |
+| `source_url` | Canonical URL recorded for a local source. |
+
+**Returns:** Pending changes (everything except unchanged concepts).
+
+### `lint`
+
+```python
+lint(bundle: PathLike, now: dt.datetime | None = None) -> Report
+```
+
+Checks a bundle against OKF v0.3.
+
+| Argument | Meaning |
+|---|---|
+| `bundle` | Bundle directory. |
+| `now` | Instant used to decide staleness; the current time if None. |
+
+**Returns:** The findings; `report.is_conformant` is True without errors.
+
+| Exception | Meaning |
+|---|---|
+| `NotADirectoryError` | The bundle directory does not exist. |
+
+### `status`
+
+```python
+status(bundle: PathLike, current_only: bool = False) -> list[ConceptStatus]
+```
+
+Reports trust, freshness, lifecycle, and attestability per concept.
+
+| Argument | Meaning |
+|---|---|
+| `bundle` | Bundle directory. |
+| `current_only` | Leave out deprecated and superseded concepts. |
+
+**Returns:** One row per concept, sorted by id.
+
+| Exception | Meaning |
+|---|---|
+| `NotADirectoryError` | The bundle directory does not exist. |
+
+### `verify`
+
+```python
+verify(bundle: PathLike, concept_id: str, by: str) -> Concept
+```
+
+Records a verification event for a concept, at the current time.
+
+| Argument | Meaning |
+|---|---|
+| `bundle` | Bundle directory. |
+| `concept_id` | Bundle-relative path without `.md`. |
+| `by` | The verifying actor, such as `human:ana`. |
+
+**Returns:** The updated concept.
+
+| Exception | Meaning |
+|---|---|
+| `BundleError` | The actor is malformed or the concept does not exist. |
+
+### `deprecate`
+
+```python
+deprecate(
+    bundle: PathLike,
+    concept_id: str,
+    superseded_by: str | None = None,
+) -> Concept
+```
+
+Retires a concept without deleting it.
+
+| Argument | Meaning |
+|---|---|
+| `bundle` | Bundle directory. |
+| `concept_id` | Bundle-relative path without `.md`. |
+| `superseded_by` | The concept that replaces it, if any. |
+
+**Returns:** The updated concept, with `status: deprecated`.
+
+| Exception | Meaning |
+|---|---|
+| `BundleError` | The concept, or `superseded_by`, is not in the bundle. |
+
+### `migrate`
+
+```python
+migrate(bundle: PathLike) -> list[str]
+```
+
+Upgrades a knowledge 0.1 bundle to OKF v0.3.
+
+| Argument | Meaning |
+|---|---|
+| `bundle` | Bundle directory. |
+
+**Returns:** The bundle-relative paths that changed.
+
+`update` is the same method as `build`.
+
+<!-- END GENERATED: api-knowledge -->
+
+The API key is read from the environment by litellm (for example
+`ANTHROPIC_API_KEY`). Do not pass keys in code or store them in files. The
+SDK does not read `$KNOWLEDGE_MODEL`; pass the model id explicitly.
+
+Drafts are cached under `BUNDLE/.knowledge/cache`. Deleting a concept file
+(the CLI's `deprecate --purge`) is
+`knowledge.curate.Curator(bundle).purge(concept_id)`.
+
+## `Limits`
+
+<!-- BEGIN GENERATED: api-limits -->
+
+```python
+Limits(timeout=120.0, memory=2048)
+```
+
+Per-document limits for reading untrusted documents.
+
+| Field | Meaning |
+|---|---|
+| `timeout` | Seconds one document may take to parse; 0 for no limit. |
+| `memory` | MiB of address space the parser may use; 0 for no limit. Enforced on Linux only. |
+
+<!-- END GENERATED: api-limits -->
+
+```python
+from knowledge import Knowledge, Limits
+
+# Trusted, very large PDFs: more time and memory per document.
+k = Knowledge(offline=True, limits=Limits(timeout=600, memory=8192))
+```
+
+`Limits(timeout=0, memory=0)` parses in-process with no limits.
 
 ## Results
 
@@ -120,14 +270,16 @@ paths it changed. Static method.
 | Member | Meaning |
 |---|---|
 | `changes` | One `Change` per concept considered. |
+| `documents` | One `DocumentOutcome` per document of the source: `relpath`, `status` (`read`, `unchanged`, or `skipped`), `reason` and `detail` when skipped, `seconds`, `pages`, `ocr_pages`. |
+| `skipped` | The `documents` that could not be read; their concepts were kept as they were. |
 | `files_written` | Sorted bundle-relative paths that were written. |
 | `conflicts` | The `Conflict` changes, which were not applied. |
 | `is_noop` | `True` when nothing was written. |
 | `summary()` | One line of counts per change kind. |
 | `count(kind)` | Number of changes of one class. |
 
-`Change` subclasses: `Unchanged`, `Added`, `Regenerated`, `Conflict` (with a
-`reason`), and `Retired` (with `superseded_by`). Each has `concept_id`,
+`Change` subclasses: `Unchanged`, `Added`, `Regenerated`, `Reread`, `Moved`,
+`Conflict` (with a `reason`), and `Retired` (with `superseded_by`). Each has `concept_id`,
 `verb`, and `describe()`.
 
 ### `Report` (`knowledge.okf`)
@@ -161,6 +313,13 @@ A concept file. Useful members: `concept_id`, `title`, `description`,
 | `knowledge.compiler` | `Compiler` (`plan`, `apply`, `build`), `Outline`, `BundleMetadata`, change classes. |
 | `knowledge.extract` | `Extractor`, `VerbatimExtractor`, `LlmExtractor`, `CachedExtractor`, `Draft`, `Claim`, `QuoteCheck`. |
 | `knowledge.sources` | `Fetcher`, `Source` (`MarkdownSource`, `HtmlSource`), `Section`, `slugify`. |
+| `knowledge.corpus` | `Corpus` (the documents of a file, folder, glob, bucket, or database), `Manifest`. |
+| `knowledge.pdf` | `PdfSource`: headings from the outline or from font sizes, running headers and footers removed. |
+| `knowledge.ocr` | `Ocr`, `VisionTranscriber`, `CachedTranscriber`, `vision_ocr`. |
+| `knowledge.stores` | `ObjectStore`: `s3://`, `gs://`, `az://` listing and fetching through fsspec. |
+| `knowledge.database` | `DatabaseSource`, `redact`: tables and views through SQLAlchemy. |
+| `knowledge.isolate` | `Limits`, `run_limited`: parsing in worker processes. |
+| `knowledge.report` | The `--report` JSON (`FORMAT`, `SCHEMA`, `report`). |
 | `knowledge.curate` | `Curator`, `Migrator`, `ConceptStatus`. |
 | `knowledge.okf` | `Bundle`, `Document`, `Concept`, `Linter`, `Report`, `Finding`, `Severity`, `Actor`, `Timestamp`, `TrustTier`, `Status`. |
 
@@ -174,9 +333,42 @@ All raised errors derive from `knowledge.exceptions.KnowledgeError`:
 
 | Exception | Raised when |
 |---|---|
-| `FetchError` | A source cannot be read, an HTTP request fails after retries, or the body is larger than `max_bytes`. |
+| `FetchError` | A source or document cannot be read. Its `reason` is a stable code from `knowledge.FETCH_REASONS`; see below. |
 | `ExtractionError` | A model call fails, or its output is not a usable draft after one retry. |
 | `BundleError` | A concept id or `superseded_by` target is not in the bundle, an actor is malformed, or the root `index.md` frontmatter does not parse. |
+
+### `FetchError`
+
+<!-- BEGIN GENERATED: api-fetch-error -->
+
+The source document could not be fetched or read.
+
+Raised, for example, when:
+
+* A URL returns a non-retryable HTTP error (4xx except 429), or all
+  retries for network errors are exhausted.
+* A file, object, or response exceeds a size limit.
+* A local path, object, or database cannot be read.
+* A PDF is encrypted, unparseable, scanned without OCR, or too slow or
+  large to read within the per-document limits.
+
+The message names the location and the problem; `reason` is a
+stable code from `FETCH_REASONS` for programs and reports.
+
+<!-- END GENERATED: api-fetch-error -->
+
+```python
+from knowledge import FetchError, Knowledge
+
+try:
+    Knowledge(offline=True).build("scan.pdf", "bundle/")
+except FetchError as error:
+    print(error.reason)  # "no-text"
+```
+
+When the source is a folder, bucket, or glob, one unreadable document does
+not raise; it is reported in `BuildResult.skipped`. The codes are listed in
+[Troubleshooting](/knowledge/docs/troubleshooting/#unreadable-documents).
 
 `lint`, `status`, `verify`, `deprecate`, and `migrate` raise the built-in
 `NotADirectoryError` when the bundle directory does not exist.

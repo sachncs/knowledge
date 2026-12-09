@@ -47,8 +47,25 @@ secret mapped to that variable. Never in a file in the repository.
 
 ### Which sources are supported?
 
-Markdown and HTML, from a file path or an HTTP(S) URL. PDF is on the
-[roadmap](/knowledge/docs/roadmap/).
+Markdown, HTML, and PDF documents from a file path or an HTTP(S) URL;
+folders and quoted globs of them; `s3://`, `gs://`, and `az://` bucket
+prefixes; and database schemas through SQLAlchemy URLs. Scanned PDFs need
+`--ocr`. See [Sources](/knowledge/docs/sources/).
+
+### What happens to a document that cannot be read?
+
+In a folder, glob, or bucket, it is skipped with a reason code (damaged,
+encrypted, scanned, too large, too slow) and the build goes on; its
+concepts from earlier builds are kept. `--strict` makes the exit status 1
+when anything was skipped, and `--report` records every document's
+outcome. See [unreadable documents](/knowledge/docs/troubleshooting/#unreadable-documents).
+
+### Is it safe to run on documents I did not write?
+
+PDFs are parsed in a separate process with time and memory limits, so a
+hostile or broken file cannot hang or crash the build. See
+[Security](/knowledge/docs/security/#untrusted-documents) for the limits and
+what is (and is not) enforced on each platform.
 
 ### How are concept ids chosen?
 

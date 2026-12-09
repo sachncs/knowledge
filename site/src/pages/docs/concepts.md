@@ -46,7 +46,7 @@ title: Versioning
 description: We use semantic versioning.
 tags:
   - releases
-generated: {by: knowledge/0.2.0, at: "2026-12-08T09:00:00Z"}
+generated: {by: knowledge/0.3.0, at: "2026-12-08T09:00:00Z"}
 verified:
   - {by: process:knowledge-quotecheck, at: "2026-12-08T09:00:00Z"}
 sources:
@@ -63,7 +63,7 @@ x-knowledge-provenance:
   text: 4bf49100da13bc930dc5bd2fc8287e7306f8b6ae61de818f53c886f98a33bee0
   links: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
   body: 079119c483c4f5e565e4cccf8d406576bf2fa3f9304259c94de20fdd6308f1df
-  extractor: knowledge/0.2.0
+  extractor: knowledge/0.3.0
   quotes: {found: 3, missing: 0}
 ---
 
@@ -110,8 +110,8 @@ Every concept the compiler writes has:
   plus `#anchor` when the section's heading has an explicit anchor), and `title`
   (`"<document>: <section>"`). `last_modified` is added when known. The body
   cites the source with a footnote.
-- **`generated`** (§5.2): `by` is `knowledge/0.2.0` for the offline
-  extractor, or `knowledge/0.2.0+<model>` for a model; `at` is the build time.
+- **`generated`** (§5.2): `by` is `knowledge/0.3.0` for the offline
+  extractor, or `knowledge/0.3.0+<model>` for a model; `at` is the build time.
 - **`x-knowledge-provenance`**: the compiler's own record. `section` is the
   heading path; `digest` the SHA-256 of the normalized heading path and text;
   `text` the SHA-256 of the text alone, used to recognize a moved section;
@@ -263,6 +263,6 @@ check, so the two tools can be compared finding by finding.
 ## Actors
 
 Identities in `generated.by` and `verified[].by` follow §7: either
-`<producer>/<version>` (`knowledge/0.2.0`) or `<scheme>:<id>`
+`<producer>/<version>` (`knowledge/0.3.0`) or `<scheme>:<id>`
 (`human:ana`, `team:docs`, `process:knowledge-quotecheck`). Only `human:`
 gives the human-reviewed tier.

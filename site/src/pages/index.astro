@@ -5,7 +5,7 @@ import ThemeToggle from "@/components/ThemeToggle.astro";
 
 <BaseLayout
   title="knowledge — compile, lint, and curate OKF knowledge bundles"
-  description="An alpha Python tool that compiles a Markdown or HTML document into an OKF v0.3 knowledge bundle, lints any OKF bundle against the spec, and records human review."
+  description="An alpha Python tool that compiles documents, PDFs, folders, buckets, and database schemas into an OKF v0.3 knowledge bundle, lints any OKF bundle against the spec, and records human review."
 >
   <div class="site-shell">
     <header class="site-header">
@@ -30,9 +30,9 @@ import ThemeToggle from "@/components/ThemeToggle.astro";
     <main id="main" class="page-content">
       <section class="intro" aria-labelledby="page-title">
         <div class="intro-copy">
-          <p class="release-label"><span class="status-dot" aria-hidden="true"></span> ALPHA RELEASE <span class="release-divider">/</span> v0.2.0</p>
+          <p class="release-label"><span class="status-dot" aria-hidden="true"></span> ALPHA RELEASE <span class="release-divider">/</span> v0.3.0</p>
           <h1 id="page-title">Turn documentation into a checked knowledge bundle.</h1>
-          <p class="lede"><strong>knowledge</strong> compiles a URL or a local Markdown or HTML file into an OKF v0.3 bundle: one Markdown concept per section, each recording the section it came from. It keeps the bundle in step with its source, checks it against the spec, and records who reviewed what.</p>
+          <p class="lede"><strong>knowledge</strong> compiles Markdown, HTML, and PDF documents, whole folders and S3 buckets of them, and database schemas into an OKF v0.3 bundle: one Markdown concept per section or table, each recording exactly where it came from. It keeps the bundle in step with its sources, checks it against the spec, and records who reviewed what.</p>
           <div class="intro-actions">
             <a class="button button-primary" href="#quick-start">Quick start <span aria-hidden="true">↓</span></a>
             <a class="button button-secondary" href="https://github.com/sachncs/knowledge" target="_blank" rel="noopener noreferrer">View source <span aria-hidden="true">↗</span></a>
@@ -43,20 +43,19 @@ import ThemeToggle from "@/components/ThemeToggle.astro";
         <aside class="output-card" aria-label="Example command and bundle structure">
           <div class="card-heading"><span>Example</span><span>CLI</span></div>
           <pre class="command"><code>knowledge build \
-  pyguide.md ./pyguide \
-  --offline --license CC-BY-3.0</code></pre>
+  s3://acme-docs/handbook/ ./handbook \
+  --report report.json</code></pre>
           <div class="tree-heading">Typical bundle shape</div>
-          <pre class="file-tree"><code>pyguide/
+          <pre class="file-tree"><code>handbook/
 ├── index.md
 ├── log.md
-├── background.md
-├── python-language-rules/
-│   ├── index.md
-│   └── imports.md
-└── python-style-rules/
-    ├── index.md
-    └── naming.md</code></pre>
-          <p class="card-note">Concept ids come from the heading path. The exact files depend on the source document.</p>
+├── install/
+│   ├── linux.md
+│   └── windows.md
+└── admin-guide/
+    ├── install.md
+    └── use.md</code></pre>
+          <p class="card-note">Each document gets a directory; concept ids come from its heading path. Each concept cites the object version, or the PDF page, it came from.</p>
         </aside>
       </section>
 
@@ -66,9 +65,9 @@ import ThemeToggle from "@/components/ThemeToggle.astro";
           <h2 id="how-title">A compiler, a linter, and curation commands.</h2>
         </div>
         <ol class="steps">
-          <li><span class="step-number">01</span><div><h3>Build</h3><p>Each section becomes a concept with its source recorded. A concept is marked machine-confirmed only when every quote it cites is found verbatim in that section.</p></div></li>
+          <li><span class="step-number">01</span><div><h3>Build</h3><p>Each section, PDF chapter, or table becomes a concept with its source recorded. A concept is marked machine-confirmed only when every quote it cites is found verbatim in that section. Untrusted PDFs are parsed in a separate process with time and memory limits, and an unreadable document is reported with a reason, not fatal.</p></div></li>
           <li><span class="step-number">02</span><div><h3>Lint</h3><p>Check any OKF bundle against OKF v0.3. Every finding cites a spec clause, in text, JSON, or SARIF output. A GitHub Action runs the lint and fails when a bundle is out of date with its source.</p></div></li>
-          <li><span class="step-number">03</span><div><h3>Update and curate</h3><p>Updates rewrite only changed sections, never overwrite hand edits, and deprecate removed sections. Record human review with verify --by human:&lt;id&gt;.</p></div></li>
+          <li><span class="step-number">03</span><div><h3>Update and curate</h3><p>Updates read only documents that changed, rewrite only changed sections, never overwrite hand edits, and deprecate removed sections. An interrupted build is finished by the next one. Record human review with verify --by human:&lt;id&gt;.</p></div></li>
         </ol>
       </section>
 
@@ -89,7 +88,7 @@ import ThemeToggle from "@/components/ThemeToggle.astro";
         <div>
           <p class="kicker">PROJECT STATUS</p>
           <h2 id="status-title">This is an alpha release.</h2>
-          <p>The package is classified as Alpha. Version 0.2.0 replaced the 0.1 CLI and Python API, and knowledge migrate upgrades bundles written by 0.1. Review the changelog and open issues before depending on it in a production workflow.</p>
+          <p>The package is classified as Alpha. Version 0.3.0 adds PDF, folder, bucket, and database sources, OCR for scanned PDFs, per-document limits, and a machine-readable build report. Google Cloud Storage and Azure sources are experimental, and OCR accuracy is not yet benchmarked. Review the changelog and open issues before depending on it in a production workflow.</p>
           <div class="note-links">
             <a href={`${import.meta.env.BASE_URL}/docs/changelog/`}>Changelog ↗</a>
             <a href="https://github.com/sachncs/knowledge/issues" target="_blank" rel="noopener noreferrer">Open issues ↗</a>
@@ -98,14 +97,14 @@ import ThemeToggle from "@/components/ThemeToggle.astro";
         </div>
         <aside class="data-note">
           <h3>Where document text goes</h3>
-          <p>With --offline, no text is sent to a model. With a hosted model, section text is sent to the provider you configure. When you run a model such as Ollama locally, model requests can stay on your machine. Fetching a remote URL still requires network access.</p>
+          <p>With --offline, no text is sent to a model. With a hosted model, section text is sent to the provider you configure; with --ocr, images of scanned pages are sent too. When you run a model such as Ollama locally, model requests can stay on your machine. Database passwords are never written to the bundle, and no row data is read unless you ask for samples.</p>
           <p class="data-caution">Updates do not overwrite hand edits. If you edited a concept and its source section also changed, the update reports a conflict, leaves the file as it is, and exits 1.</p>
         </aside>
       </section>
     </main>
 
     <footer class="site-footer">
-      <span>knowledge · v0.2.0 · MIT</span>
+      <span>knowledge · v0.3.0 · MIT</span>
       <div><a href="https://github.com/sachncs/knowledge" target="_blank" rel="noopener noreferrer">GitHub</a><a href="https://pypi.org/project/knowledge/" target="_blank" rel="noopener noreferrer">PyPI</a><a href={`${import.meta.env.BASE_URL}/docs/roadmap/`}>Roadmap</a></div>
     </footer>
   </div>

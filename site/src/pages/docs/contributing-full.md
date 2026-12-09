@@ -34,7 +34,7 @@ pip install -e ".[dev]"
 
 # Verify everything works
 pytest
-ruff check knowledge/ tests/
+ruff check knowledge/ tests/ scripts/
 mypy knowledge/
 ```
 
@@ -92,9 +92,11 @@ The subject line must be 72 characters or less and use the imperative mood
 4. **Run all checks** locally:
    ```bash
    pytest
-   ruff check knowledge/ tests/
-   ruff format --check knowledge/ tests/
+   ruff check knowledge/ tests/ scripts/
+   ruff format --check knowledge/ tests/ scripts/
    mypy knowledge/
+   python scripts/gen_reference.py --check
+   python scripts/run_tutorials.py
    ```
 5. **Update documentation** if your change affects the public API or CLI.
 6. **Open a pull request** with a clear title and description. Reference the

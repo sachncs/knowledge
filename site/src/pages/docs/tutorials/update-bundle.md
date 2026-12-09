@@ -4,6 +4,12 @@ layout: ../../../layouts/DocsLayout.astro
 
 # Keep a bundle in step with its source
 
+<!-- tutorial: run -->
+
+<!-- setup
+cp "$REPO/eval/pyguide/source.md" pyguide.md
+-->
+
 When the source document changes, `knowledge update` merges the change into
 the bundle. It rewrites only the concepts whose sections changed, never
 overwrites a hand edit, and deprecates concepts whose sections were removed
@@ -21,7 +27,8 @@ writes nothing, so CI can fail when a bundle falls behind its source.
 
 ```console
 $ knowledge build pyguide.md ./pyguide --offline --license CC-BY-3.0 \
-    --source-url https://google.github.io/styleguide/pyguide.html --review-every 90
+    --source-url https://google.github.io/styleguide/pyguide.html --review-every 90 \
+    --now 2026-12-07T20:05:22Z
 added       background
 ...
 40 added, 0 regenerated, 0 retired, 0 conflict, 0 unchanged; 44 file(s) written
@@ -41,7 +48,8 @@ A teammate adds a line to two concepts and reviews a third:
 ```console
 $ echo 'We also run pylint in pre-commit.' >> ./pyguide/python-language-rules/lint.md
 $ echo 'Our team also allows `l` in list comprehensions.' >> ./pyguide/python-style-rules/naming.md
-$ knowledge verify ./pyguide python-language-rules/imports --by human:ana
+$ knowledge verify ./pyguide python-language-rules/imports --by human:ana \
+    --now 2026-12-07T20:05:30Z
 verified python-language-rules/imports: human-reviewed
 ```
 
@@ -55,6 +63,25 @@ Later, the upstream guide changes:
 - **2.11 Conditional Expressions** is renamed **2.11 Ternary Expressions**,
   with the same text.
 - **3.16 Naming** does not change.
+
+<!-- run
+python - <<'EOF'
+from pathlib import Path
+path = Path("pyguide.md")
+text = path.read_text()
+text = text.replace("Run `pylint` over your code", "Run `pylint` over all of your code", 1)
+text = text.replace(
+    "classes, or functions.\n",
+    "classes, or functions. Import each module by its full package path.\n",
+    1,
+)
+start = text.index('<a id="s2.10-lambda-functions"></a>')
+end = text.index('<a id="s2.11-conditional-expressions"></a>')
+text = text[:start] + text[end:]
+text = text.replace("### 2.11 Conditional Expressions", "### 2.11 Ternary Expressions", 1)
+path.write_text(text)
+EOF
+-->
 
 ## 4. See what an update would do
 
@@ -113,7 +140,8 @@ and the pre-commit hook.
 
 ```console
 $ knowledge update pyguide.md ./pyguide --offline \
-    --source-url https://google.github.io/styleguide/pyguide.html --review-every 90
+    --source-url https://google.github.io/styleguide/pyguide.html --review-every 90 \
+    --now 2026-12-07T20:05:33Z
 conflict    python-language-rules/lint (edited by hand while the source changed; not overwritten)
 regenerated python-language-rules/imports
 added       python-language-rules/ternary-expressions
@@ -159,7 +187,7 @@ the fields it owns and kept the earlier `verified` events as history:
 
 ```console
 $ grep -n -A5 '^generated:' ./pyguide/python-language-rules/imports.md
-7:generated: {by: knowledge/0.2.0, at: "2026-12-07T20:05:33Z"}
+7:generated: {by: knowledge/0.3.0, at: "2026-12-07T20:05:33Z"}
 8-verified:
 9-  - {by: process:knowledge-quotecheck, at: "2026-12-07T20:05:22Z"}
 10-  - {by: human:ana, at: "2026-12-07T20:05:30Z"}

@@ -10,10 +10,10 @@ const current = Astro.url.pathname.replace(/\/$/, "");
 const path = (value: string) => `${base}/docs/${value}`;
 const navGroups = [
   { title: "Start here", links: [
-    ["Getting started", "getting-started/"], ["Concepts", "concepts/"], ["Configuration", "configuration/"], ["Tutorials", "tutorials/"]
+    ["Getting started", "getting-started/"], ["Concepts", "concepts/"], ["Sources", "sources/"], ["Configuration", "configuration/"], ["Tutorials", "tutorials/"]
   ] },
   { title: "Reference", links: [
-    ["CLI", "cli/"], ["Python API", "api/"], ["Architecture", "architecture/"], ["Decisions", "decisions/"]
+    ["CLI", "cli/"], ["Build report", "build-report/"], ["Python API", "api/"], ["Architecture", "architecture/"], ["Decisions", "decisions/"]
   ] },
   { title: "Help and community", links: [
     ["FAQ", "faq/"], ["Troubleshooting", "troubleshooting/"], ["Contributing", "contributing/"], ["Full guide", "contributing-full/"], ["Code of conduct", "code-of-conduct/"], ["Security", "security/"]
@@ -82,7 +82,7 @@ const toc = headings.filter((heading) => heading.depth === 2 || heading.depth ==
     </main>
 
     <footer class="site-footer">
-      <span>knowledge · v0.2.0 · MIT</span>
+      <span>knowledge · v0.3.0 · MIT</span>
       <div><a href="https://github.com/sachncs/knowledge" target="_blank" rel="noopener noreferrer">GitHub</a><a href={`${base}/`}>Product home</a></div>
     </footer>
   </div>

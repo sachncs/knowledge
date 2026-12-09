@@ -4,6 +4,12 @@ layout: ../../../layouts/DocsLayout.astro
 
 # Build a bundle from a URL
 
+<!-- tutorial: run -->
+
+<!-- setup
+cp "$REPO/eval/pyguide/source.md" pyguide.md
+-->
+
 This tutorial compiles the
 [Google Python Style Guide](https://google.github.io/styleguide/pyguide.html)
 into an OKF v0.3 bundle, checks it with `lint`, and reads its trust tiers
@@ -33,7 +39,7 @@ pyguide/
 
 ## Before you start
 
-- `knowledge` 0.2.0 is installed (`pip install knowledge`).
+- `knowledge` 0.3.0 is installed (`pip install knowledge`).
 - For a model build, the API key for your provider is set in the
   environment. The offline build below needs no key.
 
@@ -81,7 +87,7 @@ The output in the rest of this tutorial comes from this command:
 
 ```console
 $ knowledge build pyguide.md ./pyguide --offline --license CC-BY-3.0 \
-    --source-url https://google.github.io/styleguide/pyguide.html
+    --source-url https://google.github.io/styleguide/pyguide.html --now 2026-12-07T20:03:03Z
 added       background
 added       python-language-rules/lint
 added       python-language-rules/imports
@@ -138,7 +144,7 @@ title: Semicolons
 description: Do not terminate your lines with semicolons, and do not use semicolons to put two statements on the same line.
 tags:
   - python style rules
-generated: {by: knowledge/0.2.0, at: "2026-12-07T20:03:03Z"}
+generated: {by: knowledge/0.3.0, at: "2026-12-07T20:03:03Z"}
 verified:
   - {by: process:knowledge-quotecheck, at: "2026-12-07T20:03:03Z"}
 sources:
@@ -154,7 +160,7 @@ x-knowledge-provenance:
   text: 3c455b899389258f72b497dc4252eddb686a9f66edf294dae7f667d24ca48770
   links: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
   body: bc6f80efdfd20ce5d0bb72f5a04ca948f880ccf575cf66318002d4eccf199c0f
-  extractor: knowledge/0.2.0
+  extractor: knowledge/0.3.0
   quotes: {found: 1, missing: 0}
 ---
 
@@ -166,7 +172,7 @@ two statements on the same line.[^google-python-style-guide]
 
 - `sources` names the section, with its `#semicolons` anchor.
 - `generated` records which tool wrote the concept and when. A model build
-  records `knowledge/0.2.0+<model>`.
+  records `knowledge/0.3.0+<model>`.
 - `verified` holds the quote-check event: the one quote cited
   (`quotes: {found: 1, missing: 0}`) was found in the section.
 - `x-knowledge-provenance` holds the hashes that the next `update` uses to

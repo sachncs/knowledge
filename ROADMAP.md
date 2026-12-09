@@ -2,6 +2,17 @@
 
 ## Done
 
+### v0.3.0: more sources, safe on untrusted input
+
+- PDF documents, folders and globs, S3, Google Cloud Storage, and Azure
+  buckets, and database schemas, compiled into one bundle with a manifest
+  so updates read only what changed.
+- OCR of scanned PDFs through a vision model (`--ocr`), with a page budget
+  and a cache.
+- Worker-process parsing with time and memory limits, a reason code for
+  every skipped document, `--strict`, and a JSON build report.
+- Atomic writes, checked by killing real builds at random moments.
+
 ### v0.2.0: OKF v0.3 compiler and linter
 
 - Compiler (`build`, `update`) with deterministic sectioning, heading-path
@@ -22,13 +33,21 @@
 
 ## Next
 
-These were deliberately left out of v0.2.0 (see ADR-003).
-
-- **Unreleased: PDF, folders, buckets, databases.** Done; see the
-  changelog. OCR has offline tests but no measured accuracy yet
-  (`scripts/evaluate_pdf.py pyguide --ocr MODEL`). Still open: filled-in AcroForm field
-  text, tables as structured data, and usage history for databases other
-  than PostgreSQL.
+- **Measured OCR accuracy.** OCR is tested offline against a fake vision
+  model, but its accuracy on real scans has not been measured
+  (`scripts/evaluate_pdf.py pyguide --ocr MODEL` does it; it calls a paid
+  model).
+- **Google Cloud Storage and Azure, tested against the real services.** Both
+  go through the same fsspec code as S3, which is tested against moto and a
+  real S3-compatible server, but neither has been run against its real
+  service. They are experimental until it has.
+- **Memory limits outside Linux.** `--doc-memory` uses `RLIMIT_AS`, which
+  macOS does not enforce and Windows does not have; there, only the time
+  limit applies.
+- **More of each PDF.** Filled-in AcroForm field text, tables as structured
+  data, and headings for PDFs with no outline and uniform fonts (F1 0.65 to
+  0.68 on such arXiv papers, against 0.85 with an outline).
+- **Database usage history** for databases other than PostgreSQL.
 - **More providers, tested.** Any litellm model id works today, but only the
   Anthropic default and the offline extractor are exercised in the evaluation.
   Add recorded evaluations for other providers and local models.

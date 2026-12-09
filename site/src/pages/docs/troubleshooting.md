@@ -28,12 +28,81 @@ knowledge build SOURCE BUNDLE --offline
 For another provider, pass `--model` and set that provider's variable. See
 [Configuration](/knowledge/docs/configuration/#model-and-api-keys).
 
-## A model build stopped halfway
+## A build stopped halfway (crash, Ctrl-C, killed, out of disk)
 
-Drafts are cached as each section finishes. Run the same command again; only
-the sections without a cached draft are sent to the model. The bundle
-directory may exist but be empty after a failed first build; that is
-harmless.
+Run the same command again. Every file is written atomically (to a
+temporary file, then renamed), the log is written before the concepts it
+lists, and the manifest last, so an interrupted build leaves a bundle that
+the next build finishes: the result is byte-for-byte the bundle an
+uninterrupted build would have written. Leftover temporary files
+(`.NAME.PID.THREAD.tmp`) are removed by the next build. This is tested by
+killing builds at random moments
+([`scripts/fault_inject.py`](https://github.com/sachncs/knowledge/blob/master/scripts/fault_inject.py)).
+
+Drafts are cached as each section finishes, so only the sections without a
+cached draft are sent to the model again.
+
+## Unreadable documents
+
+When a folder, glob, or bucket contains a document that cannot be read, the
+build skips it and goes on:
+
+```text
+skipped     scan.pdf: no text layer (scanned PDF?); pass --ocr to transcribe it
+1 document(s) skipped; their concepts were kept as they were
+```
+
+Concepts from earlier builds of a skipped document are kept, not retired,
+so a temporary failure never deletes knowledge. The exit status is 0, or 1
+with `--strict`. `--report FILE` records each skipped document with its
+reason code. When the source is a single document, the same problems stop
+the build with exit status 2 and the message `knowledge: ...`.
+
+<!-- BEGIN GENERATED: reasons -->
+
+| Reason | What happened | What to do |
+|---|---|---|
+| `unreadable` | The file or URL could not be read: missing, no permission, or a network error after retries. | Check the path or URL; for URLs, retry or raise the fetcher timeout. |
+| `missing-extra` | The document needs an optional dependency that is not installed. | Install the extra the message names, such as `pip install 'knowledge[pdf]'`. |
+| `config` | The source location or its options are malformed, such as a database URL SQLAlchemy cannot parse or an `env:NAME` variable that is not set. | Fix the location or option the message names. |
+| `empty` | A folder, glob, or bucket prefix holds no supported documents. | Check the path or pattern; supported are Markdown, HTML, and PDF. |
+| `too-large` | The document is larger than `--max-size` (default 200 MiB), or a PDF has more pages than the reader accepts. | Raise `--max-size` if the document is trusted, or split it. |
+| `encrypted` | The PDF is encrypted with a password. | Decrypt it first, for example `qpdf --decrypt --password=... in.pdf out.pdf`. |
+| `parse` | The document is damaged or not what its extension says. | Open it in a viewer; re-export or repair it (`qpdf in.pdf out.pdf`). |
+| `no-text` | The PDF has no text layer: it is scanned, or its text is drawn as shapes. | Pass `--ocr` to transcribe the pages with a vision model (sends page images to the model provider). |
+| `timeout` | Parsing took longer than `--doc-timeout` (default 120 s); the worker was stopped. | Raise `--doc-timeout` for large trusted documents. |
+| `memory` | Parsing needed more than `--doc-memory` (default 2048 MiB). Enforced on Linux. | Raise `--doc-memory` for large trusted documents. |
+| `crash` | The reader process died, or an internal error occurred while parsing. | Report it with the document if you can share it; the rest of the build is unaffected. |
+| `ocr` | The vision model call failed, or a page could not be rendered for it. | Check the model id and API key; failed pages are retried on the next build. |
+| `budget` | OCR would exceed `--ocr-budget` pages for this build (default 500). | Raise `--ocr-budget`, or run the build again: documents already built are not read again, so each run continues where the last one stopped. |
+
+<!-- END GENERATED: reasons -->
+
+## A database source fails
+
+- `knowledge: database sources need the sql extra`: install
+  `knowledge[sql]`.
+- `knowledge: cannot read postgresql+psycopg://host/db: ... No module named
+  'psycopg'` (or another driver): install the driver the URL names, such as
+  `psycopg[binary]` for `postgresql+psycopg://` or `pymysql` for
+  `mysql+pymysql://`.
+- `knowledge: environment variable NAME is not set`: export the variable
+  that `env:NAME` refers to.
+- The connection hangs: the connect and statement timeout is
+  `--doc-timeout` (default 120 s). Check the host and firewall.
+- A table is missing: only tables and views the connecting role can see are
+  read, in every schema except the system ones. Grant the role `SELECT` (or
+  at least visibility) on the table.
+
+## A bucket source fails
+
+- `knowledge: s3:// sources need an extra`: install `knowledge[s3]`
+  (`[gcs]` for `gs://`, `[azure]` for `az://`).
+- Access denied: credentials come from the provider's usual chain. For
+  S3-compatible servers (MinIO, SeaweedFS, R2), pass
+  `--storage-option endpoint_url=https://...`.
+- `knowledge: no supported documents in s3://...` (reason `empty`): check
+  the prefix ends with `/` and holds `.md`, `.html`, or `.pdf` objects.
 
 ## `knowledge: model output was not a usable draft`
 
@@ -141,5 +210,5 @@ bundle directory.
 ## The command is not found
 
 Check that the environment where you installed `knowledge` is active, and
-that `knowledge --version` prints `knowledge 0.2.0`. If it prints `0.1.x`,
+that `knowledge --version` prints `knowledge 0.3.0`. If it prints `0.1.x`,
 upgrade: the 0.1 commands (`create`, `remove`) no longer exist.

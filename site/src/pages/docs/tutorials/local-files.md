@@ -4,6 +4,12 @@ layout: ../../../layouts/DocsLayout.astro
 
 # Build a bundle from a local file
 
+<!-- tutorial: run -->
+
+<!-- setup
+cp "$REPO/eval/pyguide/source.md" pyguide.md
+-->
+
 `knowledge build` reads a local Markdown or HTML file the same way it reads a
 URL. With `--offline` it makes no network or model calls at all. This
 tutorial builds from a local Markdown file and a local HTML file, and shows
@@ -11,7 +17,7 @@ why `--source-url` matters when the file is a copy of a published document.
 
 ## Before you start
 
-- `knowledge` 0.2.0 is installed.
+- `knowledge` 0.3.0 is installed.
 - You have a local copy of the Google Python Style Guide's Markdown source,
   saved as `pyguide.md` (it is `pyguide.md` in the
   [google/styleguide](https://github.com/google/styleguide) repository).
@@ -106,6 +112,7 @@ in every `update` and in CI.
 
 A small HTML page, `handbook.html`:
 
+<!-- file: handbook.html -->
 ```html
 <!DOCTYPE html>
 <html>
@@ -128,7 +135,7 @@ A small HTML page, `handbook.html`:
 
 ```console
 $ knowledge build handbook.html ./handbook --offline --license CC-BY-4.0 \
-    --source-url https://example.com/handbook.html
+    --source-url https://example.com/handbook.html --now 2026-12-07T20:04:20Z
 added       releases/versioning
 added       releases/changelog
 added       on-call
@@ -158,7 +165,7 @@ title: Changelog
 description: Each pull request adds a line to the changelog.
 tags:
   - releases
-generated: {by: knowledge/0.2.0, at: "2026-12-07T20:04:20Z"}
+generated: {by: knowledge/0.3.0, at: "2026-12-07T20:04:20Z"}
 verified:
   - {by: process:knowledge-quotecheck, at: "2026-12-07T20:04:20Z"}
 sources:
@@ -174,7 +181,7 @@ x-knowledge-provenance:
   text: e0db6b6808308cd9556a66a3cb339261ac5a23594bfbd524050470d77da6c968
   links: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
   body: 9d502cafd7ff54f2b3462c079d56fc292c0a7fc1d76a76635399f89d15285b94
-  extractor: knowledge/0.2.0
+  extractor: knowledge/0.3.0
   quotes: {found: 1, missing: 0}
 ---
 
@@ -192,6 +199,7 @@ Markdown.
 
 `build_handbook.py`:
 
+<!-- file: build_handbook.py -->
 ```python
 from knowledge import Knowledge
 

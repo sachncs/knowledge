@@ -16,7 +16,7 @@ const docs = `${base}/docs`;
     <div class="hero-copy">
       <p class="eyebrow">KNOWLEDGE / DOCUMENTATION</p>
       <h1>Make your docs work like a knowledge base.</h1>
-      <p class="hero-lede">Start with a source. Compile it into an OKF v0.3 bundle of linked Markdown concepts, check it against the spec, and keep it in step with the source as it changes.</p>
+      <p class="hero-lede">Start with a source: a document, a folder of PDFs, a bucket, or a database. Compile it into an OKF v0.3 bundle of linked Markdown concepts, check it against the spec, and keep it in step with the source as it changes.</p>
       <div class="hero-actions"><a class="button button-primary" href={`${docs}/getting-started/`}>Get started <span aria-hidden="true">→</span></a><a class="button button-secondary" href={`${docs}/cli/`}>Browse the CLI</a></div>
     </div>
     <aside class="bundle-card" aria-label="Example knowledge bundle">
@@ -34,20 +34,22 @@ const docs = `${base}/docs`;
     </aside>
   </section>
 
-  <div class="release-row"><a href={`${base}/`}>← Product home</a><span>Alpha release · v0.2.0</span></div>
+  <div class="release-row"><a href={`${base}/`}>← Product home</a><span>Alpha release · v0.3.0</span></div>
 
   <section class="link-section" id="start-here">
     <div class="section-heading"><p class="eyebrow">01 / START HERE</p><h2>Make your first bundle.</h2><p>Install the package, build a bundle offline with no API key, and lint it.</p></div>
     <div class="guide-grid guide-grid-three">
       <a class="guide-card" href={`${docs}/getting-started/`}><span class="card-index">01</span><strong>Getting started <span aria-hidden="true">↗</span></strong><small>Install, build, lint, and review a bundle.</small></a>
       <a class="guide-card" href={`${docs}/concepts/`}><span class="card-index">02</span><strong>Core concepts <span aria-hidden="true">↗</span></strong><small>Concept ids, provenance, trust tiers, and the merge rules.</small></a>
-      <a class="guide-card" href={`${docs}/tutorials/`}><span class="card-index">03</span><strong>Tutorials <span aria-hidden="true">↗</span></strong><small>Build, update, review, and retire concepts.</small></a>
+      <a class="guide-card" href={`${docs}/tutorials/`}><span class="card-index">03</span><strong>Tutorials <span aria-hidden="true">↗</span></strong><small>Build from a guide, PDFs, a bucket, or a database; update, review, and retire.</small></a>
     </div>
   </section>
 
   <section class="link-section" id="reference">
     <div class="section-heading"><p class="eyebrow">02 / REFERENCE</p><h2>Look up a detail.</h2></div>
     <div class="guide-grid guide-grid-two">
+      <a class="guide-card compact" href={`${docs}/sources/`}><strong>Sources <span aria-hidden="true">↗</span></strong><small>PDFs, folders, buckets, databases, and OCR.</small></a>
+      <a class="guide-card compact" href={`${docs}/build-report/`}><strong>Build report <span aria-hidden="true">↗</span></strong><small>Per-document outcomes, reason codes, and the JSON schema.</small></a>
       <a class="guide-card compact" href={`${docs}/cli/`}><strong>CLI reference <span aria-hidden="true">↗</span></strong><small>Commands, options, and exit status.</small></a>
       <a class="guide-card compact" href={`${docs}/api/`}><strong>Python API <span aria-hidden="true">↗</span></strong><small>The Knowledge class and its result types.</small></a>
       <a class="guide-card compact" href={`${docs}/configuration/`}><strong>Configuration <span aria-hidden="true">↗</span></strong><small>Models, credentials, the cache, CI, and pre-commit.</small></a>

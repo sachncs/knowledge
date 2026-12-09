@@ -15,6 +15,109 @@ duplicated as features).
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-09
+
+Sources beyond a single Markdown or HTML document, and the failure handling
+needed to run on documents you did not write.
+
+### Added
+
+- PDF sources (`knowledge[pdf]`). Layout-aware reading (XY-cut reading order,
+  running header and footer removal, hyphenation), headings from the outline,
+  typography, or page breaks, and `#page=N` anchors. A second quote check
+  against poppler's `pdftotext` records `process:knowledge-pdfcheck`.
+  Provenance records the source bytes' digest and the reader version; a new
+  reader on unchanged bytes is a `reread` that keeps human reviews.
+  Pages drawn as a single form XObject (including pages merged in with
+  `\includepdf`) are read; scanned PDFs with no text layer are refused.
+- `--ocr` (SDK `ocr=True`, extra `knowledge[ocr]`): scanned PDF pages are
+  rendered with pypdfium2 and transcribed to Markdown by the `--model` vision
+  model through litellm; the Markdown headings become sections. Only pages
+  with no text that are covered by an image are sent. Concepts from them
+  record `transcribed_by`, and the reader fingerprint gains `ocr/1+<model>`.
+  Transcriptions are cached by model, prompt version and page image.
+- Folders and globs as sources, compiled into one bundle with a manifest at
+  `.knowledge/manifest.json`. Unchanged documents are not parsed again; a
+  moved document keeps its concepts and reviews (`moved`); a moved and
+  edited one supersedes its old concepts. Unreadable documents are reported
+  and keep their existing concepts.
+- Object stores (`knowledge[s3]`, `[gcs]`, `[azure]`) through fsspec.
+  Resources name the object version; unchanged objects are recognised by
+  ETag without downloading. `--storage-option KEY=VALUE`.
+- Database schemas (`knowledge[sql]`) through SQLAlchemy: one `Table` or
+  `View` concept per table, foreign keys as links, `env:NAME` connection
+  strings, no row data unless `--sample N`, confirmation against a fresh read
+  of the catalog (`process:knowledge-schemacheck`), and PostgreSQL usage
+  counts in `usage_count` and `usage_window`.
+- Evaluation: `scripts/evaluate_pdf.py` scores PDF reading against a
+  rendered-PDF oracle, 1,000 openly licensed arXiv papers with their LaTeX
+  sources (dev/test split; `scripts/download_corpus.py`), and the 1,121-file
+  pdf.js test corpus for robustness. Results are in BENCHMARK.md section 7.
+
+- Containment for untrusted documents: PDFs are parsed in a pool of worker
+  processes with a time limit (`--doc-timeout`, default 120 s) and, on Linux,
+  a memory limit (`--doc-memory`, default 2048 MiB). A document that hangs,
+  exhausts memory, or crashes its worker is skipped; the build goes on. The
+  same timeout bounds database connections and statements and bucket
+  requests. SDK: `Knowledge(limits=Limits(...))`; `--doc-timeout 0
+  --doc-memory 0` parses in-process.
+- Every skipped document has a reason code (`FetchError.reason`, one of
+  `knowledge.FETCH_REASONS`: `unreadable`, `missing-extra`, `config`,
+  `empty`, `too-large`, `encrypted`, `parse`, `no-text`, `timeout`, `memory`,
+  `crash`, `ocr`, `budget`), shown in the output and the report.
+- `--report FILE`: a JSON build report (`knowledge-build-report/1`) with each
+  document's outcome, concepts, and changes; its JSON Schema is in the docs.
+  Database passwords and bucket credentials never appear in it.
+- `--strict`: exit 1 when any document was skipped, after writing what could
+  be read. `BuildResult.documents` and `BuildResult.skipped`.
+- `--ocr-budget PAGES` (default 500; SDK `ocr_budget`): the most pages one
+  build sends for OCR. Documents past the budget are skipped with reason
+  `budget` and read on a later build.
+- `verify --now` and `deprecate --now`, for reproducible curation.
+- Help text for every CLI argument; Google-style docstrings across the public
+  API, checked by ruff's pydocstyle rules.
+- Docs: Sources and Build report pages; tutorials for a folder of PDFs, an S3
+  bucket, a PostgreSQL schema, and scanned PDFs; a threat model on the
+  Security page. Every tutorial command and its output is run in CI, and the
+  CLI and API reference tables are generated from the code.
+- Verification: crash-safety fault injection (`scripts/fault_inject.py`,
+  builds killed with SIGKILL at random moments must recover to the same
+  bytes, checked with the upstream `okf-consume` scanner); PDF fuzzing; tests
+  against a real S3-compatible server and MySQL in CI; each extra installed
+  alone at the newest and the lowest allowed dependency versions and audited
+  with pip-audit.
+
+### Changed
+
+- Quote checks compare rendered text (Markdown links, escapes, and bullets
+  removed), so a quote found in a PDF's text counts. Section digests are
+  unchanged; existing bundles report no pending changes.
+- The size limit is now `--max-size` (default 200 MiB, was a fixed 50 MiB)
+  and applies to local files and bucket objects as well as URLs.
+- Exit status: 2 when nothing was done (a missing file, an unreadable
+  single document, an empty folder, a database that refuses the
+  connection); 1 for conflicts, pending changes under `--check`, lint
+  errors, or a skip under `--strict`; 0 otherwise, including a folder build
+  that skipped some documents.
+- Every bundle file is written atomically (temporary file, fsync, rename),
+  `log.md` before the concepts it lists and the manifest last, so a killed
+  build is completed by the next one with identical output. Repeated log
+  entries for the same day are not duplicated.
+- A skipped document's line no longer repeats its path.
+
+### Removed
+
+- The per-document OCR page limit (`max_pages`); use the per-build
+  `--ocr-budget` instead.
+
+### Fixed
+
+- Database concepts kept identifiers such as `orders_id_seq` intact; text
+  normalization had removed `_`, `*`, and backticks from table cells. Column
+  defaults are now shown as inline code. The SQL reader version is now 2, so
+  existing database concepts are reread (human reviews are kept).
+- `--cache` help named the wrong default directory.
+
 ## [0.2.0] - 2026-12-08
 
 `knowledge` is now an OKF v0.3 compiler, linter, and curation tool. The 0.1
@@ -279,6 +382,7 @@ documentation sources, distributed as a Python SDK with a CLI.
 - `User-Agent` header for HTTP requests set to `knowledge-sdk/0.1.0`
   (`knowledge/sdk.py`).
 
-[Unreleased]: https://github.com/sachncs/knowledge/compare/0.2.0...HEAD
+[Unreleased]: https://github.com/sachncs/knowledge/compare/0.3.0...HEAD
+[0.3.0]: https://github.com/sachncs/knowledge/compare/0.2.0...0.3.0
 [0.2.0]: https://github.com/sachncs/knowledge/compare/0.1.0...0.2.0
 [0.1.0]: https://github.com/sachncs/knowledge/releases/tag/0.1.0

@@ -19,8 +19,8 @@ git clone https://github.com/sachncs/knowledge.git
 cd knowledge
 pip install -e ".[dev,docs]"
 pytest
-ruff check knowledge/ tests/
-ruff format --check knowledge/ tests/
+ruff check knowledge/ tests/ scripts/
+ruff format --check knowledge/ tests/ scripts/
 mypy knowledge/
 ```
 

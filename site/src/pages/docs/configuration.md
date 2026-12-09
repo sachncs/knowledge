@@ -51,6 +51,8 @@ project's evaluation. Other litellm models should work but are not tested.
 |---|---|---|
 | `KNOWLEDGE_MODEL` | CLI | Default for `--model`. |
 | `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, ... | litellm | Provider credentials. |
+| `AWS_*`, `GOOGLE_APPLICATION_CREDENTIALS`, `AZURE_STORAGE_*` | fsspec backends | Bucket credentials, from each provider's standard chain. See [Sources](/knowledge/docs/sources/#buckets). |
+| any name you pass as `env:NAME` | `build`, `update` | A database URL, read from the environment so the password stays off the command line. |
 | `LITELLM_LOCAL_MODEL_COST_MAP` | litellm | `knowledge` sets it to `True` (unless already set) before it imports litellm, so litellm uses its bundled price list instead of downloading one. |
 
 The 0.1 variables `KNOWLEDGE_DEFAULT_MODEL`, `KNOWLEDGE_MAX_BODY_SIZE`,
@@ -60,7 +62,8 @@ The 0.1 variables `KNOWLEDGE_DEFAULT_MODEL`, `KNOWLEDGE_MAX_BODY_SIZE`,
 
 For URL sources, `Fetcher` uses a 30 s timeout per request, 3 attempts with
 exponential backoff (1 s, 2 s) on network errors, 429, and 5xx responses, and
-a 50 MiB size limit. It sends `User-Agent: knowledge/0.2.0`. To change these,
+the `--max-size` limit (default 200 MiB), which also applies to local files
+and bucket objects. It sends `User-Agent: knowledge/0.3.0`. To change these,
 pass a custom fetcher in Python:
 
 ```python
@@ -80,12 +83,41 @@ k = Knowledge(fetcher=Fetcher(timeout=60, retries=5, max_bytes=10 * 1024 * 1024)
 | `--review-every DAYS` | Sets `stale_after`. Off by default. |
 | `--now T` | Fixes the recorded time. Use it for reproducible builds. |
 
+## Limits and failure handling
+
+| Option | Default | Effect |
+|---|---|---|
+| `--doc-timeout SECONDS` | `120` | Time to parse one PDF, in a worker process; also the connect and statement timeout for databases and the network timeout for buckets. |
+| `--doc-memory MIB` | `2048` | Memory to parse one PDF. Enforced on Linux; elsewhere only the time limit applies. |
+| `--max-size MIB` | `200` | Largest document read. |
+| `--ocr-budget PAGES` | `500` | Most pages one build sends for OCR; `0` for no limit. |
+| `--strict` | off | Exit 1 if any document was skipped (after writing what could be read). |
+| `--report FILE` | none | Write the [build report](/knowledge/docs/build-report/) as JSON. |
+
+`--doc-timeout 0 --doc-memory 0` parses in-process with no limits; use it
+only for trusted documents. In Python, pass
+`Knowledge(limits=Limits(timeout=..., memory=...))` and
+`Knowledge(ocr_budget=...)`.
+
+## Sources that need options
+
+| Option | Applies to | Effect |
+|---|---|---|
+| `--storage-option KEY=VALUE` | `s3://`, `gs://`, `az://` | fsspec setting, repeatable; for example `endpoint_url=http://127.0.0.1:9000` for an S3-compatible server. Python: `Knowledge(storage_options={...})`. |
+| `--sample N` | databases | Read row counts and up to `N` distinct values per column. Off by default. |
+| `--ocr` | PDFs | Transcribe pages with no text layer using the `--model` vision model. Python: `Knowledge(ocr=True)` or `Knowledge(ocr="MODEL")`. |
+
 ## Draft cache
 
 Drafts are cached in `BUNDLE/.knowledge/cache/`, or `--cache DIR`. Commit
 the cache if you want others (or CI) to reproduce a model build without an
 API key. Delete it to force fresh drafts. The cache key includes the model id
-and prompt version, so changing `--model` drafts again.
+and prompt version, so changing `--model` drafts again. OCR transcriptions
+are cached in its `ocr/` folder, keyed by model and page image.
+
+The bundle also keeps `.knowledge/manifest.json`, a record of each document
+of a multi-document source (its digest, reader, and concepts), which lets
+`update` skip documents that did not change. Commit it with the bundle.
 
 ## CI
 
@@ -102,7 +134,7 @@ runs `update --check`.
 | `source-url` | `""` | Must match the `--source-url` used for the build. |
 | `strict` | `"false"` | Fail on warnings too. |
 | `sarif` | `knowledge.sarif` | Path for the SARIF report; empty to skip. |
-| `version` | `git+https://github.com/sachncs/knowledge@master` | pip requirement to install, for example `knowledge==0.2.0`. |
+| `version` | `git+https://github.com/sachncs/knowledge@master` | pip requirement to install, for example `knowledge==0.3.0`. |
 
 ```yaml
 name: bundle
@@ -121,7 +153,7 @@ jobs:
           source: docs/pyguide.md
           source-url: https://google.github.io/styleguide/pyguide.html
           strict: "true"
-          version: knowledge==0.2.0
+          version: knowledge==0.3.0
       - uses: github/codeql-action/upload-sarif@v3
         if: always()
         with:

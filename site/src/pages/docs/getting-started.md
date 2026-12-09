@@ -4,6 +4,12 @@ layout: ../../layouts/DocsLayout.astro
 
 # Getting started
 
+<!-- tutorial: run -->
+
+<!-- setup
+cp "$REPO/eval/pyguide/source.md" pyguide.md
+-->
+
 This page takes you from install to a checked, reviewed bundle. The first
 part needs no API key.
 
@@ -17,11 +23,16 @@ pip install knowledge
 pip install "git+https://github.com/sachncs/knowledge@master"
 ```
 
+Extras add sources: `knowledge[pdf]` for PDFs, `knowledge[ocr]` for scanned
+PDFs, `knowledge[sql]` for databases (plus the database's driver), and
+`knowledge[s3]`, `knowledge[gcs]`, or `knowledge[azure]` for buckets. For
+example, `pip install 'knowledge[pdf,s3]'`.
+
 Check it:
 
 ```console
 $ knowledge --version
-knowledge 0.2.0
+knowledge 0.3.0
 ```
 
 ## Build a bundle offline
@@ -31,7 +42,7 @@ calls and needs no network for a local file.
 
 ```console
 $ knowledge build pyguide.md pyguide/ --offline --license CC-BY-3.0 \
-    --source-url https://google.github.io/styleguide/pyguide.html
+    --source-url https://google.github.io/styleguide/pyguide.html --now 2026-12-08T09:00:00Z
 added       background
 added       python-language-rules/lint
 added       python-language-rules/imports
@@ -75,14 +86,15 @@ A person who has read a concept and confirmed it against its source records
 that with `verify`:
 
 ```console
-$ knowledge verify pyguide/ python-style-rules/naming --by human:ana
+$ knowledge verify pyguide/ python-style-rules/naming --by human:ana --now 2026-12-08T10:00:00Z
 verified python-style-rules/naming: human-reviewed
 
 $ knowledge status pyguide/
-CONCEPT                                     TIER               FRESHNESS  STATUS      ATTESTABLE
-background                                  machine-confirmed  unknown    stable      no
+CONCEPT                                                          TIER               FRESHNESS  STATUS      ATTESTABLE
+background                                                       machine-confirmed  unknown    stable      no
 ...
-python-style-rules/naming                   human-reviewed     unknown    stable      no
+python-style-rules/naming                                        human-reviewed     unknown    stable      no
+...
 ```
 
 Freshness is `unknown` because no review date was set. Pass
@@ -116,9 +128,34 @@ the source gained a section, lost one, renamed one, and changed two; one
 changed concept had been edited by hand, and someone had put their own file
 where the new section would go:
 
+<!-- run
+echo 'We also run pylint in pre-commit.' >> pyguide/python-language-rules/lint.md
+printf -- '# New thing\n\nOur own notes.\n' > pyguide/python-language-rules/new-thing.md
+python - <<'EOF'
+from pathlib import Path
+path = Path("pyguide.md")
+text = path.read_text()
+text = text.replace("Run `pylint` over your code", "Run `pylint` over all of your code", 1)
+text = text.replace(
+    "classes, or functions.\n",
+    "classes, or functions. Import each module by its full package path.\n",
+    1,
+)
+start = text.index('<a id="s2.10-lambda-functions"></a>')
+end = text.index('<a id="s2.11-conditional-expressions"></a>')
+text = text[:start] + text[end:]
+text = text.replace("### 2.11 Conditional Expressions", "### 2.11 Ternary Expressions", 1)
+style = text.index("## 3 Python Style Rules")
+anchor = text.rindex("<a id=", 0, style)
+start_of_anchors = text.rindex("\n\n", 0, anchor) + 2
+text = text[:start_of_anchors] + "### 2.22 New Thing\n\nA new rule.\n\n" + text[start_of_anchors:]
+path.write_text(text)
+EOF
+-->
+
 ```console
 $ knowledge update pyguide.md pyguide/ --offline \
-    --source-url https://google.github.io/styleguide/pyguide.html
+    --source-url https://google.github.io/styleguide/pyguide.html --now 2026-12-09T09:00:00Z
 conflict    python-language-rules/lint (edited by hand while the source changed; not overwritten)
 regenerated python-language-rules/imports
 added       python-language-rules/ternary-expressions
@@ -153,6 +190,7 @@ See [Python API](/knowledge/docs/api/).
 
 ## Next steps
 
+- [Sources](/knowledge/docs/sources/) for PDFs, folders, buckets, and databases, and the [tutorials](/knowledge/docs/tutorials/) for each.
 - [CLI reference](/knowledge/docs/cli/) for every command and option.
 - [Concepts](/knowledge/docs/concepts/) for trust tiers, freshness, and the merge rules.
 - [Configuration](/knowledge/docs/configuration/) for models, the cache, CI, and pre-commit.

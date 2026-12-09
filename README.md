@@ -150,6 +150,20 @@ the catalog (`process:knowledge-schemacheck`), and `update --check` reports
 schema drift. On PostgreSQL, `sources[].usage_count` and `usage_window`
 record how often each table was scanned.
 
+**Documents you did not write.** PDFs are parsed in worker processes with a
+time limit (`--doc-timeout`, default 120 s) and, on Linux, a memory limit
+(`--doc-memory`, default 2048 MiB); documents over `--max-size` (200 MiB)
+are not read. A document that is damaged, encrypted, scanned, too large, or
+too slow is skipped with a reason code and keeps its earlier concepts; the
+rest of the build goes on. `--strict` turns any skip into exit 1, and
+`--report FILE` writes every document's outcome as JSON. Every file is
+written atomically, so a build killed at any moment is finished by the next
+one. See [Security](site/src/pages/docs/security.md).
+
+Google Cloud Storage and Azure sources are experimental (tested only
+through the code they share with S3), and OCR accuracy has not been
+measured; see the [roadmap](ROADMAP.md).
+
 ## What a concept looks like
 
 ```markdown
@@ -159,7 +173,7 @@ title: Naming
 description: ...
 tags:
   - python style rules
-generated: {by: knowledge/0.2.0, at: "2026-12-07T19:36:42Z"}
+generated: {by: knowledge/0.3.0, at: "2026-12-07T19:36:42Z"}
 verified:
   - {by: process:knowledge-quotecheck, at: "2026-12-07T19:36:42Z"}
   - {by: human:ana, at: "2026-12-07T19:36:55Z"}
@@ -173,7 +187,7 @@ x-knowledge-provenance:
   text: a1bf...        # SHA-256 of the section's text alone (detects moves)
   links: 356d...       # SHA-256 of where the section's fragment links point
   body: 7666...        # SHA-256 of title, description, and body as written
-  extractor: knowledge/0.2.0
+  extractor: knowledge/0.3.0
   quotes: {found: 46, missing: 0}
 ---
 
@@ -188,7 +202,7 @@ on the next run, whether the section or the concept changed.
 
 | Command | What it does |
 |---|---|
-| `knowledge build SOURCE BUNDLE` | Compile a URL or file into a bundle, merging with what is there. |
+| `knowledge build SOURCE BUNDLE` | Compile a file, URL, folder, glob, bucket prefix, or database into a bundle, merging with what is there. |
 | `knowledge update SOURCE BUNDLE [--check]` | Same as `build`. `--check` writes nothing and exits 1 if changes are pending. |
 | `knowledge lint BUNDLE [--format text\|json\|sarif] [--strict] [--now T]` | Check a bundle against OKF v0.3. Exits 1 on errors, or on warnings with `--strict`. |
 | `knowledge status BUNDLE [--json] [--current] [--now T]` | Trust tier, freshness, lifecycle status, and attestability per concept. |
@@ -198,9 +212,12 @@ on the next run, whether the section or the concept changed.
 
 Main `build`/`update` options: `--offline`, `--model`, `--depth`, `--license`,
 `--title`, `--description`, `--source-url`, `--source-modified`, `--cache`,
-`--workers`, `--review-every DAYS`, `--now`. Exit status is 0 on success, 1
-for findings, pending changes, or conflicts, and 2 for usage or runtime
-errors. See the [CLI reference](site/src/pages/docs/cli.md).
+`--workers`, `--review-every DAYS`, `--now`; for sources, `--ocr`,
+`--ocr-budget`, `--storage-option`, `--sample`; for failures, `--strict`,
+`--report`, `--doc-timeout`, `--doc-memory`, `--max-size`. Exit status is 0
+on success (including a build that skipped unreadable documents), 1 for
+findings, pending changes, conflicts, or a skip under `--strict`, and 2 when
+nothing was done. See the [CLI reference](site/src/pages/docs/cli.md).
 
 ## Python API
 
@@ -277,16 +294,32 @@ repos:
   `knowledge update` and checks that each step changes exactly the concepts
   whose sections changed, lints clean, is idempotent, and matches a fresh
   build.
+- **Real servers.** Store tests run against moto and a real S3-compatible
+  server (SeaweedFS); database tests against SQLite, PostgreSQL, and MySQL.
+- **Hostile input and crashes.** PDF fuzzing; the 1,121-file pdf.js corpus
+  and 2,000 damaged copies of it with zero failures; and
+  [`scripts/fault_inject.py`](scripts/fault_inject.py), which kills real
+  builds with SIGKILL and checks the next build produces the same bytes as
+  an uninterrupted one.
+- **Docs that run.** Every tutorial command and its output is executed in CI
+  ([`scripts/run_tutorials.py`](scripts/run_tutorials.py)), and the CLI and
+  API reference tables are generated from the code.
+- **Packaging.** The wheel is installed alone with each extra, at the newest
+  and the lowest allowed dependency versions, smoke-tested, and audited with
+  pip-audit.
 
-For extraction quality on a real document, see [BENCHMARK.md](BENCHMARK.md).
+For extraction quality on a real document, and the robustness and crash
+results, see [BENCHMARK.md](BENCHMARK.md).
 
 ## Development
 
 ```bash
 pip install -e ".[dev]"
 pytest
-ruff check knowledge/ tests/ && ruff format --check knowledge/ tests/
+ruff check knowledge/ tests/ scripts/ && ruff format --check knowledge/ tests/ scripts/
 mypy knowledge/
+python scripts/gen_reference.py --check   # reference docs match the code
+python scripts/run_tutorials.py           # tutorial commands and output
 ```
 
 See [CONTRIBUTING.md](CONTRIBUTING.md). Documentation pages live in

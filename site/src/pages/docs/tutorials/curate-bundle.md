@@ -4,6 +4,12 @@ layout: ../../../layouts/DocsLayout.astro
 
 # Review and retire concepts
 
+<!-- tutorial: run -->
+
+<!-- setup
+cp "$REPO/eval/pyguide/source.md" pyguide.md
+-->
+
 The compiler records where each concept came from and whether its quotes
 were found in the source. It cannot record that a person read a concept and
 agrees with it, or that a concept should no longer be used. This tutorial
@@ -17,7 +23,8 @@ and `migrate` for bundles written by knowledge 0.1.
 
   ```console
   $ knowledge build pyguide.md ./pyguide --offline --license CC-BY-3.0 \
-      --source-url https://google.github.io/styleguide/pyguide.html
+      --source-url https://google.github.io/styleguide/pyguide.html \
+      --now 2026-12-07T20:06:38Z
   ...
   40 added, 0 regenerated, 0 retired, 0 conflict, 0 unchanged; 44 file(s) written
   ```
@@ -31,7 +38,8 @@ and `migrate` for bundles written by knowledge 0.1.
 After reading a concept and checking it against its source, record that:
 
 ```console
-$ knowledge verify ./pyguide python-style-rules/naming python-style-rules/strings --by human:ana
+$ knowledge verify ./pyguide python-style-rules/naming python-style-rules/strings \
+    --by human:ana --now 2026-12-07T20:06:46Z
 verified python-style-rules/naming: human-reviewed
 verified python-style-rules/strings: human-reviewed
 ```
@@ -96,14 +104,25 @@ A review is about the text the reviewer read. When the source section
 changes and `update` regenerates the concept, `generated.at` moves forward
 and the review stops counting. Here, the Naming section gained a sentence:
 
+<!-- run
+python - <<'EOF'
+from pathlib import Path
+path = Path("pyguide.md")
+text = path.read_text()
+old = "`send_acronym_via_https`.\n"
+assert text.count(old) == 1
+path.write_text(text.replace(old, old + "Names should be descriptive.\n"))
+EOF
+-->
+
 ```console
 $ knowledge update pyguide.md ./pyguide --offline \
-    --source-url https://google.github.io/styleguide/pyguide.html
+    --source-url https://google.github.io/styleguide/pyguide.html --now 2026-12-07T20:06:50Z
 regenerated python-style-rules/naming
-0 added, 1 regenerated, 0 retired, 0 conflict, 39 unchanged; 3 file(s) written
+0 added, 1 regenerated, 0 retired, 0 conflict, 39 unchanged; 2 file(s) written
 
 $ grep -n -A4 '^generated:' ./pyguide/python-style-rules/naming.md
-7:generated: {by: knowledge/0.2.0, at: "2026-12-07T20:06:50Z"}
+7:generated: {by: knowledge/0.3.0, at: "2026-12-07T20:06:50Z"}
 8-verified:
 9-  - {by: process:knowledge-quotecheck, at: "2026-12-07T20:06:38Z"}
 10-  - {by: human:ana, at: "2026-12-07T20:06:46Z"}
@@ -144,10 +163,10 @@ breaking links to it, deprecate it. `--superseded-by` names the replacement:
 
 ```console
 $ knowledge deprecate ./pyguide python-style-rules/getters-and-setters \
-    --superseded-by /python-language-rules/properties.md
+    --superseded-by /python-language-rules/properties.md --now 2026-12-07T20:07:00Z
 deprecated python-style-rules/getters-and-setters
 
-$ knowledge deprecate ./pyguide python-language-rules/threading
+$ knowledge deprecate ./pyguide python-language-rules/threading --now 2026-12-07T20:07:00Z
 deprecated python-language-rules/threading
 ```
 
@@ -210,7 +229,8 @@ $ knowledge update pyguide.md ./pyguide --offline \
 deleted file break.
 
 ```console
-$ knowledge deprecate ./pyguide python-language-rules/power-features --purge
+$ knowledge deprecate ./pyguide python-language-rules/power-features --purge \
+    --now 2026-12-07T20:07:10Z
 deleted /home/ana/pyguide/python-language-rules/power-features.md
 
 $ knowledge lint ./pyguide
@@ -226,12 +246,16 @@ $ head -n 4 ./pyguide/log.md
 * **Deletion**: python-language-rules/power-features.md
 ```
 
-The directory `index.md` still lists the deleted file after a purge:
+The purge also removed the file's entry from its directory `index.md`, so
+the index does not link to a missing file:
 
 ```console
-$ grep -n 'power-features' ./pyguide/python-language-rules/index.md
-20:* [Power Features](power-features.md) - Avoid these features.
+$ grep -c 'power-features' ./pyguide/python-language-rules/index.md
+0
 ```
+
+Links to it from other concepts remain, which is what the `W115` warnings
+above report.
 
 And while the section is still in the source, the next `update` adds the
 concept back:
@@ -250,6 +274,7 @@ deprecate it instead.
 
 `curate.py`:
 
+<!-- file: curate.py -->
 ```python
 from knowledge import Knowledge
 
@@ -282,6 +307,13 @@ old-bundle/
     ├── index.md      frontmatter: title: Rules
     └── tabs.md       frontmatter: id, title, description, type: concept, tags
 ```
+
+<!-- run
+mkdir -p old-bundle/rules
+printf -- '---\ntype: bundle\ntitle: Legacy Notes\n---\n' > old-bundle/index.md
+printf -- '---\ntitle: Rules\n---\n# Rules\n\n* [Tabs](tabs.md) - Use spaces.\n' > old-bundle/rules/index.md
+printf -- '---\nid: tabs\ntitle: Tabs\ndescription: Use spaces.\ntype: concept\ntags: [style]\n---\n\nIndent with four spaces, never tabs.\n' > old-bundle/rules/tabs.md
+-->
 
 Linting it against OKF v0.3 reports what has changed in the spec:
 
