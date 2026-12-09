@@ -62,9 +62,44 @@ dev = [
     "pyyaml>=6.0.2",
     "pytest-recording>=0.13.2",
     "mutmut>=3.2.0",
+    "fsspec>=2025.1.0",
+    "s3fs>=2025.1.0",
+    "moto[server]>=5.1.0",
+    "sqlalchemy>=2.0.30",
+    "psycopg[binary]>=3.2",
+    "pypdfium2>=4.30.0",
+    "pillow>=10.0.0",
 ]
 bench = [
     "pytest-benchmark>=5.3.0",
+]
+pdf = [
+    "pypdf>=6.0.0",
+    "pdfminer.six>=20250506",
+]
+eval = [
+    "weasyprint>=66.0",
+]
+s3 = [
+    "fsspec>=2025.1.0",
+    "s3fs>=2025.1.0",
+]
+gcs = [
+    "fsspec>=2025.1.0",
+    "gcsfs>=2025.1.0",
+]
+azure = [
+    "fsspec>=2025.1.0",
+    "adlfs>=2024.12.0",
+]
+sql = [
+    "sqlalchemy>=2.0.30",
+]
+ocr = [
+    "pypdf>=6.0.0",
+    "pdfminer.six>=20250506",
+    "pypdfium2>=4.30.0",
+    "pillow>=10.0.0",
 ]
 [tool.ruff]
 target-version = "py312"
@@ -82,7 +117,7 @@ python_version = "3.12"
 strict = true
 
 [[tool.mypy.overrides]]
-module = ["lxml", "lxml.*", "mdit_py_plugins.*", "yaml"]
+module = ["lxml", "lxml.*", "mdit_py_plugins.*", "yaml", "fsspec", "fsspec.*", "pypdfium2"]
 ignore_missing_imports = true
 
 [tool.vulture]
