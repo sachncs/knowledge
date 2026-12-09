@@ -11,10 +11,12 @@ without caring which kind they hold.
 from __future__ import annotations
 
 import datetime as dt
+import os
 import re
+import threading
 from functools import cached_property
 from pathlib import Path
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, override
 
 from knowledge.okf.document import Document
 from knowledge.okf.findings import FindingList
@@ -71,6 +73,51 @@ KNOWN_KEYS = frozenset(
         "timestamp",
     }
 )
+
+
+#: Temporary files :func:`write_atomic` leaves only if killed mid-write.
+LEFTOVER = re.compile(r"^\..+\.\d+\.\d+\.tmp$")
+
+
+def remove_leftovers(root: Path) -> list[Path]:
+    """Deletes temporary files a killed :func:`write_atomic` left behind.
+
+    Args:
+        root: The bundle directory.
+
+    Returns:
+        The files removed.
+    """
+    removed = []
+    for path in root.rglob(".*.tmp"):
+        if path.is_file() and LEFTOVER.match(path.name):
+            path.unlink(missing_ok=True)
+            removed.append(path)
+    return removed
+
+
+def write_atomic(path: Path, text: str) -> None:
+    """Replaces a file's text so that a reader never sees it half-written.
+
+    The text goes to a temporary file in the same directory, is flushed to
+    disk, and is renamed over the target (an atomic step on POSIX and
+    Windows). A process killed at any moment leaves the old file or the new
+    one, never a truncated one.
+
+    Args:
+        path: The file to write; its directory must exist.
+        text: The new content, written as UTF-8.
+    """
+    temporary = path.with_name(f".{path.name}.{os.getpid()}.{threading.get_ident()}.tmp")
+    try:
+        with open(temporary, "w", encoding="utf-8", newline="") as handle:
+            handle.write(text)
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.replace(temporary, path)
+    finally:
+        if temporary.exists():
+            temporary.unlink()
 
 
 class BundleFile:
@@ -166,7 +213,7 @@ class MarkdownFile(BundleFile):
         """
         if not self.document.is_dirty:
             return False
-        self.path.write_text(self.document.render(), encoding="utf-8")
+        write_atomic(self.path, self.document.render())
         return True
 
     def check_frontmatter_parses(self, findings: FindingList) -> None:
@@ -191,6 +238,7 @@ class MarkdownFile(BundleFile):
 class NotAConcept(MarkdownFile):
     """A ``.md`` file without frontmatter or without a ``type`` (§3.2)."""
 
+    @override
     def check(self, now: dt.datetime) -> FindingList:
         findings = super().check(now)
         self.check_frontmatter_parses(findings)
@@ -212,6 +260,7 @@ class NotAConcept(MarkdownFile):
 class IndexFile(MarkdownFile):
     """An ``index.md`` below the bundle root. It has no frontmatter (§8)."""
 
+    @override
     def check(self, now: dt.datetime) -> FindingList:
         findings = super().check(now)
         if self.document.has_frontmatter:
@@ -231,6 +280,7 @@ class RootIndex(MarkdownFile):
         """The declared ``okf_version``, or None."""
         return self.document.get("okf_version") if self.document.is_readable else None
 
+    @override
     def check(self, now: dt.datetime) -> FindingList:
         findings = super().check(now)
         self.check_frontmatter_parses(findings)
@@ -280,7 +330,9 @@ class LogFile(MarkdownFile):
         """Returns log text with entries added under a date heading.
 
         The heading for ``day`` is created when missing, before older dates,
-        so the newest date stays first (§9).
+        so the newest date stays first (§9). An entry already listed under
+        that day is not added again, so writing the same entries twice (as
+        a build resumed after a crash does) leaves one copy.
 
         Args:
             text: The current ``log.md`` text, or None when there is none.
@@ -294,7 +346,15 @@ class LogFile(MarkdownFile):
         heading = f"## {day.isoformat()}"
         if heading in lines:
             position = lines.index(heading) + 1
-            lines[position:position] = entries
+            end = next(
+                (i for i in range(position, len(lines)) if lines[i].startswith("## ")),
+                len(lines),
+            )
+            listed = set(lines[position:end])
+            fresh = [entry for entry in dict.fromkeys(entries) if entry not in listed]
+            if not fresh:
+                return "\n".join(lines) + "\n"
+            lines[position:position] = fresh
         else:
             position = next(
                 (i for i, line in enumerate(lines) if line.startswith("## ")), len(lines)
@@ -305,6 +365,7 @@ class LogFile(MarkdownFile):
             lines[position:position] = block
         return "\n".join(lines) + "\n"
 
+    @override
     def check(self, now: dt.datetime) -> FindingList:
         findings = super().check(now)
         if self.document.has_frontmatter:
@@ -380,8 +441,11 @@ class Concept(MarkdownFile):
 
     @property
     def generated_at(self) -> dt.datetime | None:
-        """``generated.at``; in bundles declaring 0.2 or earlier (or nothing),
-        the legacy v0.1 ``timestamp`` when ``generated`` is absent (§12.1)."""
+        """The concept's ``generated.at`` time.
+
+        In bundles declaring 0.2 or earlier (or nothing), the legacy v0.1
+        ``timestamp`` stands in when ``generated`` is absent (§12.1).
+        """
         generated = self.document.get("generated")
         if isinstance(generated, dict) and not is_blank(generated.get("by")):
             return Timestamp.parse(generated.get("at"))
@@ -471,6 +535,7 @@ class Concept(MarkdownFile):
 
     # -- checks ------------------------------------------------------------
 
+    @override
     def check(self, now: dt.datetime) -> FindingList:
         findings = super().check(now)
         self.check_strings(findings)
@@ -814,6 +879,7 @@ class AttestedComputation(Concept):
         has_attester = isinstance(attester, dict) and not is_blank(attester.get("resource"))
         return self.runtime is not None and has_attester and self.computation is not None
 
+    @override
     def check(self, now: dt.datetime) -> FindingList:
         findings = super().check(now)
         if self.runtime is None:

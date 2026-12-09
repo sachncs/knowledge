@@ -21,19 +21,24 @@ outline uses pypdf. Both are optional: install ``knowledge[pdf]``.
 
 from __future__ import annotations
 
+import contextlib
 import io
+import logging
 import re
 import shutil
 import statistics
 import subprocess
+import sys
 import tempfile
 import unicodedata
 from collections import Counter
+from collections.abc import Iterator
 from dataclasses import dataclass, field
 from difflib import SequenceMatcher
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, override
 
 from knowledge.exceptions import FetchError
+from knowledge.isolate import DEFAULT_LIMITS, Limits, limit_memory, run_limited
 from knowledge.sources import (
     Fetched,
     Section,
@@ -142,7 +147,9 @@ def require() -> tuple[Any, Any]:
         import pypdf
         from pdfminer import high_level
     except ImportError as error:
-        raise FetchError("PDF sources need the pdf extra: pip install 'knowledge[pdf]'") from error
+        raise FetchError(
+            "PDF sources need the pdf extra: pip install 'knowledge[pdf]'", "missing-extra"
+        ) from error
     return pypdf, high_level
 
 
@@ -160,22 +167,35 @@ def reader_fingerprint(ocr: Ocr | None = None) -> str:
 class PdfSource(Source):
     """A PDF document. Sections hold the text of their pages, in reading order."""
 
-    def __init__(self, fetched: Fetched, ocr: Ocr | None = None) -> None:
+    def __init__(
+        self, fetched: Fetched, ocr: Ocr | None = None, limits: Limits = DEFAULT_LIMITS
+    ) -> None:
         """Wraps a fetched PDF.
 
         Args:
             fetched: The raw document.
             ocr: Settings for transcribing pages that have no text layer;
                 None refuses a document without one.
+            limits: Time and memory limits for parsing it (see
+                :mod:`knowledge.isolate`).
         """
         super().__init__(fetched)
         self.ocr = ocr
+        self.limits = limits
         self.parsed: Layout | None = None
 
     @property
+    @override
     def reader(self) -> str:
         return reader_fingerprint(self.ocr)
 
+    def stats(self) -> dict[str, int]:
+        """Pages, and pages transcribed by OCR, once the PDF has been read."""
+        if self.parsed is None:
+            return {}
+        return {"pages": self.parsed.pages, "ocr_pages": len(self.parsed.transcribed)}
+
+    @override
     def transcribed_by(self, section: Section) -> str | None:
         if self.ocr is None or self.parsed is None or len(section.pages) != 2:
             return None
@@ -208,7 +228,7 @@ class PdfSource(Source):
     def poppler_pages(self) -> list[str] | None:
         """Page texts from ``pdftotext``, computed once; None if unavailable."""
         if not hasattr(self, "_poppler"):
-            self._poppler = poppler_pages(self.data)
+            self._poppler = poppler_pages(self.data, self.limits)
         return self._poppler
 
     @property
@@ -218,6 +238,7 @@ class PdfSource(Source):
             raise FetchError(f"{self.location}: no PDF bytes were read")
         return self.fetched.data
 
+    @override
     def sections(self) -> list[Section]:
         return sections_from(self.layout())
 
@@ -238,22 +259,12 @@ class PdfSource(Source):
 
         Raises:
             FetchError: If the PDF cannot be parsed, is encrypted, is too
-                long, or has no text layer.
+                long, has no text layer, or exceeds the time or memory limit.
         """
-        pypdf, high_level = require()
-        try:
-            reader = pypdf.PdfReader(io.BytesIO(self.data))
-            if reader.is_encrypted and not reader.decrypt(""):
-                raise FetchError(f"{self.location}: the PDF is encrypted")
-            count = len(reader.pages)
-            if count > MAX_PAGES:
-                raise FetchError(f"{self.location}: {count} pages, over the {MAX_PAGES} limit")
-            lines, pictured = read_lines(high_level, self.data)
-            outline = read_outline(reader)
-        except FetchError:
-            raise
-        except Exception as error:  # noqa: BLE001 - untrusted input: any parser failure is a fetch failure
-            raise FetchError(f"{self.location}: cannot parse PDF: {error!r}") from error
+        require()
+        count, lines, pictured, outline = run_limited(
+            parse, (self.data, self.location, MAX_PAGES), self.limits, self.location
+        )
         transcribed: dict[int, str] = {}
         if self.ocr is not None:
             per_page = Counter[int]()
@@ -267,7 +278,7 @@ class PdfSource(Source):
             count, 1
         ):
             hint = "no text found by OCR either" if self.ocr else "pass --ocr to transcribe it"
-            raise FetchError(f"{self.location}: no text layer (scanned PDF?); {hint}")
+            raise FetchError(f"{self.location}: no text layer (scanned PDF?); {hint}", "no-text")
         layout = Layout(lines, count, transcribed=frozenset(transcribed))
         strip_margins(layout)
         layout.body_size = body_size(layout.lines) or OCR_BODY_SIZE
@@ -284,6 +295,91 @@ class PdfSource(Source):
         else:
             layout.lines = page_headings(layout.lines)
         return layout
+
+
+def parse(
+    data: bytes, location: str, max_pages: int = MAX_PAGES
+) -> tuple[int, list[Line], set[int], list[tuple[int, str, int]]]:
+    """Parses PDF bytes; the part of reading that touches untrusted input.
+
+    It runs in a child process under :func:`knowledge.isolate.run_limited`,
+    so it is a module-level function of picklable arguments and result.
+
+    Args:
+        data: The PDF bytes.
+        location: The document, named in errors.
+        max_pages: Refuse a document with more pages. Passed in, rather
+            than read from :data:`MAX_PAGES` here, because this may run in
+            a child process that does not see the parent's settings.
+
+    Returns:
+        The page count, the text lines in reading order, the pages mostly
+        covered by an image, and the outline entries.
+
+    Raises:
+        FetchError: If the PDF is encrypted, too long, or cannot be parsed.
+    """
+    pypdf, high_level = require()
+    with quiet_parsers():
+        return parse_quietly(pypdf, high_level, data, location, max_pages)
+
+
+@contextlib.contextmanager
+def quiet_parsers() -> Iterator[None]:
+    """Silences pypdf's and pdfminer's warnings about damaged files.
+
+    A damaged file's problems reach the user once, as the document's skip
+    reason or not at all when the parser recovers; the libraries' own log
+    lines ("EOF marker not found") would only repeat them as noise.
+    """
+    loggers = [logging.getLogger(name) for name in ("pypdf", "pdfminer")]
+    levels = [logger.level for logger in loggers]
+    for logger in loggers:
+        logger.setLevel(logging.ERROR + 10)
+    try:
+        yield
+    finally:
+        for logger, level in zip(loggers, levels, strict=True):
+            logger.setLevel(level)
+
+
+def parse_quietly(
+    pypdf: Any, high_level: Any, data: bytes, location: str, max_pages: int
+) -> tuple[int, list[Line], set[int], list[tuple[int, str, int]]]:
+    """The body of :func:`parse`, with the parser modules already imported."""
+    try:
+        reader = pypdf.PdfReader(io.BytesIO(data))
+        if reader.is_encrypted and not reader.decrypt(""):
+            raise FetchError(f"{location}: the PDF is encrypted", "encrypted")
+        count = len(reader.pages)
+        if count > max_pages:
+            raise FetchError(f"{location}: {count} pages, over the {max_pages} limit", "too-large")
+        lines, pictured = read_lines(high_level, data)
+        outline = read_outline(reader)
+    except FetchError:
+        raise
+    except MemoryError:
+        raise
+    except Exception as error:  # noqa: BLE001 - untrusted input: any parser failure is a fetch failure
+        if raised_here(error):
+            raise FetchError(
+                f"{location}: internal error in the PDF reader (please report it): {error!r}",
+                "crash",
+            ) from error
+        raise FetchError(f"{location}: cannot parse PDF: {error!r}", "parse") from error
+    return count, lines, pictured, outline
+
+
+def raised_here(error: BaseException) -> bool:
+    """Whether an exception came from this module's code, not a parser library.
+
+    A parser library rejecting malformed bytes is the document's fault; an
+    exception raised in this module is a bug in the reader.
+    """
+    import traceback
+
+    frames = traceback.extract_tb(error.__traceback__)
+    return bool(frames) and frames[-1].filename == __file__
 
 
 def merge_transcribed(layout: Layout, transcribed: dict[int, str]) -> list[Line]:
@@ -305,10 +401,19 @@ def merge_transcribed(layout: Layout, transcribed: dict[int, str]) -> list[Line]
     return sorted([*layout.lines, *added], key=lambda line: line.page)
 
 
-def poppler_pages(data: bytes) -> list[str] | None:
+def poppler_pages(data: bytes, limits: Limits = DEFAULT_LIMITS) -> list[str] | None:
     """Extracts page texts with poppler's ``pdftotext``, if it is installed.
 
-    Words hyphenated across lines are rejoined, as the reader does.
+    Words hyphenated across lines are rejoined, as the reader does. It runs
+    under the same time and memory limits as the reader.
+
+    Args:
+        data: The PDF bytes.
+        limits: Time and memory limits for ``pdftotext``.
+
+    Returns:
+        One text per page, or None if poppler is missing, fails, or exceeds
+        a limit (the check is then skipped, not failed).
     """
     binary = shutil.which("pdftotext")
     if binary is None:
@@ -319,7 +424,11 @@ def poppler_pages(data: bytes) -> list[str] | None:
             handle.write(data)
         try:
             done = subprocess.run(
-                [binary, "-enc", "UTF-8", path, "-"], capture_output=True, timeout=300, check=False
+                [binary, "-enc", "UTF-8", path, "-"],
+                capture_output=True,
+                timeout=limits.timeout or None,
+                check=False,
+                preexec_fn=memory_capper(limits.memory),
             )
         except (OSError, subprocess.TimeoutExpired):
             return None
@@ -327,6 +436,17 @@ def poppler_pages(data: bytes) -> list[str] | None:
         return None
     text = POPPLER_HYPHEN.sub(r"\1", done.stdout.decode("utf-8", "replace"))
     return text.split("\f")
+
+
+def memory_capper(mebibytes: int) -> Any:
+    """A ``preexec_fn`` capping a subprocess's memory, or None for no cap."""
+    if not mebibytes or sys.platform == "win32":
+        return None
+
+    def cap() -> None:
+        limit_memory(mebibytes)
+
+    return cap
 
 
 def sections_from(layout: Layout) -> list[Section]:
@@ -937,11 +1057,11 @@ def drop_stacks(
 
 
 def level_by_numbers(headings: list[tuple[int, str]], floor: int = 0) -> list[int]:
-    """Re-levels numbered headings by the depth of their section numbers.
+    r"""Re-levels numbered headings by the depth of their section numbers.
 
     Typography alone cannot tell apart two heading commands set in the same
-    font, such as LaTeX's bold ``\\subsubsection`` and bold run-in
-    ``\\paragraph``; their numbers (``2.1.2`` against ``2.1``) can. When at
+    font, such as LaTeX's bold ``\subsubsection`` and bold run-in
+    ``\paragraph``; their numbers (``2.1.2`` against ``2.1``) can. When at
     least 60 per cent of the headings are numbered, a numbered heading's
     level is its number's depth plus the offset most numbered headings
     already agree on; unnumbered ones keep their style level.

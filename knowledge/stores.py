@@ -21,7 +21,7 @@ from typing import Any
 from urllib.parse import urlparse
 
 from knowledge.exceptions import FetchError
-from knowledge.sources import Fetched, fetched_from_bytes
+from knowledge.sources import MAX_DOCUMENT_BYTES, Fetched, fetched_from_bytes
 
 VERSIONED = frozenset({"s3", "s3a", "gs", "gcs", "az", "abfs", "abfss"})
 STORES = VERSIONED | {"memory"}
@@ -29,7 +29,7 @@ EXTRAS = {"s3": "s3", "s3a": "s3", "gs": "gcs", "gcs": "gcs", "az": "azure", "ab
 VERSION_PARAMETER = {"s3": "versionId", "s3a": "versionId", "gs": "generation", "gcs": "generation"}
 MAX_DOCUMENTS = 10_000
 MAX_TOTAL_BYTES = 10 * 1024**3
-MAX_OBJECT_BYTES = 200 * 1024**2
+MAX_OBJECT_BYTES = MAX_DOCUMENT_BYTES
 
 
 def is_store(location: str) -> bool:
@@ -68,6 +68,7 @@ class ObjectStore:
         max_documents: int = MAX_DOCUMENTS,
         max_total_bytes: int = MAX_TOTAL_BYTES,
         max_object_bytes: int = MAX_OBJECT_BYTES,
+        timeout: float = 120.0,
     ) -> None:
         """Connects to the store.
 
@@ -78,6 +79,9 @@ class ObjectStore:
             max_documents: Refuse listings with more supported objects.
             max_total_bytes: Refuse listings whose objects total more.
             max_object_bytes: Refuse to read a larger object.
+            timeout: Seconds for connecting and for each read, applied to
+                S3 (other backends keep their own defaults unless set in
+                ``storage_options``); 0 for the backend's defaults.
 
         Raises:
             FetchError: If fsspec or the store's backend is not installed, or
@@ -89,6 +93,8 @@ class ObjectStore:
         self.max_total_bytes = max_total_bytes
         self.max_object_bytes = max_object_bytes
         options: dict[str, Any] = {"version_aware": True} if self.scheme in VERSIONED else {}
+        if self.scheme in ("s3", "s3a") and timeout > 0:
+            options["config_kwargs"] = {"connect_timeout": timeout, "read_timeout": timeout}
         options.update(storage_options or {})
         try:
             import fsspec
@@ -97,7 +103,8 @@ class ObjectStore:
         except ImportError as error:
             extra = EXTRAS.get(self.scheme, self.scheme)
             raise FetchError(
-                f"{self.scheme}:// sources need an extra: pip install 'knowledge[{extra}]'"
+                f"{self.scheme}:// sources need an extra: pip install 'knowledge[{extra}]'",
+                "missing-extra",
             ) from error
         except Exception as error:  # noqa: BLE001 - any backend failure is a fetch failure
             raise FetchError(f"cannot open {location}: {error}") from error
@@ -151,12 +158,14 @@ class ObjectStore:
             )
         if len(entries) > self.max_documents:
             raise FetchError(
-                f"{self.location}: {len(entries)} documents, over the {self.max_documents} limit"
+                f"{self.location}: {len(entries)} documents, over the {self.max_documents} limit",
+                "too-large",
             )
         total = sum(entry.size for entry in entries)
         if total > self.max_total_bytes:
             raise FetchError(
-                f"{self.location}: {total} bytes in total, over the {self.max_total_bytes} limit"
+                f"{self.location}: {total} bytes in total, over the {self.max_total_bytes} limit",
+                "too-large",
             )
         return entries
 
@@ -175,7 +184,8 @@ class ObjectStore:
         """
         if entry.size > self.max_object_bytes:
             raise FetchError(
-                f"{self.uri(entry)}: {entry.size} bytes, over the {self.max_object_bytes} limit"
+                f"{self.uri(entry)}: {entry.size} bytes, over the {self.max_object_bytes} limit",
+                "too-large",
             )
         try:
             raw = self.fs.cat_file(entry.path)

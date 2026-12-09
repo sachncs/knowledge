@@ -65,6 +65,18 @@ def body(root: Path, concept_id: str) -> str:
     return concept.document.body
 
 
+def test_defaults_and_comments_keep_their_exact_text(tmp_path: Path) -> None:
+    path = tmp_path / "exact.db"
+    with closing(sqlite3.connect(path)) as connection, connection:
+        connection.execute(
+            "CREATE TABLE order_items (item_id INTEGER PRIMARY KEY,"
+            " status TEXT DEFAULT 'not_yet_*sent*' , note TEXT DEFAULT 'a|b')"
+        )
+    section = DatabaseSource.connect(f"sqlite:///{path}").sections()[-1]
+    assert "| `status` | TEXT | yes | `'not_yet_*sent*'` |" in section.text
+    assert "`'a\\|b'`" in section.text  # a pipe cannot end the table cell
+
+
 def test_database_locations_are_recognised() -> None:
     assert is_database("postgresql+psycopg://db.internal/app")
     assert is_database("sqlite:///shop.db")
@@ -298,3 +310,94 @@ def test_postgres_usage_is_recorded_with_its_window(postgres: str, tmp_path: Pat
     source = accounts.sources[0]
     assert isinstance(source["usage_count"], int) and source["usage_count"] >= 1
     assert set(source["usage_window"]) == {"from", "to"}
+
+
+# MySQL: runs when KNOWLEDGE_TEST_MYSQL_URL names a server, e.g.
+# ``mysql+pymysql://root:PASSWORD@127.0.0.1:3306`` (CI starts one).
+
+MYSQL = os.environ.get("KNOWLEDGE_TEST_MYSQL_URL")
+MYSQL_SCHEMA = """
+CREATE TABLE customers (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    email VARCHAR(200) NOT NULL UNIQUE COMMENT 'Login and billing address.'
+) COMMENT='One row per customer.';
+CREATE TABLE orders (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    customer_id INT NOT NULL,
+    total DECIMAL(12, 2) NOT NULL DEFAULT 0,
+    status VARCHAR(20),
+    CONSTRAINT fk_orders_customer FOREIGN KEY (customer_id) REFERENCES customers(id)
+);
+CREATE INDEX ix_orders_status ON orders(status);
+CREATE VIEW paid AS SELECT id, total FROM orders WHERE status = 'paid';
+INSERT INTO customers (email) VALUES ('ana@example.com'), ('bo@example.com');
+INSERT INTO orders (customer_id, total, status) VALUES (1, 50, 'paid'), (2, 150, 'open')
+"""
+
+
+@pytest.fixture(scope="module")
+def mysql() -> Iterator[str]:
+    """A fresh database on the configured MySQL server; yields its URL."""
+    if not MYSQL or importlib_missing("pymysql"):
+        pytest.skip("set KNOWLEDGE_TEST_MYSQL_URL (and install pymysql) to test MySQL")
+    assert MYSQL is not None
+    server = sqlalchemy.create_engine(MYSQL)
+    with server.begin() as connection:
+        connection.exec_driver_sql("DROP DATABASE IF EXISTS knowledge_test")
+        connection.exec_driver_sql("CREATE DATABASE knowledge_test CHARACTER SET utf8mb4")
+    server.dispose()
+    url = f"{MYSQL.rstrip('/')}/knowledge_test"
+    engine = sqlalchemy.create_engine(url)
+    with engine.begin() as connection:
+        for statement in MYSQL_SCHEMA.split(";\n"):
+            if statement.strip():
+                connection.exec_driver_sql(statement)
+    engine.dispose()
+    yield url
+
+
+def test_mysql_tables_views_links_and_comments(mysql: str, tmp_path: Path) -> None:
+    root = tmp_path / "bundle"
+    build(mysql, root)
+    bundle = Bundle(root)
+    kinds = {concept.concept_id: concept.document.get("type") for concept in bundle.concepts}
+    assert kinds == {"customers": "Table", "orders": "Table", "paid": "View"}
+    customers = bundle.concept("customers")
+    assert customers is not None
+    assert customers.document.get("description") == "One row per customer."
+    assert "Login and billing address." in customers.document.body
+    orders = body(root, "orders")
+    assert "[customers](customers.md)" in orders
+    assert "`ix_orders_status` on `status`" in orders
+    assert CHECKER in [event["by"] for event in customers.document.get("verified")]
+    assert not Linter(bundle, AT).run().findings
+
+
+def test_mysql_password_never_reaches_the_bundle(mysql: str, tmp_path: Path) -> None:
+    from sqlalchemy.engine import make_url
+
+    password = make_url(mysql).password
+    root = tmp_path / "bundle"
+    build(mysql, root, sample=5)
+    assert "`ana@example.com`, `bo@example.com`" in body(root, "customers")
+    for path in root.rglob("*"):
+        if path.is_file() and password:
+            assert password not in path.read_text(encoding="utf-8", errors="replace"), path
+
+
+def test_mysql_schema_change_regenerates_one_table(mysql: str, tmp_path: Path) -> None:
+    root = tmp_path / "bundle"
+    build(mysql, root)
+    engine = sqlalchemy.create_engine(mysql)
+    with engine.begin() as connection:
+        connection.exec_driver_sql("ALTER TABLE orders ADD COLUMN shipped_at DATETIME")
+    engine.dispose()
+    try:
+        pending = Compiler(VerbatimExtractor(), clock=lambda: AT).plan(Corpus.open(mysql), root)
+        changed = {c.concept_id: c.verb for c in pending if c.verb != "unchanged"}
+        assert changed == {"orders": "regenerated"}
+    finally:
+        engine = sqlalchemy.create_engine(mysql)
+        with engine.begin() as connection:
+            connection.exec_driver_sql("ALTER TABLE orders DROP COLUMN shipped_at")
+        engine.dispose()

@@ -1,4 +1,4 @@
-"""Measures the PDF reader against independent ground truth.
+r"""Measures the PDF reader against independent ground truth.
 
 Three evaluations, each written to ``eval/results/pdf-<mode>.json``:
 
@@ -14,7 +14,7 @@ Three evaluations, each written to ``eval/results/pdf-<mode>.json``:
 
 ``arxiv``
     Real papers. For each paper in ``eval/corpus.manifest.json`` the
-    ``\\section``-family commands in its LaTeX source are the true headings.
+    ``\section``-family commands in its LaTeX source are the true headings.
     Reports heading precision, recall, and F1 per paper and in aggregate,
     which method found the headings, failures, and time per page. Also
     reports agreement with poppler's ``pdftotext``, an independent parser:
@@ -38,6 +38,7 @@ import gzip
 import hashlib
 import io
 import json
+import random
 import re
 import signal
 import statistics
@@ -47,7 +48,7 @@ import tarfile
 import tempfile
 import time
 from collections import Counter
-from concurrent.futures import ProcessPoolExecutor, as_completed
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor, as_completed
 from difflib import SequenceMatcher
 from pathlib import Path
 from typing import Any
@@ -57,8 +58,10 @@ sys.path.insert(0, str(ROOT))
 
 from knowledge.compiler import Outline  # noqa: E402
 from knowledge.exceptions import FetchError  # noqa: E402
+from knowledge.isolate import GRACE, NO_LIMITS, Limits  # noqa: E402
 from knowledge.pdf import PdfSource, reader_fingerprint, sections_from  # noqa: E402
 from knowledge.sources import (  # noqa: E402
+    Fetched,
     Fetcher,
     Section,
     Source,
@@ -83,10 +86,10 @@ NOT_CONTENT = {"references", "bibliography", "reference", "literature cited", "a
 
 
 def title_key(title: str) -> str:
-    """A heading title reduced for matching.
+    r"""A heading title reduced for matching.
 
     Drops numbering (``2.1``, ``II-A``, ``B.``), all other digits (a
-    ``\\ref`` in the LaTeX title is a number in the PDF), punctuation,
+    ``\ref`` in the LaTeX title is a number in the PDF), punctuation,
     case, and markup.
     """
     text = NUMBERING.sub("", normalize_text(title).replace("``", '"').replace("''", '"'))
@@ -361,10 +364,10 @@ def latex_files(raw: bytes) -> dict[str, str]:
 
 
 def latex_headings(raw: bytes) -> list[tuple[int, str]] | None:
-    """The true headings of a paper, from its LaTeX, in document order.
+    r"""The true headings of a paper, from its LaTeX, in document order.
 
-    Follows ``\\input`` and ``\\include`` from the file with
-    ``\\documentclass``. Returns None when the source has no LaTeX.
+    Follows ``\input`` and ``\include`` from the file with
+    ``\documentclass``. Returns None when the source has no LaTeX.
     """
     files = latex_files(raw)
     roots = sorted(
@@ -445,13 +448,22 @@ def on_alarm(signum: int, frame: Any) -> None:
     raise OvertimeError
 
 
-def evaluate_paper(paper: dict[str, Any], timeout: float = 0) -> dict[str, Any]:
-    """Runs the reader on one paper, within a time limit, and scores it."""
+def evaluate_paper(
+    paper: dict[str, Any], timeout: float = 0, isolated: bool = True
+) -> dict[str, Any]:
+    """Runs the reader on one paper, within a time limit, and scores it.
+
+    Isolated, the product's own limits apply (a child process per paper, as
+    in a real build). In-process, a SIGALRM timer stands in, to measure what
+    isolation costs.
+    """
+    if isolated:
+        return score_paper(paper, Limits(timeout, 2048))
     if timeout:
         signal.signal(signal.SIGALRM, on_alarm)
         signal.setitimer(signal.ITIMER_REAL, timeout)
     try:
-        return score_paper(paper)
+        return score_paper(paper, NO_LIMITS)
     except OvertimeError:
         return {
             "id": paper["id"],
@@ -465,7 +477,7 @@ def evaluate_paper(paper: dict[str, Any], timeout: float = 0) -> dict[str, Any]:
             signal.setitimer(signal.ITIMER_REAL, 0)
 
 
-def score_paper(paper: dict[str, Any]) -> dict[str, Any]:
+def score_paper(paper: dict[str, Any], limits: Limits) -> dict[str, Any]:
     """Runs the reader on one paper and scores it against its LaTeX."""
     stem = str(paper["id"]).replace("/", "_")
     pdf = CORPUS / "pdf" / f"{stem}.pdf"
@@ -487,12 +499,15 @@ def score_paper(paper: dict[str, Any]) -> dict[str, Any]:
         row["truth_incomplete"] = "includepdf"
     started = time.monotonic()
     try:
-        source = PdfSource(Fetcher().fetch(str(pdf)))
+        source = PdfSource(Fetcher().fetch(str(pdf)), limits=limits)
         layout = source.layout()
         sections = sections_from(layout)
     except FetchError as error:
         if isinstance(error.__cause__, OvertimeError):
             raise OvertimeError from error  # the reader wrapped our time limit
+        if error.reason == "timeout":
+            row.update(status="timeout", seconds=limits.timeout)
+            return row
         row.update(status="fetch-error", error=str(error)[:200])
         return row
     except OvertimeError:
@@ -533,7 +548,10 @@ def evaluate_arxiv(args: argparse.Namespace) -> None:
     ][: args.limit or None]
     rows: list[dict[str, Any]] = []
     with ProcessPoolExecutor(max_workers=args.workers) as pool:
-        futures = [pool.submit(evaluate_paper, paper, args.timeout) for paper in papers]
+        futures = [
+            pool.submit(evaluate_paper, paper, args.timeout, not args.in_process)
+            for paper in papers
+        ]
         for done, future in enumerate(as_completed(futures), 1):
             rows.append(future.result())
             if done % 50 == 0:
@@ -596,77 +614,115 @@ def evaluate_arxiv(args: argparse.Namespace) -> None:
         "rows": rows,
     }
     print(json.dumps({key: value for key, value in report.items() if key != "rows"}, indent=1))
-    write(f"arxiv-{args.split}", report)
+    write(args.output or f"arxiv-{args.split}", report)
 
 
-# -- robustness --------------------------------------------------------------
-
-PROBE = """
-import sys
-from knowledge.exceptions import FetchError
-from knowledge.pdf import PdfSource
-from knowledge.sources import Fetcher
-try:
-    sections = PdfSource(Fetcher().fetch(sys.argv[1])).sections()
-    print("ok", len(sections))
-except FetchError as error:
-    import traceback
-    cause = error.__cause__
-    frames = traceback.extract_tb(cause.__traceback__) if cause else []
-    ours = bool(frames) and frames[-1].filename.endswith("knowledge/pdf.py")
-    kind = "bug" if ours else "fetch-error"
-    print(kind, str(error).replace("\\n", " ")[:200])
-"""
+# -- robustness and fuzzing -------------------------------------------------
 
 
-def probe(pdf: Path, timeout: float) -> dict[str, Any]:
-    """Runs the reader on one file in a fresh interpreter with a time limit."""
+def mutate(data: bytes, rng: random.Random) -> bytes:
+    """One seeded corruption of a PDF, of the kinds damaged files show."""
+    buffer = bytearray(data)
+    kind = rng.choice(("flip", "truncate", "splice", "zero", "length"))
+    if kind == "flip":
+        for _ in range(rng.randint(1, 64)):
+            buffer[rng.randrange(len(buffer))] = rng.randrange(256)
+    elif kind == "truncate":
+        del buffer[rng.randrange(1, len(buffer)) :]
+    elif kind == "splice":
+        start = rng.randrange(len(buffer))
+        chunk = buffer[start : start + rng.randint(1, 4096)]
+        at = rng.randrange(len(buffer))
+        buffer[at:at] = chunk * rng.randint(1, 8)
+    elif kind == "zero":
+        start = rng.randrange(len(buffer))
+        buffer[start : start + rng.randint(1, 4096)] = bytes(min(4096, len(buffer) - start))
+    else:  # an absurd stream length or object count
+        text = bytes(buffer)
+        spots = [match.start(1) for match in re.finditer(rb"/(?:Length|Count|Size) (\d+)", text)]
+        if spots:
+            at = rng.choice(spots)
+            end = at + len(re.match(rb"\d+", text[at:]).group(0))  # type: ignore[union-attr]
+            buffer[at:end] = rng.choice((b"999999999", b"0", b"-1", b"2147483648"))
+    return bytes(buffer)
+
+
+def probe(name: str, data: bytes, limits: Limits) -> dict[str, Any]:
+    """Reads one document through the product path: PdfSource under limits.
+
+    Returns the outcome; ``bug`` when an exception escaped that was not a
+    FetchError (the build would have died), ``hang`` when the call outlived
+    the time limit by more than the kill grace period.
+    """
+    fetched = Fetched(name, "", "application/pdf", data=data)
     started = time.monotonic()
+    row: dict[str, Any] = {"file": name}
     try:
-        done = subprocess.run(
-            [sys.executable, "-I", "-c", PROBE, str(pdf)],
-            capture_output=True,
-            timeout=timeout,
-            cwd=ROOT,
-            env={"PYTHONPATH": str(ROOT), "PATH": "/usr/bin:/bin"},
-            check=False,
-        )
-    except subprocess.TimeoutExpired:
-        return {"file": pdf.name, "status": "timeout"}
-    elapsed = round(time.monotonic() - started, 2)
-    out = done.stdout.decode("utf-8", "replace").strip()
-    if done.returncode == 0 and out.startswith(("ok", "fetch-error", "bug")):
-        status, _, detail = out.partition(" ")
-        return {"file": pdf.name, "status": status, "detail": detail, "seconds": elapsed}
-    error = done.stderr.decode("utf-8", "replace").strip().splitlines()
-    return {"file": pdf.name, "status": "crash", "detail": (error or ["?"])[-1][:300]}
+        sections = PdfSource(fetched, limits=limits).sections()
+        row.update(status="ok", detail=str(len(sections)))
+    except FetchError as error:
+        row.update(status=error.reason, detail=str(error).replace(name + ": ", "")[:200])
+    except Exception as error:  # noqa: BLE001 - this is what the probe looks for
+        row.update(status="bug", detail=f"{type(error).__name__}: {error}"[:300])
+    row["seconds"] = round(time.monotonic() - started, 2)
+    if limits.timeout and row["seconds"] > limits.timeout + GRACE + 10:
+        row["status"] = "hang"
+    return row
+
+
+def run_probes(
+    items: list[tuple[str, bytes]], limits: Limits, workers: int
+) -> list[dict[str, Any]]:
+    rows: list[dict[str, Any]] = []
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        futures = [pool.submit(probe, name, data, limits) for name, data in items]
+        for done, future in enumerate(as_completed(futures), 1):
+            rows.append(future.result())
+            if done % 200 == 0:
+                print(f"{done}/{len(items)}", flush=True)
+    rows.sort(key=lambda row: str(row["file"]))
+    return rows
+
+
+def outcome_report(rows: list[dict[str, Any]], limits: Limits) -> dict[str, Any]:
+    status = Counter(row["status"] for row in rows)
+    seconds = sorted(row["seconds"] for row in rows)
+    return {
+        "reader": reader_fingerprint(),
+        "platform": sys.platform,
+        "limits": {"timeout": limits.timeout, "memory": limits.memory},
+        "files": len(rows),
+        "status": dict(sorted(status.items())),
+        "failures": status["bug"] + status["hang"],
+        "seconds": {
+            "median": seconds[len(seconds) // 2] if seconds else 0,
+            "max": seconds[-1] if seconds else 0,
+        },
+        "rows": rows,
+    }
 
 
 def evaluate_robustness(args: argparse.Namespace) -> None:
     files = sorted(PDFJS.glob("*.pdf"))[: args.limit or None]
-    rows: list[dict[str, Any]] = []
-    with ProcessPoolExecutor(max_workers=args.workers) as pool:
-        futures = [pool.submit(probe, pdf, args.timeout) for pdf in files]
-        for done, future in enumerate(as_completed(futures), 1):
-            rows.append(future.result())
-            if done % 100 == 0:
-                print(f"{done}/{len(files)}", flush=True)
-    rows.sort(key=lambda row: str(row["file"]))
-    report = {
-        "reader": reader_fingerprint(),
-        "files": len(rows),
-        "status": dict(Counter(row["status"] for row in rows)),
-        "fetch_error_reasons": dict(
-            Counter(
-                re.sub(r"^[^:]*: ", "", row["detail"]).split("(")[0][:60]
-                for row in rows
-                if row["status"] == "fetch-error"
-            ).most_common(15)
-        ),
-        "rows": rows,
-    }
+    limits = Limits(args.timeout, args.memory)
+    rows = run_probes([(pdf.name, pdf.read_bytes()) for pdf in files], limits, args.workers)
+    report = outcome_report(rows, limits)
     print(json.dumps({key: value for key, value in report.items() if key != "rows"}, indent=1))
     write("robustness", report)
+
+
+def evaluate_fuzz(args: argparse.Namespace) -> None:
+    files = sorted(PDFJS.glob("*.pdf"))
+    rng = random.Random(args.seed)
+    items = []
+    for number in range(args.count):
+        pdf = rng.choice(files)
+        items.append((f"{pdf.stem}~{number}.pdf", mutate(pdf.read_bytes(), rng)))
+    limits = Limits(args.timeout, args.memory)
+    report = outcome_report(run_probes(items, limits, args.workers), limits)
+    report["seed"] = args.seed
+    print(json.dumps({key: value for key, value in report.items() if key != "rows"}, indent=1))
+    write("fuzz", report)
 
 
 def main() -> int:
@@ -684,12 +740,24 @@ def main() -> int:
     arxiv.add_argument("--workers", type=int, default=8)
     arxiv.add_argument("--split", choices=("dev", "test", "all"), default="dev")
     arxiv.add_argument("--timeout", type=float, default=180.0)
+    arxiv.add_argument(
+        "--in-process",
+        action="store_true",
+        help="parse in the worker with a SIGALRM limit, to measure what isolation costs",
+    )
+    arxiv.add_argument("--output", help="result name (default: arxiv-SPLIT)")
     arxiv.set_defaults(run=evaluate_arxiv)
     robust = commands.add_parser("robustness")
     robust.add_argument("--limit", type=int, default=0)
-    robust.add_argument("--workers", type=int, default=8)
-    robust.add_argument("--timeout", type=float, default=60.0)
+    fuzz = commands.add_parser("fuzz")
+    fuzz.add_argument("--count", type=int, default=2000)
+    fuzz.add_argument("--seed", type=int, default=20261209)
+    for command in (robust, fuzz):
+        command.add_argument("--workers", type=int, default=8)
+        command.add_argument("--timeout", type=float, default=60.0)
+        command.add_argument("--memory", type=int, default=2048, help="MiB (Linux only)")
     robust.set_defaults(run=evaluate_robustness)
+    fuzz.set_defaults(run=evaluate_fuzz)
     args = parser.parse_args()
     args.run(args)
     return 0

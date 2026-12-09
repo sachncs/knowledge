@@ -25,13 +25,14 @@ from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Protocol
+from typing import Any, Protocol, override
 
 from knowledge.exceptions import FetchError
 
 PROMPT_VERSION = "1"
 LONG_EDGE = 1600
-MAX_PAGES = 500
+#: Pages one build may send for OCR unless told otherwise.
+BUDGET = 500
 BLANK_RANGE = 12
 PROMPT = """\
 Transcribe the text on this page image exactly, as GitHub Markdown.
@@ -74,7 +75,7 @@ class Transcriber(Protocol):
         ...
 
 
-class VisionTranscriber:
+class VisionTranscriber(Transcriber):
     """Transcribes pages with a vision model through litellm."""
 
     def __init__(self, model: str, max_tokens: int = 8000) -> None:
@@ -89,13 +90,16 @@ class VisionTranscriber:
         self.max_tokens = max_tokens
 
     @property
+    @override
     def fingerprint(self) -> str:
         return f"{self.model}|ocr-prompt-{PROMPT_VERSION}|{LONG_EDGE}px"
 
     @property
+    @override
     def actor(self) -> str:
         return f"model:{self.model}"
 
+    @override
     def transcribe(self, image: bytes) -> str:
         os.environ.setdefault("LITELLM_LOCAL_MODEL_COST_MAP", "True")
         import litellm
@@ -113,14 +117,14 @@ class VisionTranscriber:
                 model=self.model, messages=[message], max_tokens=self.max_tokens, timeout=300
             )
         except Exception as error:  # noqa: BLE001 - litellm raises many provider-specific types
-            raise FetchError(f"OCR call to {self.model} failed: {error}") from error
+            raise FetchError(f"OCR call to {self.model} failed: {error}", "ocr") from error
         choice = response.choices[0]
         if choice.finish_reason == "length":
-            raise FetchError(f"OCR by {self.model} hit the {self.max_tokens}-token limit")
+            raise FetchError(f"OCR by {self.model} hit the {self.max_tokens}-token limit", "ocr")
         return unfence(str(choice.message.content or ""))
 
 
-class CachedTranscriber:
+class CachedTranscriber(Transcriber):
     """Keeps transcriptions on disk, keyed by transcriber and page image."""
 
     def __init__(self, inner: Transcriber, directory: str | os.PathLike[str]) -> None:
@@ -136,13 +140,16 @@ class CachedTranscriber:
         self.misses = 0
 
     @property
+    @override
     def fingerprint(self) -> str:
         return self.inner.fingerprint
 
     @property
+    @override
     def actor(self) -> str:
         return self.inner.actor
 
+    @override
     def transcribe(self, image: bytes) -> str:
         material = self.inner.fingerprint.encode() + b"\x1f" + hashlib.sha256(image).digest()
         path = self.directory / f"{hashlib.sha256(material).hexdigest()}.md"
@@ -152,9 +159,9 @@ class CachedTranscriber:
         self.misses += 1
         text = self.inner.transcribe(image)
         self.directory.mkdir(parents=True, exist_ok=True)
-        partial = path.with_suffix(".part")
-        partial.write_text(text, encoding="utf-8")
-        partial.replace(path)
+        from knowledge.okf.files import write_atomic
+
+        write_atomic(path, text)
         return text
 
 
@@ -165,13 +172,16 @@ class Ocr:
     Attributes:
         transcriber: Reads one page image.
         workers: Pages transcribed at once.
-        max_pages: Refuse a document needing more transcribed pages.
-        pages: Pages transcribed so far, across documents (for reporting).
+        budget: Pages one build may send for transcription, across all its
+            documents (cached pages count too, as the cache may be cold);
+            a document that would go over it is refused before any call.
+            0 means no limit.
+        pages: Pages transcribed so far, across documents.
     """
 
     transcriber: Transcriber
     workers: int = 4
-    max_pages: int = MAX_PAGES
+    budget: int = BUDGET
     pages: int = field(default=0, compare=False)
 
     @property
@@ -186,9 +196,11 @@ class Ocr:
             FetchError: If there are too many pages, rendering fails, or a
                 transcription fails.
         """
-        if len(numbers) > self.max_pages:
+        if self.budget and self.pages + len(numbers) > self.budget:
             raise FetchError(
-                f"{location}: {len(numbers)} pages need OCR, over the {self.max_pages} limit"
+                f"{location}: {len(numbers)} pages need OCR, which would exceed the build's "
+                f"budget of {self.budget} pages ({self.pages} used); raise --ocr-budget",
+                "budget",
             )
         images = render_pages(data, numbers, location)
         work = {number: image for number, image in images.items() if image is not None}
@@ -200,9 +212,21 @@ class Ocr:
         return texts
 
 
-def vision_ocr(model: str, cache: str | os.PathLike[str], workers: int = 4) -> Ocr:
-    """OCR with a vision model through litellm, cached in a directory."""
-    return Ocr(CachedTranscriber(VisionTranscriber(model), cache), workers)
+def vision_ocr(
+    model: str, cache: str | os.PathLike[str], workers: int = 4, budget: int = BUDGET
+) -> Ocr:
+    """OCR with a vision model through litellm, cached in a directory.
+
+    Args:
+        model: A vision-capable litellm model id.
+        cache: Directory for cached transcriptions.
+        workers: Pages transcribed at once.
+        budget: Pages the build may send (see :class:`Ocr`).
+
+    Returns:
+        The OCR settings.
+    """
+    return Ocr(CachedTranscriber(VisionTranscriber(model), cache), workers, budget)
 
 
 def require() -> Any:
@@ -214,7 +238,9 @@ def require() -> Any:
     try:
         import pypdfium2
     except ImportError as error:
-        raise FetchError("OCR needs the ocr extra: pip install 'knowledge[ocr]'") from error
+        raise FetchError(
+            "OCR needs the ocr extra: pip install 'knowledge[ocr]'", "missing-extra"
+        ) from error
     return pypdfium2
 
 
@@ -248,7 +274,7 @@ def render_pages(data: bytes, numbers: list[int], location: str) -> dict[int, by
     except FetchError:
         raise
     except Exception as error:  # noqa: BLE001 - untrusted input: any renderer failure
-        raise FetchError(f"{location}: cannot render pages for OCR: {error!r}") from error
+        raise FetchError(f"{location}: cannot render pages for OCR: {error!r}", "ocr") from error
     return rendered
 
 

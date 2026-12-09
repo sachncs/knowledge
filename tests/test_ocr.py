@@ -156,8 +156,9 @@ def test_a_failed_transcription_is_a_fetch_error() -> None:
 
 def test_page_limit_is_enforced_before_any_call() -> None:
     scripted = Scripted(FIXTURES / "scanned.pdf", PAGES)
-    with pytest.raises(FetchError, match="over the 2 limit"):
-        source("scanned.pdf", Ocr(scripted, max_pages=2)).sections()
+    with pytest.raises(FetchError, match="budget of 2 pages") as caught:
+        source("scanned.pdf", Ocr(scripted, budget=2)).sections()
+    assert caught.value.reason == "budget"
     assert scripted.calls == 0
 
 

@@ -1,4 +1,4 @@
-"""Measures whether a bundle helps an agent answer questions about its source.
+r"""Measures whether a bundle helps an agent answer questions about its source.
 
 The question set (``eval/pyguide/questions.yaml``) was written from the source
 before any bundle existed, and every answer cites verbatim evidence. Each
@@ -28,11 +28,11 @@ reproduces a run without API calls.
 
 Usage::
 
-    python scripts/evaluate_qa.py --questions eval/pyguide/questions.yaml \\
-        --source eval/pyguide/source.md \\
-        --condition none --condition raw \\
-        --condition bundle:eval/pyguide/bundle-llm \\
-        --condition bundle:eval/pyguide/bundle-verbatim \\
+    python scripts/evaluate_qa.py --questions eval/pyguide/questions.yaml \
+        --source eval/pyguide/source.md \
+        --condition none --condition raw \
+        --condition bundle:eval/pyguide/bundle-llm \
+        --condition bundle:eval/pyguide/bundle-verbatim \
         --out eval/results/qa.json --cache eval/results/qa-cache
 """
 

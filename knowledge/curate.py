@@ -24,7 +24,7 @@ from knowledge.okf import (
     Status,
     Timestamp,
 )
-from knowledge.okf.files import IndexFile, LogFile
+from knowledge.okf.files import IndexFile, LogFile, write_atomic
 
 
 def flow_event(by: str, at: dt.datetime) -> CommentedMap:
@@ -151,7 +151,7 @@ class Curator:
         """Adds an entry under today's date in the root ``log.md`` (§9)."""
         path = self.bundle.root / "log.md"
         text = path.read_text(encoding="utf-8") if path.is_file() else None
-        path.write_text(LogFile.with_entries(text, self.now.date(), [entry]), encoding="utf-8")
+        write_atomic(path, LogFile.with_entries(text, self.now.date(), [entry]))
 
     def mark_in_index(self, concept: Concept) -> None:
         """Marks a concept's entry in its directory index as deprecated."""
@@ -162,7 +162,7 @@ class Curator:
         entry = f"[{concept.title}]({concept.path.name})"
         if entry in text:
             marked = f"[{concept.title} (deprecated)]({concept.path.name})"
-            index.write_text(text.replace(entry, marked, 1), encoding="utf-8")
+            write_atomic(index, text.replace(entry, marked, 1))
 
     def purge(self, concept_id: str) -> Path:
         """Deletes a concept file. Prefer :meth:`deprecate` (§5.4).
@@ -189,7 +189,7 @@ class Curator:
         target = f"]({concept.path.name})"
         kept = [line for line in lines if not (line.lstrip().startswith("*") and target in line)]
         if len(kept) != len(lines):
-            index.write_text("".join(kept), encoding="utf-8")
+            write_atomic(index, "".join(kept))
 
     def status(self, current_only: bool = False) -> list[ConceptStatus]:
         """Reports trust, freshness, lifecycle, and attestability per concept.
@@ -249,7 +249,7 @@ class Migrator:
         root_index = self.bundle.root_index
         if root_index is None:
             document = Document.new({"okf_version": OKF_VERSION}, "\n# Concepts\n")
-            (self.bundle.root / "index.md").write_text(document.render(), encoding="utf-8")
+            write_atomic(self.bundle.root / "index.md", document.render())
             changed.append("index.md")
         elif root_index.document.is_readable:
             root_index.document.set("okf_version", OKF_VERSION)
@@ -257,6 +257,6 @@ class Migrator:
                 changed.append(root_index.rel)
         for item in self.bundle.files:
             if isinstance(item, IndexFile) and item.document.has_frontmatter:
-                item.path.write_text(item.document.body.lstrip("\n"), encoding="utf-8")
+                write_atomic(item.path, item.document.body.lstrip("\n"))
                 changed.append(item.rel)
         return changed

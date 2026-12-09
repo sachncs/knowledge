@@ -10,6 +10,7 @@ from __future__ import annotations
 import datetime as dt
 import json
 from dataclasses import dataclass, field
+from typing import override
 
 from knowledge.okf.bundle import Bundle
 from knowledge.okf.files import MarkdownFile
@@ -127,6 +128,7 @@ class Reporter:
 class TextReporter(Reporter):
     """One line per finding, then a verdict, like a compiler."""
 
+    @override
     def render(self, report: Report) -> str:
         lines = []
         for item in report.findings:
@@ -144,6 +146,7 @@ class TextReporter(Reporter):
 class JsonReporter(Reporter):
     """The same shape as upstream ``validate.py --json``, plus clause ids."""
 
+    @override
     def render(self, report: Report) -> str:
         return json.dumps(
             {
@@ -164,6 +167,7 @@ class SarifReporter(Reporter):
 
     LEVELS = {Severity.ERROR: "error", Severity.WARNING: "warning", Severity.INFO: "note"}
 
+    @override
     def render(self, report: Report) -> str:
         from knowledge.version import __version__
 

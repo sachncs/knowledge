@@ -21,12 +21,13 @@ import hashlib
 import os
 import posixpath
 import re
+import time
 import urllib.parse
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, ClassVar
+from typing import Any, ClassVar, override
 
 from ruamel.yaml.comments import CommentedMap
 
@@ -34,7 +35,7 @@ from knowledge.corpus import MANIFEST, Corpus, Manifest, Member, Record
 from knowledge.exceptions import BundleError, FetchError
 from knowledge.extract import Draft, Extractor, QuoteCheck, QuoteResult
 from knowledge.okf import OKF_VERSION, Bundle, Concept, Document, Status, Timestamp
-from knowledge.okf.files import LogFile, RootIndex
+from knowledge.okf.files import LogFile, RootIndex, remove_leftovers, write_atomic
 from knowledge.okf.markdown import Body
 from knowledge.sources import Section, Source, normalize_text, slugify
 
@@ -227,9 +228,11 @@ class Added(Change):
     log_word = "Creation"
 
     @property
+    @override
     def needs_draft(self) -> bool:
         return True
 
+    @override
     def apply(self, compiler: Compiler, draft: Draft | None) -> None:
         assert self.planned is not None and draft is not None
         compiler.write_new(self.planned, draft)
@@ -249,9 +252,11 @@ class Regenerated(Change):
     log_word = "Update"
 
     @property
+    @override
     def needs_draft(self) -> bool:
         return True
 
+    @override
     def apply(self, compiler: Compiler, draft: Draft | None) -> None:
         assert self.planned is not None and self.existing is not None and draft is not None
         compiler.rewrite(self.existing, self.planned, draft)
@@ -272,6 +277,7 @@ class Reread(Change):
     existing: Concept | None = None
     verb = "reread"
 
+    @override
     def apply(self, compiler: Compiler, draft: Draft | None) -> None:
         assert self.planned is not None and self.existing is not None
         compiler.reread(self.existing, self.planned)
@@ -291,10 +297,12 @@ class Moved(Change):
     verb = "moved"
     log_word = "Update"
 
+    @override
     def describe(self) -> str:
         old = self.existing.concept_id if self.existing else "?"
         return f"{super().describe()} (from {old})"
 
+    @override
     def apply(self, compiler: Compiler, draft: Draft | None) -> None:
         assert self.planned is not None and self.existing is not None
         compiler.relocate(self.existing, self.planned)
@@ -317,6 +325,7 @@ class Conflict(Change):
     reason: str = "edited by hand while the source changed"
     verb = "conflict"
 
+    @override
     def describe(self) -> str:
         return f"{super().describe()} ({self.reason}; not overwritten)"
 
@@ -330,14 +339,63 @@ class Retired(Change):
     verb = "retired"
     log_word = "Deprecation"
 
+    @override
     def describe(self) -> str:
         moved = f" -> {self.superseded_by}" if self.superseded_by else ""
         return f"{super().describe()}{moved}"
 
+    @override
     def apply(self, compiler: Compiler, draft: Draft | None) -> None:
         del draft
         assert self.existing is not None
         compiler.retire(self.existing, self.superseded_by)
+
+
+def elapsed(started: float) -> float:
+    """Seconds since a ``time.monotonic()`` reading."""
+    return time.monotonic() - started
+
+
+@dataclass
+class DocumentOutcome:
+    """What happened to one document of a source.
+
+    Attributes:
+        relpath: The document's path within the source.
+        status: ``read`` (parsed and planned), ``unchanged`` (its manifest
+            record matched, so it was not parsed), or ``skipped`` (it could
+            not be read; its concepts are kept as they were).
+        reason: For a skipped document, a code from
+            :data:`~knowledge.exceptions.FETCH_REASONS`.
+        detail: For a skipped document, the error message.
+        seconds: Time spent reading and planning it.
+        pages: Pages, for a paged format such as PDF.
+        ocr_pages: Pages transcribed by OCR.
+    """
+
+    relpath: str
+    status: str
+    reason: str | None = None
+    detail: str | None = None
+    seconds: float = 0.0
+    pages: int | None = None
+    ocr_pages: int = 0
+
+    def as_dict(self) -> dict[str, Any]:
+        """The outcome as JSON-ready data, omitting empty fields."""
+        data: dict[str, Any] = {
+            "path": self.relpath,
+            "status": self.status,
+            "seconds": round(self.seconds, 3),
+        }
+        if self.reason is not None:
+            data["reason"] = self.reason
+            data["detail"] = self.detail or ""
+        if self.pages is not None:
+            data["pages"] = self.pages
+        if self.ocr_pages:
+            data["ocr_pages"] = self.ocr_pages
+        return data
 
 
 @dataclass
@@ -347,10 +405,17 @@ class BuildResult:
     Attributes:
         changes: One entry per concept considered.
         files_written: Bundle-relative paths written, sorted.
+        documents: One outcome per document of the source.
     """
 
     changes: list[Change] = field(default_factory=list)
     files_written: list[str] = field(default_factory=list)
+    documents: list[DocumentOutcome] = field(default_factory=list)
+
+    @property
+    def skipped(self) -> list[DocumentOutcome]:
+        """Documents that could not be read."""
+        return [document for document in self.documents if document.status == "skipped"]
 
     def count(self, kind: type[Change]) -> int:
         """Counts changes of one kind."""
@@ -432,7 +497,16 @@ class Compiler:
         self.corpus: Corpus | None = None
         self.contexts: dict[int, DocumentContext] = {}
         self.records: dict[str, Record] = {}
-        self.failed: list[tuple[str, str]] = []
+        self.documents: list[DocumentOutcome] = []
+
+    @property
+    def failed(self) -> list[tuple[str, str]]:
+        """Documents that could not be read, with the error message."""
+        return [
+            (document.relpath, document.detail or "")
+            for document in self.documents
+            if document.status == "skipped"
+        ]
 
     # -- planning ----------------------------------------------------------
 
@@ -459,7 +533,7 @@ class Compiler:
         # Only a lone source is opened here; corpus members load when compiled.
         self.source = corpus.members[0].source if corpus.is_single else None
         self.directories, self.contexts, self.records = {}, {}, {}
-        self.failed = list(corpus.skipped)
+        self.documents = []
         manifest = Manifest() if corpus.is_single else Manifest.load(self.root)
         moves = manifest.renames(corpus)
         existing = self.compiled_concepts()
@@ -468,6 +542,7 @@ class Compiler:
         self.order = []
         for member in corpus.members:
             record = manifest.records.get(member.prefix)
+            started = time.monotonic()
             try:
                 if (
                     record is not None
@@ -475,13 +550,32 @@ class Compiler:
                     and all(concept_id in existing for concept_id in record.concepts)
                 ):
                     kept.extend(self.keep(member.prefix, record))
+                    self.documents.append(
+                        DocumentOutcome(member.relpath, "unchanged", seconds=elapsed(started))
+                    )
                     continue
                 planned, directories = self.outline.plan(member.source)
             except FetchError as error:
-                self.failed.append((member.relpath, str(error)))
+                if corpus.is_single:
+                    raise  # the whole source is unreadable: nothing to keep or retire
+                self.documents.append(
+                    DocumentOutcome(
+                        member.relpath, "skipped", error.reason, str(error), elapsed(started)
+                    )
+                )
                 if record is not None:
                     kept.extend(self.keep(member.prefix, record))
                 continue
+            stats = member.source.stats()
+            self.documents.append(
+                DocumentOutcome(
+                    member.relpath,
+                    "read",
+                    seconds=elapsed(started),
+                    pages=stats.get("pages"),
+                    ocr_pages=stats.get("ocr_pages", 0),
+                )
+            )
             planned, directories = self.prefixed(member, planned, directories)
             self.contexts[id(member.source)] = self.context_for(member, planned)
             self.records[member.prefix] = Record(
@@ -496,10 +590,6 @@ class Compiler:
             self.directories.update(directories)
             self.order.extend(item.concept_id for item in planned)
             planned_all.extend(planned)
-        unreadable = {relpath for relpath, _ in corpus.skipped}
-        for prefix, record in manifest.records.items():
-            if record.relpath in unreadable and prefix not in self.records:
-                kept.extend(self.keep(prefix, record))
         changes: list[Change] = []
         for concept_id in kept:
             if existing.pop(concept_id, None) is not None:
@@ -693,7 +783,12 @@ class Compiler:
         if self.corpus is None:
             raise BundleError("plan() must run before apply()")
         self.root.mkdir(parents=True, exist_ok=True)
+        remove_leftovers(self.root)
         drafts = self.draft_all(changes)
+        # The log is written before the concepts it describes, and adding an
+        # entry twice keeps one copy: a run killed part-way never loses the
+        # entries of what it changed, and the run that resumes it adds none.
+        self.write_log(changes)
         for change in changes:
             planned = getattr(change, "planned", None)
             if isinstance(planned, Planned) and planned.source is not None:
@@ -701,10 +796,9 @@ class Compiler:
             change.apply(self, drafts.get(change.concept_id))
         self.repoint_successors(changes)
         self.write_indexes()
-        self.write_log(changes)
         if not self.corpus.is_single and Manifest(self.records).save(self.root):
             self.written.add(MANIFEST.as_posix())
-        return BuildResult(changes, sorted(self.written))
+        return BuildResult(changes, sorted(self.written), list(self.documents))
 
     def draft_all(self, changes: list[Change]) -> dict[str, Draft]:
         """Calls the extractor for every change that needs a draft."""
@@ -1022,7 +1116,7 @@ class Compiler:
         if target.is_file() and target.read_text(encoding="utf-8") == text:
             return
         target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text(text, encoding="utf-8")
+        write_atomic(target, text)
         self.written.add(relative)
 
     # -- indexes and log (§8, §9) ------------------------------------------

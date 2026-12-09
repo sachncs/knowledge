@@ -15,9 +15,10 @@ import os
 import re
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
-from typing import Any
+from typing import Any, override
 
 from knowledge.exceptions import ExtractionError
+from knowledge.okf.files import write_atomic
 from knowledge.sources import Section, normalize_text, rendered_text
 from knowledge.version import __version__
 
@@ -188,6 +189,7 @@ class VerbatimExtractor(Extractor):
     confirms that the body is the source text.
     """
 
+    @override
     def extract(self, section: Section, document: str) -> Draft:
         del document
         body = section.text.strip() + "\n"
@@ -225,14 +227,17 @@ class LlmExtractor(Extractor):
         self.max_tokens = max_tokens
 
     @property
+    @override
     def actor(self) -> str:
         return f"knowledge/{__version__}+{self.model}"
 
     @property
+    @override
     def fingerprint(self) -> str:
         temperature = "default" if self.temperature is None else self.temperature
         return f"{self.model}|prompt-{PROMPT_VERSION}|t{temperature}"
 
+    @override
     def extract(self, section: Section, document: str) -> Draft:
         prompt = PROMPT.format(
             document=document, path=" > ".join(section.path), content=section.text
@@ -294,10 +299,12 @@ class CachedExtractor(Extractor):
         self.misses = 0
 
     @property
+    @override
     def actor(self) -> str:
         return self.inner.actor
 
     @property
+    @override
     def fingerprint(self) -> str:
         return self.inner.fingerprint
 
@@ -306,15 +313,21 @@ class CachedExtractor(Extractor):
         material = f"{self.inner.fingerprint}\x1f{section.digest}"
         return hashlib.sha256(material.encode("utf-8")).hexdigest()
 
+    @override
     def extract(self, section: Section, document: str) -> Draft:
         path = self.directory / f"{self.key(section)}.json"
         if path.is_file():
-            self.hits += 1
-            return Draft.from_json(json.loads(path.read_text(encoding="utf-8")))
+            try:
+                cached = Draft.from_json(json.loads(path.read_text(encoding="utf-8")))
+            except (ValueError, KeyError, TypeError):
+                pass  # a damaged entry (from an older, non-atomic write) is a miss
+            else:
+                self.hits += 1
+                return cached
         self.misses += 1
         draft = self.inner.extract(section, document)
         self.directory.mkdir(parents=True, exist_ok=True)
-        path.write_text(json.dumps(draft.as_json(), indent=2, sort_keys=True), encoding="utf-8")
+        write_atomic(path, json.dumps(draft.as_json(), indent=2, sort_keys=True))
         return draft
 
 

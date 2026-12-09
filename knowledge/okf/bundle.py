@@ -135,8 +135,11 @@ class Bundle:
 
     @property
     def allows_root_fallback(self) -> bool:
-        """Whether pre-v0.3 fallbacks apply: the v0.2 root fallback (§6.2) and
-        the v0.1 ``timestamp`` (Appendix B), per §12.1."""
+        """Whether pre-v0.3 fallbacks apply (§12.1).
+
+        They are the v0.2 root fallback (§6.2) and the v0.1 ``timestamp``
+        (Appendix B), and apply to bundles declaring 0.2 or earlier, or nothing.
+        """
         declared = self.version_tuple
         return declared is None or declared <= (0, 2)
 

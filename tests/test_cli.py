@@ -307,6 +307,25 @@ def test_verify_keeps_earlier_events(built: Path, capsys: pytest.CaptureFixture[
     assert len(after.document.get("verified")) == count + 2
 
 
+def test_verify_records_the_given_instant(built: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    """--now fixes the recorded time, as for build, lint, and status."""
+    at = "2030-01-02T03:04:05Z"
+    status, _, _ = run(capsys, "verify", str(built), "naming", "--by", "human:ana", "--now", at)
+    assert status == 0
+    concept = Bundle(built).concept("naming")
+    assert concept is not None
+    assert str(concept.document.get("verified")[-1]["at"]) == at
+
+
+def test_deprecate_logs_under_the_given_day(
+    built: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """--now dates the log entry, for replays."""
+    status, _, _ = run(capsys, "deprecate", str(built), "naming", "--now", "2030-01-02T00:00:00Z")
+    assert status == 0
+    assert "## 2030-01-02" in (built / "log.md").read_text(encoding="utf-8")
+
+
 def test_verify_requires_by(built: Path, capsys: pytest.CaptureFixture[str]) -> None:
     """--by is a required option: argparse exits 2."""
     with pytest.raises(SystemExit) as raised:

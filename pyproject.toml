@@ -67,6 +67,8 @@ dev = [
     "moto[server]>=5.1.0",
     "sqlalchemy>=2.0.30",
     "psycopg[binary]>=3.2",
+    "pymysql>=1.1.1",
+    "jsonschema>=4.23.0",
     "pypdfium2>=4.30.0",
     "pillow>=10.0.0",
 ]
@@ -107,7 +109,17 @@ line-length = 100
 extend-exclude = ["tests/fixtures"]
 
 [tool.ruff.lint]
-select = ["E", "F", "I", "N", "W", "UP"]
+select = ["E", "F", "I", "N", "W", "UP", "D"]
+# Magic methods document themselves; an @override inherits its base's docstring.
+ignore = ["D105"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.per-file-ignores]
+# Docstrings are required for the library; tests and scripts name themselves.
+"tests/**" = ["D"]
+"scripts/**" = ["D1"]
 
 [tool.ruff.format]
 quote-style = "double"

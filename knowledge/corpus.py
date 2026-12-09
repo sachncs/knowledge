@@ -23,6 +23,8 @@ from typing import Any
 
 from knowledge.database import is_database
 from knowledge.exceptions import FetchError
+from knowledge.isolate import DEFAULT_LIMITS
+from knowledge.okf.files import write_atomic
 from knowledge.sources import Fetcher, Source, slugify
 from knowledge.stores import ObjectStore, is_store
 
@@ -80,13 +82,11 @@ class Corpus:
         members: Documents in a stable order (sorted by relative path).
         title: A title for the whole corpus (the root directory's name).
         location: The directory, glob, or document it was opened from.
-        skipped: Documents that could not be read, with the reason.
     """
 
     members: list[Member]
     title: str
     location: str
-    skipped: list[tuple[str, str]] = field(default_factory=list)
 
     @property
     def is_single(self) -> bool:
@@ -108,6 +108,7 @@ class Corpus:
         storage_options: dict[str, Any] | None = None,
         sample: int = 0,
         ocr: Any = None,
+        limits: Any = None,
     ) -> Corpus:
         """Opens a document, a directory of documents, or a glob.
 
@@ -129,6 +130,9 @@ class Corpus:
                 reads no row data).
             ocr: :class:`~knowledge.ocr.Ocr` settings for PDF pages with no
                 text layer; None leaves such pages unread.
+            limits: :class:`~knowledge.isolate.Limits` for reading each
+                document: the PDF parse time and memory, and the database
+                and store network timeouts. None uses the defaults.
 
         Returns:
             The corpus.
@@ -141,40 +145,45 @@ class Corpus:
         if is_database(location):
             from knowledge.database import DatabaseSource
 
-            return cls.single(DatabaseSource.connect(location, sample))
+            timeout = limits.timeout if limits is not None else DEFAULT_LIMITS.timeout
+            return cls.single(DatabaseSource.connect(location, sample, timeout))
         if is_store(location):
-            return cls.from_store(ObjectStore(location, storage_options), ocr)
+            timeout = limits.timeout if limits is not None else DEFAULT_LIMITS.timeout
+            store = ObjectStore(
+                location, storage_options, max_object_bytes=fetcher.max_bytes, timeout=timeout
+            )
+            return cls.from_store(store, ocr, limits)
         is_glob = any(char in location for char in GLOB) and "://" not in location
         if not is_glob and not Path(location).is_dir():
-            return cls.single(Source.open(fetcher.fetch(location), ocr))
+            return cls.single(Source.open(fetcher.fetch(location), ocr, limits))
         root = Path(location) if not is_glob else glob_root(location)
         paths = discover(location, is_glob)
         if not paths:
-            raise FetchError(f"no supported documents in {location}")
+            raise FetchError(f"no supported documents in {location}", "empty")
         members: list[Member] = []
         used: set[str] = set()
         for path in paths:
             relpath = path.relative_to(root).as_posix()
 
             def load(path: Path = path) -> Source:
-                return Source.open(fetcher.fetch(str(path)), ocr)
+                return Source.open(fetcher.fetch(str(path)), ocr, limits)
 
             prefix = unique_prefix(relpath, used)
             members.append(Member(prefix, relpath, load, reader=reader_for(relpath, ocr)))
         return cls(members, corpus_title(root.resolve().name), location)
 
     @classmethod
-    def from_store(cls, store: ObjectStore, ocr: Any = None) -> Corpus:
+    def from_store(cls, store: ObjectStore, ocr: Any = None, limits: Any = None) -> Corpus:
         """A corpus of the supported objects below a store location."""
         entries = store.entries(SUPPORTED)
         if not entries:
-            raise FetchError(f"no supported documents in {store.location}")
+            raise FetchError(f"no supported documents in {store.location}", "empty")
         members: list[Member] = []
         used: set[str] = set()
         for entry in entries:
 
             def load(entry: Any = entry) -> Source:
-                return Source.open(store.fetch(entry), ocr)
+                return Source.open(store.fetch(entry), ocr, limits)
 
             prefix = unique_prefix(entry.relpath, used)
             reader = reader_for(entry.relpath, ocr)
@@ -331,7 +340,7 @@ class Manifest:
         if path.is_file() and path.read_text(encoding="utf-8") == text:
             return False
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(text, encoding="utf-8")
+        write_atomic(path, text)
         return True
 
     def renames(self, corpus: Corpus) -> dict[str, str]:

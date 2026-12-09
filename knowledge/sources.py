@@ -18,7 +18,7 @@ import unicodedata
 import urllib.error
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from typing import Any, override
 from urllib.parse import urlparse
 from urllib.request import Request, urlopen
 
@@ -28,6 +28,8 @@ from markdown_it import MarkdownIt
 from knowledge.exceptions import FetchError
 from knowledge.version import __version__
 
+#: Largest document read from a file, URL, or object store (200 MiB).
+MAX_DOCUMENT_BYTES = 200 * 1024 * 1024
 HEADING_NUMBER = re.compile(r"^\s*(?:§\s*)?\d+(?:\.\d+)*\.?\s+")
 WHITESPACE = re.compile(r"\s+")
 MARKUP = re.compile(r"[*_`]|<!--.*?-->|<a\s[^>]*></a>|<a\s[^>]*>|</a>", re.DOTALL)
@@ -202,14 +204,14 @@ def fetched_from_bytes(location: str, raw: bytes, modified: dt.datetime | None =
 
 
 class Fetcher:
-    """Reads a URL or a local file, with retries and a size limit for URLs."""
+    """Reads a URL or a local file, with retries for URLs and a size limit for both."""
 
     def __init__(
         self,
         timeout: float = 30.0,
         retries: int = 3,
         retry_delay: float = 1.0,
-        max_bytes: int = 50 * 1024 * 1024,
+        max_bytes: int = MAX_DOCUMENT_BYTES,
     ) -> None:
         """Configures fetching.
 
@@ -250,10 +252,16 @@ class Fetcher:
             The content, with the file's modification time.
 
         Raises:
-            FetchError: If the file is missing or unreadable.
+            FetchError: If the file is missing, unreadable, or larger than
+                ``max_bytes``.
         """
         path = Path(location)
         try:
+            size = path.stat().st_size
+            if size > self.max_bytes:
+                raise FetchError(
+                    f"{location}: {size} bytes, over the {self.max_bytes} limit", "too-large"
+                )
             raw = path.read_bytes()
             modified = dt.datetime.fromtimestamp(path.stat().st_mtime, dt.UTC)
         except OSError as error:
@@ -280,10 +288,12 @@ class Fetcher:
                 with urlopen(request, timeout=self.timeout) as response:
                     declared = response.headers.get("Content-Length")
                     if declared and declared.isdigit() and int(declared) > self.max_bytes:
-                        raise FetchError(f"response too large: {declared} bytes")
+                        raise FetchError(f"response too large: {declared} bytes", "too-large")
                     raw: bytes = response.read(self.max_bytes + 1)
                     if len(raw) > self.max_bytes:
-                        raise FetchError(f"response too large: over {self.max_bytes} bytes")
+                        raise FetchError(
+                            f"response too large: over {self.max_bytes} bytes", "too-large"
+                        )
                     content_type = response.headers.get("Content-Type", "text/html")
                     content_type = content_type.split(";")[0].strip()
                     modified = response.headers.get("Last-Modified")
@@ -339,6 +349,14 @@ class Source:
         """
         return None
 
+    def stats(self) -> dict[str, int]:
+        """Counts for the build report, such as ``pages`` and ``ocr_pages``.
+
+        Returns:
+            Nothing for formats without pages; subclasses add what they know.
+        """
+        return {}
+
     def transcribed_by(self, section: Section) -> str | None:
         """The model that transcribed a section's text, when OCR produced it.
 
@@ -384,22 +402,25 @@ class Source:
         raise NotImplementedError
 
     @staticmethod
-    def open(fetched: Fetched, ocr: Any = None) -> Source:
+    def open(fetched: Fetched, ocr: Any = None, limits: Any = None) -> Source:
         """Returns the subclass that can read the content.
 
         Args:
             fetched: The raw document.
             ocr: :class:`~knowledge.ocr.Ocr` settings for scanned PDF pages;
                 None leaves such pages unread.
+            limits: :class:`~knowledge.isolate.Limits` for parsing a PDF;
+                None uses the defaults.
 
         Returns:
             A :class:`~knowledge.pdf.PdfSource` for PDF, an
             :class:`HtmlSource` for HTML, else a :class:`MarkdownSource`.
         """
         if fetched.content_type == "application/pdf":
+            from knowledge.isolate import DEFAULT_LIMITS
             from knowledge.pdf import PdfSource
 
-            return PdfSource(fetched, ocr)
+            return PdfSource(fetched, ocr, limits or DEFAULT_LIMITS)
         looks_html = fetched.text.lstrip()[:200].lower().startswith(("<!doctype html", "<html"))
         if "html" in fetched.content_type or looks_html:
             return HtmlSource(fetched)
@@ -459,6 +480,7 @@ class SectionBuilder:
 class MarkdownSource(Source):
     """A CommonMark document. Sections keep their Markdown text."""
 
+    @override
     def sections(self) -> list[Section]:
         text = self.fetched.text
         lines = text.splitlines(keepends=True)
@@ -502,6 +524,7 @@ class HtmlSource(Source):
         {"p", "pre", "li", "table", "blockquote", "dt", "dd", "figcaption", "td", "th"}
     )
 
+    @override
     def sections(self) -> list[Section]:
         try:
             tree = lxml_html.fromstring(self.fetched.text)

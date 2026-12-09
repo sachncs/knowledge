@@ -23,12 +23,12 @@ from __future__ import annotations
 import datetime as dt
 import os
 from dataclasses import dataclass, field
-from typing import Any
+from typing import Any, override
 
 from knowledge.exceptions import FetchError
-from knowledge.sources import Fetched, Section, Source, normalize_text, rendered_text
+from knowledge.sources import Fetched, Section, Source, rendered_text
 
-READER_VERSION = "1"
+READER_VERSION = "2"
 CHECKER = "process:knowledge-schemacheck"
 DIALECTS = frozenset(
     {
@@ -71,7 +71,7 @@ def require() -> Any:
         import sqlalchemy
     except ImportError as error:
         raise FetchError(
-            "database sources need the sql extra: pip install 'knowledge[sql]'"
+            "database sources need the sql extra: pip install 'knowledge[sql]'", "missing-extra"
         ) from error
     return sqlalchemy
 
@@ -83,8 +83,35 @@ def resolve(location: str) -> str:
     name = location[4:]
     value = os.environ.get(name)
     if not value:
-        raise FetchError(f"environment variable {name} is not set")
+        raise FetchError(f"environment variable {name} is not set", "config")
     return value
+
+
+def connect_args(backend: str, timeout: float, keep_options: bool = False) -> dict[str, Any]:
+    """Driver options that bound how long connecting and querying may take.
+
+    Args:
+        backend: The SQLAlchemy backend name (``postgresql``, ``mysql``, ...).
+        timeout: Seconds; 0 leaves the driver's defaults.
+        keep_options: The URL sets PostgreSQL ``options`` itself; leave
+            them, and the statement timeout, to it.
+
+    Returns:
+        Keyword arguments for the DBAPI ``connect`` call.
+    """
+    if timeout <= 0:
+        return {}
+    seconds = max(1, int(timeout))
+    if backend == "postgresql":
+        args: dict[str, Any] = {"connect_timeout": seconds}
+        if not keep_options:
+            args["options"] = f"-c statement_timeout={seconds * 1000}"
+        return args
+    if backend in ("mysql", "mariadb"):
+        return {"connect_timeout": seconds, "read_timeout": seconds}
+    if backend == "sqlite":
+        return {"timeout": float(seconds)}
+    return {}
 
 
 def redact(url: str) -> str:
@@ -93,7 +120,7 @@ def redact(url: str) -> str:
     try:
         parsed = sqlalchemy.engine.make_url(url)
     except Exception as error:  # noqa: BLE001 - a malformed URL is a fetch failure
-        raise FetchError("not a valid database URL") from error
+        raise FetchError("not a valid database URL", "config") from error
     clean = sqlalchemy.engine.URL.create(
         parsed.drivername, host=parsed.host, port=parsed.port, database=parsed.database
     )
@@ -133,13 +160,16 @@ class DatabaseSource(Source):
         self.fresh: DatabaseSource | None = None
 
     @classmethod
-    def connect(cls, location: str, sample: int = 0) -> DatabaseSource:
+    def connect(cls, location: str, sample: int = 0, timeout: float = 120.0) -> DatabaseSource:
         """Connects and reads the whole schema.
 
         Args:
             location: A SQLAlchemy URL, or ``env:NAME``.
             sample: Distinct non-null values to read per column, and row
                 counts; 0 reads no data at all.
+            timeout: Seconds allowed for connecting, and for each statement
+                on PostgreSQL and each read on MySQL; 0 for the driver's
+                defaults.
 
         Raises:
             FetchError: If the URL is invalid, the driver is missing, or
@@ -151,7 +181,13 @@ class DatabaseSource(Source):
         sqlalchemy = require()
         engine = None
         try:
-            engine = sqlalchemy.create_engine(url)
+            parsed = sqlalchemy.engine.make_url(url)
+            engine = sqlalchemy.create_engine(
+                url,
+                connect_args=connect_args(
+                    parsed.get_backend_name(), timeout, keep_options="options" in parsed.query
+                ),
+            )
             with engine.connect() as connection:
                 tables = inspect_schema(sqlalchemy, connection, sample)
                 since = postgres_usage(connection, tables)
@@ -171,11 +207,13 @@ class DatabaseSource(Source):
         return source
 
     @property
+    @override
     def reader(self) -> str:
         sqlalchemy = require()
         return f"knowledge-sql/{READER_VERSION} sqlalchemy/{sqlalchemy.__version__}"
 
     @property
+    @override
     def title(self) -> str:
         sqlalchemy = require()
         database = sqlalchemy.engine.make_url(self.url).database or "database"
@@ -185,6 +223,7 @@ class DatabaseSource(Source):
         """The table's name in the bundle, schema-qualified when there are several schemas."""
         return f"{table.schema}.{table.name}" if self.qualified and table.schema else table.name
 
+    @override
     def sections(self) -> list[Section]:
         overview = (
             f"{len(self.tables)} tables and views, read from the database catalog."
@@ -215,7 +254,7 @@ class DatabaseSource(Source):
                     column["name"],
                     cell(column["type"]),
                     "yes" if column.get("nullable", True) else "no",
-                    cell(column.get("default") or ""),
+                    code_cell(column.get("default") or ""),
                     cell(column.get("comment") or ""),
                 )
             )
@@ -308,8 +347,22 @@ class DatabaseSource(Source):
 
 
 def cell(value: Any) -> str:
-    """Text safe inside a Markdown table cell."""
-    return normalize_text(str(value)).replace("|", "\\|")
+    """Text safe inside a Markdown table cell, otherwise exactly as given.
+
+    Line breaks become spaces and ``|`` is escaped; nothing else changes, so
+    identifiers such as ``order_items`` keep their underscores.
+    """
+    return " ".join(str(value).split()).replace("|", "\\|")
+
+
+def code_cell(value: Any) -> str:
+    """A SQL expression (a column default) as inline code in a table cell."""
+    text = cell(value)
+    if not text:
+        return ""
+    fence = "``" if "`" in text else "`"
+    pad = " " if fence == "``" else ""
+    return f"{fence}{pad}{text}{pad}{fence}"
 
 
 def inspect_schema(sqlalchemy: Any, connection: Any, sample: int) -> list[Table]:

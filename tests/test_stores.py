@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import datetime as dt
 import os
+import re
 import shutil
 from collections.abc import Iterator
 from pathlib import Path
@@ -36,17 +37,31 @@ INSTALL = b"# Install Guide\n\n## Linux\n\nRun the script.\n\n## Windows\n\nRun 
 FAQ = b"<html><body><h1>FAQ</h1><h2>Billing</h2><p>Invoices are monthly.</p></body></html>"
 
 
-@pytest.fixture(scope="module")
-def endpoint() -> Iterator[str]:
+ACCESS_KEY = "store-test-access-key"
+#: A real S3-compatible server to run every test against as well as moto,
+#: with access key ``store-test-access-key`` and secret SECRET (CI runs
+#: SeaweedFS; see .github/workflows/ci.yml).
+S3_SERVER = os.environ.get("KNOWLEDGE_TEST_S3_URL")
+
+
+@pytest.fixture(scope="module", params=["moto", "s3-server"])
+def endpoint(request: pytest.FixtureRequest) -> Iterator[str]:
+    """An S3 endpoint: moto in-process, or a real server when one is configured."""
+    if request.param == "s3-server" and not S3_SERVER:
+        pytest.skip("set KNOWLEDGE_TEST_S3_URL to also test against a real S3 server")
     saved = {key: os.environ.get(key) for key in ("AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY")}
-    os.environ["AWS_ACCESS_KEY_ID"] = "store-test-access-key"
+    os.environ["AWS_ACCESS_KEY_ID"] = ACCESS_KEY
     os.environ["AWS_SECRET_ACCESS_KEY"] = SECRET
     os.environ.setdefault("AWS_DEFAULT_REGION", "us-east-1")
-    server = moto_server.ThreadedMotoServer(port=0, verbose=False)
-    server.start()
-    host, port = server.get_host_and_port()
-    yield f"http://{host}:{port}"
-    server.stop()
+    if request.param == "s3-server":
+        assert S3_SERVER is not None
+        yield S3_SERVER
+    else:
+        server = moto_server.ThreadedMotoServer(port=0, verbose=False)
+        server.start()
+        host, port = server.get_host_and_port()
+        yield f"http://{host}:{port}"
+        server.stop()
     for key, value in saved.items():
         if value is None:
             os.environ.pop(key, None)
@@ -57,9 +72,13 @@ def endpoint() -> Iterator[str]:
 @pytest.fixture
 def bucket(endpoint: str, request: pytest.FixtureRequest) -> str:
     """A fresh versioned bucket holding a small corpus; returns its name."""
-    name = request.node.name.replace("_", "-").lower()[:40].strip("-")
+    name = re.sub(r"[^a-z0-9-]+", "-", request.node.name.lower())[:50].strip("-")
     s3 = boto3.client("s3", endpoint_url=endpoint)
-    s3.create_bucket(Bucket=name)
+    existing = s3.list_buckets().get("Buckets", [])
+    if any(item["Name"] == name for item in existing):
+        empty_bucket(s3, name)
+    else:
+        s3.create_bucket(Bucket=name)
     s3.put_bucket_versioning(Bucket=name, VersioningConfiguration={"Status": "Enabled"})
     put(endpoint, name, "docs/guides/install.md", INSTALL)
     put(endpoint, name, "docs/faq.html", FAQ)
@@ -68,6 +87,14 @@ def bucket(endpoint: str, request: pytest.FixtureRequest) -> str:
     put(endpoint, name, "docs/logo.png", b"\x89PNG")
     put(endpoint, name, "other/elsewhere.md", b"# Elsewhere\n\n## B\n\ny\n")
     return name
+
+
+def empty_bucket(s3: Any, name: str) -> None:
+    """Deletes every version in a bucket left by an earlier run (a real server persists)."""
+    pages = s3.get_paginator("list_object_versions").paginate(Bucket=name)
+    for page in pages:
+        for item in [*page.get("Versions", []), *page.get("DeleteMarkers", [])]:
+            s3.delete_object(Bucket=name, Key=item["Key"], VersionId=item["VersionId"])
 
 
 def put(endpoint: str, bucket: str, key: str, body: bytes) -> None:

@@ -23,14 +23,18 @@ import json
 import os
 import sys
 from pathlib import Path
+from typing import Any, override
 
-from knowledge.compiler import BundleMetadata, Compiler, Outline, utc_now
+from knowledge.compiler import BuildResult, BundleMetadata, Change, Compiler, Outline, utc_now
 from knowledge.corpus import Corpus
 from knowledge.curate import Curator, Migrator
+from knowledge.database import is_database, redact
 from knowledge.exceptions import KnowledgeError
 from knowledge.extract import CachedExtractor, Extractor, LlmExtractor, VerbatimExtractor
+from knowledge.isolate import DEFAULT_LIMITS, Limits
+from knowledge.ocr import BUDGET as OCR_BUDGET
 from knowledge.okf import REPORTERS, Bundle, Linter, Timestamp
-from knowledge.sources import Fetcher
+from knowledge.sources import MAX_DOCUMENT_BYTES, Fetcher
 from knowledge.version import DEFAULT_MODEL, __version__
 
 EXIT_OK = 0
@@ -87,12 +91,19 @@ class LintCommand(Command):
     name = "lint"
     help = "check a bundle against OKF v0.3"
 
+    @override
     def configure(self, parser: argparse.ArgumentParser) -> None:
-        parser.add_argument("bundle", type=Path)
-        parser.add_argument("--format", choices=sorted(REPORTERS), default="text")
+        parser.add_argument("bundle", type=Path, help="bundle directory to check")
+        parser.add_argument(
+            "--format",
+            choices=sorted(REPORTERS),
+            default="text",
+            help="output format: text, json (upstream validate.py shape), or sarif 2.1.0",
+        )
         parser.add_argument("--strict", action="store_true", help="also fail on warnings")
         parser.add_argument("--now", type=parse_instant, help="instant for staleness checks")
 
+    @override
     def run(self, args: argparse.Namespace) -> int:
         report = Linter(Bundle(args.bundle), args.now).run()
         print(REPORTERS[args.format]().render(report))
@@ -105,6 +116,7 @@ class BuildCommand(Command):
     name = "build"
     help = "compile a source document into an OKF bundle"
 
+    @override
     def configure(self, parser: argparse.ArgumentParser) -> None:
         parser.add_argument(
             "source",
@@ -114,7 +126,9 @@ class BuildCommand(Command):
                 "its own directory"
             ),
         )
-        parser.add_argument("bundle", type=Path)
+        parser.add_argument(
+            "bundle", type=Path, help="bundle directory; created, or merged into if it exists"
+        )
         engine = parser.add_mutually_exclusive_group()
         engine.add_argument(
             "--model",
@@ -132,7 +146,9 @@ class BuildCommand(Command):
         parser.add_argument(
             "--source-modified", type=parse_instant, help="when the source last changed"
         )
-        parser.add_argument("--cache", type=Path, help="draft cache (default: BUNDLE/.knowledge)")
+        parser.add_argument(
+            "--cache", type=Path, help="draft and OCR cache (default: BUNDLE/.knowledge/cache)"
+        )
         parser.add_argument("--workers", type=int, default=4, help="concurrent model calls")
         parser.add_argument(
             "--review-every",
@@ -145,6 +161,48 @@ class BuildCommand(Command):
             "--ocr",
             action="store_true",
             help="transcribe PDF pages with no text layer using the --model vision model",
+        )
+        parser.add_argument(
+            "--ocr-budget",
+            type=int,
+            default=OCR_BUDGET,
+            metavar="PAGES",
+            help=f"most pages one run may send for OCR; 0 for no limit (default {OCR_BUDGET})",
+        )
+        limits = parser.add_argument_group("limits for untrusted documents")
+        limits.add_argument(
+            "--doc-timeout",
+            type=float,
+            default=DEFAULT_LIMITS.timeout,
+            metavar="SECONDS",
+            help="time to parse one document, and the database/store network timeout "
+            f"(default {DEFAULT_LIMITS.timeout:g}; 0 with --doc-memory 0 parses in-process)",
+        )
+        limits.add_argument(
+            "--doc-memory",
+            type=int,
+            default=DEFAULT_LIMITS.memory,
+            metavar="MIB",
+            help="memory to parse one document, enforced on Linux "
+            f"(default {DEFAULT_LIMITS.memory})",
+        )
+        limits.add_argument(
+            "--max-size",
+            type=int,
+            default=MAX_DOCUMENT_BYTES // 2**20,
+            metavar="MIB",
+            help=f"largest document read (default {MAX_DOCUMENT_BYTES // 2**20})",
+        )
+        parser.add_argument(
+            "--strict",
+            action="store_true",
+            help="exit 1 if any document of the source was skipped",
+        )
+        parser.add_argument(
+            "--report",
+            type=Path,
+            metavar="FILE",
+            help="write a JSON report of every document's outcome (see docs: build report)",
         )
         parser.add_argument(
             "--sample",
@@ -181,37 +239,105 @@ class BuildCommand(Command):
             review_every=dt.timedelta(days=args.review_every) if args.review_every else None,
         )
 
+    @override
     def run(self, args: argparse.Namespace) -> int:
+        command = "check" if getattr(args, "check", False) else self.name
         compiler = self.compiler(args)
         ocr = None
-        if args.ocr:
-            from knowledge.ocr import vision_ocr
+        changes: list[Change] = []
+        try:
+            limits = Limits(args.doc_timeout, args.doc_memory)
+            if args.ocr:
+                from knowledge.ocr import vision_ocr
 
-            cache = (args.cache or args.bundle / ".knowledge" / "cache") / "ocr"
-            ocr = vision_ocr(args.model, cache, args.workers)
-        source = Corpus.open(
-            args.source, Fetcher(), storage_options(args.storage_option), args.sample, ocr
-        )
-        changes = compiler.plan(source, args.bundle)
-        for relpath, reason in compiler.failed:
-            print(f"skipped     {relpath}: {reason}", file=sys.stderr)
+                cache = (args.cache or args.bundle / ".knowledge" / "cache") / "ocr"
+                ocr = vision_ocr(args.model, cache, args.workers, args.ocr_budget)
+            source = Corpus.open(
+                args.source,
+                Fetcher(max_bytes=args.max_size * 2**20),
+                storage_options(args.storage_option),
+                args.sample,
+                ocr,
+                limits,
+            )
+            changes = compiler.plan(source, args.bundle)
+        except KnowledgeError as error:
+            self.write_report(args, command, EXIT_ERROR, compiler, changes, None, ocr, error)
+            raise
+        for document in compiler.documents:
+            if document.status == "skipped":
+                problem = (document.detail or "").split(f"{document.relpath}: ", 1)[-1]
+                print(f"skipped     {document.relpath}: {problem}", file=sys.stderr)
         if ocr is not None and ocr.pages:
             cached = getattr(ocr.transcriber, "hits", 0)
             print(
                 f"ocr         {ocr.pages} page(s) transcribed, {cached} from cache", file=sys.stderr
             )
-        if getattr(args, "check", False):
+        skipped = any(document.status == "skipped" for document in compiler.documents)
+        strict_failure = bool(args.strict and skipped)
+        if command == "check":
             pending = [change for change in changes if change.verb != "unchanged"]
             for change in pending:
                 print(change.describe())
             print(f"{len(pending)} pending change(s)")
-            return EXIT_FAIL if pending else EXIT_OK
+            code = EXIT_FAIL if pending or strict_failure else EXIT_OK
+            self.write_report(args, command, code, compiler, changes, None, ocr)
+            return code
         result = compiler.apply(changes)
         for change in result.changes:
             if change.verb != "unchanged":
                 print(change.describe())
         print(f"{result.summary()}; {len(result.files_written)} file(s) written")
-        return EXIT_FAIL if result.conflicts else EXIT_OK
+        if skipped:
+            print(
+                f"{len(result.skipped)} document(s) skipped; their concepts were kept as they were",
+                file=sys.stderr,
+            )
+        code = EXIT_FAIL if result.conflicts or strict_failure else EXIT_OK
+        self.write_report(args, command, code, compiler, result.changes, result, ocr)
+        return code
+
+    @staticmethod
+    def write_report(
+        args: argparse.Namespace,
+        command: str,
+        code: int,
+        compiler: Compiler,
+        changes: list[Change],
+        result: BuildResult | None,
+        ocr: Any,
+        error: KnowledgeError | None = None,
+    ) -> None:
+        """Writes the ``--report`` file, if one was asked for."""
+        if args.report is None:
+            return
+        from knowledge import report
+
+        counters = None
+        if ocr is not None:
+            cached = int(getattr(ocr.transcriber, "hits", 0))
+            counters = {"pages": ocr.pages, "cached": cached, "budget": ocr.budget}
+        data = report.report(
+            command,
+            public_location(args.source),
+            code,
+            compiler.documents,
+            changes,
+            result,
+            counters,
+            error,
+        )
+        report.write(args.report, data)
+
+
+def public_location(location: str) -> str:
+    """The source location with any database credentials removed."""
+    if is_database(location) and not location.startswith("env:"):
+        try:
+            return redact(location)
+        except KnowledgeError:
+            return location.split("://", 1)[0] + "://"
+    return location
 
 
 def storage_options(pairs: list[str]) -> dict[str, object]:
@@ -234,6 +360,7 @@ class UpdateCommand(BuildCommand):
     name = "update"
     help = "update a bundle from its source; --check only reports pending changes"
 
+    @override
     def configure(self, parser: argparse.ArgumentParser) -> None:
         super().configure(parser)
         parser.add_argument(
@@ -247,12 +374,14 @@ class StatusCommand(Command):
     name = "status"
     help = "show trust tier, freshness, lifecycle, and attestability per concept"
 
+    @override
     def configure(self, parser: argparse.ArgumentParser) -> None:
-        parser.add_argument("bundle", type=Path)
-        parser.add_argument("--json", action="store_true")
+        parser.add_argument("bundle", type=Path, help="bundle directory")
+        parser.add_argument("--json", action="store_true", help="print JSON instead of a table")
         parser.add_argument("--current", action="store_true", help="only current concepts")
-        parser.add_argument("--now", type=parse_instant)
+        parser.add_argument("--now", type=parse_instant, help="instant for staleness checks")
 
+    @override
     def run(self, args: argparse.Namespace) -> int:
         rows = Curator(args.bundle, args.now).status(current_only=args.current)
         if args.json:
@@ -280,13 +409,20 @@ class VerifyCommand(Command):
     name = "verify"
     help = "record that an actor confirmed a concept against its sources"
 
+    @override
     def configure(self, parser: argparse.ArgumentParser) -> None:
-        parser.add_argument("bundle", type=Path)
-        parser.add_argument("concepts", nargs="+", metavar="CONCEPT")
+        parser.add_argument("bundle", type=Path, help="bundle directory")
+        parser.add_argument(
+            "concepts", nargs="+", metavar="CONCEPT", help="concept id, e.g. guides/install"
+        )
         parser.add_argument("--by", required=True, help="actor, e.g. human:<id> (SPEC.md §7)")
+        parser.add_argument(
+            "--now", type=parse_instant, help="instant to record (default: the current time)"
+        )
 
+    @override
     def run(self, args: argparse.Namespace) -> int:
-        curator = Curator(args.bundle)
+        curator = Curator(args.bundle, args.now)
         for concept_id in args.concepts:
             concept = curator.verify(concept_id, args.by)
             print(f"verified {concept.concept_id}: {concept.trust_tier.label}")
@@ -306,15 +442,22 @@ class DeprecateCommand(Command):
     name = "deprecate"
     help = "retire a concept (status: deprecated), keeping the file"
 
+    @override
     def configure(self, parser: argparse.ArgumentParser) -> None:
-        parser.add_argument("bundle", type=Path)
-        parser.add_argument("concepts", nargs="+", metavar="CONCEPT")
+        parser.add_argument("bundle", type=Path, help="bundle directory")
+        parser.add_argument(
+            "concepts", nargs="+", metavar="CONCEPT", help="concept id, e.g. guides/install"
+        )
         target = parser.add_mutually_exclusive_group()
         target.add_argument("--superseded-by", help="path of the replacement concept")
         target.add_argument("--purge", action="store_true", help="delete the file instead")
+        parser.add_argument(
+            "--now", type=parse_instant, help="instant to log (default: the current time)"
+        )
 
+    @override
     def run(self, args: argparse.Namespace) -> int:
-        curator = Curator(args.bundle)
+        curator = Curator(args.bundle, args.now)
         for concept_id in args.concepts:
             if args.purge:
                 print(f"deleted {curator.purge(concept_id)}")
@@ -330,9 +473,11 @@ class MigrateCommand(Command):
     name = "migrate"
     help = "upgrade a bundle written by knowledge 0.1 to OKF v0.3"
 
+    @override
     def configure(self, parser: argparse.ArgumentParser) -> None:
-        parser.add_argument("bundle", type=Path)
+        parser.add_argument("bundle", type=Path, help="bundle directory to upgrade in place")
 
+    @override
     def run(self, args: argparse.Namespace) -> int:
         changed = Migrator(args.bundle).run()
         for path in changed:

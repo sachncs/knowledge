@@ -1,7 +1,7 @@
-"""Downloads the PDF evaluation corpus: arXiv papers with their LaTeX source.
+r"""Downloads the PDF evaluation corpus: arXiv papers with their LaTeX source.
 
 Each paper comes as a PDF plus the e-print (LaTeX) it was built from. The
-``\\section`` commands in the LaTeX are the ground truth for the headings a
+``\section`` commands in the LaTeX are the ground truth for the headings a
 PDF reader should find, so the corpus needs no hand labelling.
 
 Only papers under CC BY 4.0, CC BY-SA 4.0, or CC0 are selected, so samples
