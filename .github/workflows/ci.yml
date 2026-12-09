@@ -13,6 +13,23 @@ jobs:
       matrix:
         python-version: ["3.12", "3.13"]
 
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: ci-mysql-password  # throwaway container, CI only
+        ports: ["3306:3306"]
+        options: >-
+          --health-cmd "mysqladmin ping -uroot -pci-mysql-password --silent"
+          --health-interval 5s --health-timeout 5s --health-retries 30
+
+    env:
+      LITELLM_LOCAL_MODEL_COST_MAP: "True"
+      # Real servers for the database and bucket tests, beside SQLite, a
+      # throwaway PostgreSQL started from the runner's binaries, and moto.
+      KNOWLEDGE_TEST_MYSQL_URL: mysql+pymysql://root:ci-mysql-password@127.0.0.1:3306
+      KNOWLEDGE_TEST_S3_URL: http://127.0.0.1:8333
+
     steps:
       - uses: actions/checkout@v4
 
@@ -29,35 +46,127 @@ jobs:
           python -m pip install --upgrade pip
           pip install -e ".[dev,pdf]"
 
+      - name: Start an S3-compatible server (SeaweedFS)
+        run: |
+          mkdir -p "$RUNNER_TEMP/s3"
+          cat > "$RUNNER_TEMP/s3/s3.json" <<'EOF'
+          {"identities": [{"name": "test", "actions": ["Admin", "Read", "Write", "List", "Tagging"],
+            "credentials": [{"accessKey": "store-test-access-key",
+                             "secretKey": "store-test-secret-key-5f2c"}]}]}
+          EOF
+          docker run -d --name s3 -p 8333:8333 -e WEED_MASTER_VOLUME_GROWTH_COPY_1=1 \
+            -v "$RUNNER_TEMP/s3:/etc/kn:ro" chrislusf/seaweedfs \
+            server -s3 -s3.config=/etc/kn/s3.json -master.volumeSizeLimitMB=64 -volume.max=0
+          for _ in $(seq 1 60); do
+            curl -s -o /dev/null http://127.0.0.1:8333/ && exit 0
+            sleep 2
+          done
+          docker logs s3
+          exit 1
+
       - name: Lint
-        run: ruff check knowledge/ tests/
+        run: ruff check knowledge/ tests/ scripts/
 
       - name: Format check
-        run: ruff format --check knowledge/ tests/
+        run: ruff format --check knowledge/ tests/ scripts/
 
       - name: Type check
         run: mypy knowledge/
 
       - name: Test with coverage
-        env:
-          LITELLM_LOCAL_MODEL_COST_MAP: "True"
         run: pytest --cov=knowledge --cov-report=term
 
+      - name: Reference docs match the code
+        run: python scripts/gen_reference.py --check
+
       - name: Lint the evaluation bundles
-        env:
-          LITELLM_LOCAL_MODEL_COST_MAP: "True"
         run: |
           knowledge lint eval/pyguide/bundle-llm --strict
           knowledge lint eval/pyguide/bundle-verbatim --strict
 
       - name: Check the evaluation bundles match their source
-        env:
-          LITELLM_LOCAL_MODEL_COST_MAP: "True"
         run: |
           for bundle in eval/pyguide/bundle-llm eval/pyguide/bundle-verbatim; do
             knowledge update eval/pyguide/source.md "$bundle" --check \
               --source-url https://google.github.io/styleguide/pyguide.html
           done
 
-      - name: Build package
-        run: pip install build && python -m build
+      - name: Kill builds at random moments; check recovery with upstream scan.py
+        run: |
+          git clone -q --filter=blob:none \
+            https://github.com/open-knowledge-format/open-knowledge-format.git "$RUNNER_TEMP/okf"
+          git -C "$RUNNER_TEMP/okf" checkout -q 527e81aff55992be21507e97004286789126f88c
+          python scripts/fault_inject.py --trials 20 \
+            --scan "$RUNNER_TEMP/okf/skills/okf-consume/scripts/scan.py"
+
+  package:
+    # The built wheel, installed alone with each extra, at the newest and at
+    # the lowest versions pyproject.toml allows, must work from the CLI.
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        extra: [core, pdf, ocr, sql, s3, gcs, azure]
+        resolution: [highest, lowest-direct]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: Build the wheel
+        run: uv build --out-dir dist
+      - name: Install it alone in a fresh environment
+        run: |
+          uv venv --python 3.12 "$RUNNER_TEMP/venv"
+          wheel=$(ls dist/*.whl)
+          spec="$PWD/$wheel"
+          if [ "${{ matrix.extra }}" != core ]; then
+            spec="knowledge[${{ matrix.extra }}] @ file://$PWD/$wheel"
+          fi
+          uv pip install --python "$RUNNER_TEMP/venv/bin/python" \
+            --resolution ${{ matrix.resolution }} "$spec"
+      - name: Smoke test
+        working-directory: ${{ runner.temp }}
+        env:
+          LITELLM_LOCAL_MODEL_COST_MAP: "True"
+        run: |
+          "$RUNNER_TEMP/venv/bin/python" "$GITHUB_WORKSPACE/scripts/smoke_install.py" \
+            ${{ matrix.extra }}
+      - name: Audit dependencies for known vulnerabilities
+        if: matrix.resolution == 'highest'
+        run: |
+          uv pip freeze --python "$RUNNER_TEMP/venv/bin/python" \
+            | grep -v '^knowledge' > "$RUNNER_TEMP/requirements-audit.txt"
+          uvx pip-audit -r "$RUNNER_TEMP/requirements-audit.txt" --no-deps --disable-pip
+
+  docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: |
+          sudo apt-get install -y --no-install-recommends poppler-utils
+          pip install -e ".[dev,pdf,ocr,sql,s3]"
+      - name: Run the tutorials
+        env:
+          LITELLM_LOCAL_MODEL_COST_MAP: "True"
+        run: python scripts/run_tutorials.py
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - name: Build the site
+        working-directory: site
+        run: npm ci --no-audit --no-fund && npm run build
+      - name: Serve the site under its base path
+        run: mkdir -p linkroot && cp -R site/dist linkroot/knowledge
+      - name: Check links
+        uses: lycheeverse/lychee-action@v2
+        with:
+          args: >-
+            --offline --no-progress --root-dir ${{ github.workspace }}/linkroot
+            --index-files index.html,index.astro,.
+            'linkroot/knowledge/**/*.html' README.md
+          fail: true
