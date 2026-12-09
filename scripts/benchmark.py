@@ -346,7 +346,87 @@ skill tells agents to run. Run unmodified on each bundle, it agrees with
 {table(["bundle", *scan_fields], scan_rows)}"""
 
 
-SECTIONS = (Setup(), Conformance(), Trust(), Updates(), Answers(), Mutation(), Consumer())
+class Pdf(Section):
+    """Does the PDF reader recover a document's structure and text?"""
+
+    title = "7. PDF reading"
+
+    def render(self) -> str:
+        guide = load("pdf-pyguide.json")
+        splits = {name: load(f"pdf-arxiv-{name}.json") for name in ("dev", "test")}
+        robust = load("pdf-robustness.json")
+        if guide is None or None in splits.values() or robust is None:
+            return "Not run: run `scripts/evaluate_pdf.py` for pyguide, arxiv, and robustness."
+        guide_rows = [
+            [
+                name,
+                f"{item['concepts']['same_id']}/{item['concepts']['truth']}",
+                f"{item['quote_survival']['same_concept']:.1%}",
+                f"{item['poppler_confirmed']:.1%}",
+            ]
+            for name, item in guide["variants"].items()
+        ]
+        arxiv_rows = []
+        for name, data in splits.items():
+            for method, item in [("all", data["headings"]), *data["headings_by_method"].items()]:
+                arxiv_rows.append(
+                    [
+                        name,
+                        method,
+                        item["papers"],
+                        f"{item['f1_mean']:.3f}",
+                        f"{item['precision_mean']:.3f}",
+                        f"{item['recall_mean']:.3f}",
+                        f"{item['f1_at_least_0.8']:.1%}",
+                    ]
+                )
+        status = robust["status"]
+        total = sum(status.values())
+        reasons = robust.get("fetch_error_reasons", {})
+        no_text = sum(count for reason, count in reasons.items() if reason.startswith("no text"))
+        dev = splits["dev"]
+        return f"""\
+Three checks, each against something other than the reader itself
+(`eval/results/pdf-*.json`, from `scripts/evaluate_pdf.py`).
+
+**Known answer.** The style guide's Markdown was rendered to PDF four ways
+(LaTeX with and without an outline, HTML, and a two-column HTML layout with
+no outline) and compiled. The concepts should be those of the Markdown
+bundle, and every quote should survive. "Confirmed" is the share of quotes
+also found in poppler's independent `pdftotext` output.
+
+{table(["rendering", "same concepts", "quotes kept", "confirmed by poppler"], guide_rows)}
+
+**Real papers.** {dev["papers"] + splits["test"]["papers"]} openly licensed arXiv
+papers across eight subject areas, with their LaTeX sources. The `\\section`
+commands are the expected headings. Papers are split by a hash of their id;
+rules were tuned on dev only. Papers that embed other PDFs with
+`\\includepdf` are not scored, because their LaTeX cannot show those
+headings. "outline" means the PDF had bookmarks; "typography" means headings
+were inferred from fonts.
+
+{table(["split", "method", "papers", "F1", "precision", "recall", "F1 ≥ 0.8"], arxiv_rows)}
+
+Our words also appear in poppler's text {dev["poppler_agreement"]["ours_in_poppler_mean"]:.1%}
+of the time (dev), at {dev["seconds_per_page"]} s per page.
+
+**Hostile input.** All {total} files of the pdf.js test corpus, each in its
+own process with a time limit: {status.get("ok", 0)} read,
+{status.get("fetch-error", 0)} refused with a clear error ({no_text} for
+having no text layer), {status.get("bug", 0)} reader bugs,
+{status.get("crash", 0)} crashes, {status.get("timeout", 0)} timeouts."""
+
+
+SECTIONS = (
+    Setup(),
+    Conformance(),
+    Trust(),
+    Updates(),
+    Answers(),
+    Mutation(),
+    Consumer(),
+    Pdf(),
+)
 
 
 def main(argv: list[str] | None = None) -> int:
