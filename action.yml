@@ -24,7 +24,7 @@ inputs:
     required: false
     default: knowledge.sarif
   version:
-    description: pip requirement for knowledge (for example `knowledge==0.2.0`).
+    description: pip requirement for knowledge (for example `knowledge==0.3.0`).
     required: false
     default: "git+https://github.com/sachncs/knowledge@master"
 runs:
