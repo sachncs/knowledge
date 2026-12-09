@@ -382,8 +382,10 @@ class Pdf(Section):
                 )
         status = robust["status"]
         total = sum(status.values())
-        reasons = robust.get("fetch_error_reasons", {})
-        no_text = sum(count for reason, count in reasons.items() if reason.startswith("no text"))
+        refused = total - status.get("ok", 0)
+        reasons = ", ".join(
+            f"{count} `{reason}`" for reason, count in sorted(status.items()) if reason != "ok"
+        )
         dev = splits["dev"]
         return f"""\
 Three checks, each against something other than the reader itself
@@ -410,11 +412,70 @@ were inferred from fonts.
 Our words also appear in poppler's text {dev["poppler_agreement"]["ours_in_poppler_mean"]:.1%}
 of the time (dev), at {dev["seconds_per_page"]} s per page.
 
-**Hostile input.** All {total} files of the pdf.js test corpus, each in its
-own process with a time limit: {status.get("ok", 0)} read,
-{status.get("fetch-error", 0)} refused with a clear error ({no_text} for
-having no text layer), {status.get("bug", 0)} reader bugs,
-{status.get("crash", 0)} crashes, {status.get("timeout", 0)} timeouts."""
+**Hostile input.** All {total} files of the pdf.js test corpus, read the way
+`knowledge build` reads them (a worker process, {robust["limits"]["timeout"]:g} s
+and {robust["limits"]["memory"]} MiB per file, on {robust["platform"]}):
+{status.get("ok", 0)} read, {refused} refused with a reason code ({reasons}),
+and {robust["failures"]} failures (an exception other than `FetchError`, a
+reason outside the documented set, or a file over its time limit)."""
+
+
+class Failures(Section):
+    """Does a build survive what real corpora and real machines do to it?"""
+
+    title = "8. Failure handling"
+
+    def render(self) -> str:
+        fuzz = load("pdf-fuzz.json")
+        crash = load("crash.json")
+        isolated = load("pdf-arxiv-dev.json")
+        inprocess = load("pdf-arxiv-dev-inprocess.json")
+        if None in (fuzz, crash, isolated, inprocess):
+            return "Not run: run `scripts/evaluate_pdf.py fuzz` and `scripts/fault_inject.py`."
+        status = fuzz["status"]
+        reasons = ", ".join(
+            f"{count} `{reason}`" for reason, count in sorted(status.items()) if reason != "ok"
+        )
+        rows = {row["id"]: row for row in isolated["rows"]}
+        other = {row["id"]: row for row in inprocess["rows"]}
+        differ = sum(
+            1
+            for key, row in rows.items()
+            if row["status"] != other[key]["status"]
+            or (row.get("headings") or {}).get("f1") != (other[key].get("headings") or {}).get("f1")
+        )
+        both = [row for key, row in rows.items() if row["status"] == other[key]["status"] == "ok"]
+        pages = sum(row["pages"] for row in both)
+        slow = sum(row["seconds"] for row in both) / pages
+        fast = sum(other[row["id"]]["seconds"] for row in both) / pages
+        return f"""\
+Three checks that a broken document or a killed process costs one document,
+not the build or the bundle.
+
+**Damaged PDFs.** {sum(status.values())} mutants of the pdf.js corpus (bytes
+flipped, files truncated, runs of bytes repeated or zeroed, absurd stream
+lengths and object counts; seed {fuzz["seed"]}), read with the
+same limits on {fuzz["platform"]}: {status.get("ok", 0)} still read,
+{reasons}, and {fuzz["failures"]} failures. `tests/test_pdf_fuzz.py` runs a
+smaller Hypothesis version of this check in CI.
+
+**Killed builds.** `scripts/fault_inject.py` builds a corpus of Markdown and
+PDF files, then {crash["trials"]} times kills `knowledge build` with SIGKILL
+after a random delay and runs it again. {crash["killed"]} runs were killed
+before finishing, {crash["killed_mid_write"]} of them while bundle files were
+being written. After the rerun, the bundle must be byte-identical to a build
+that was never interrupted, lint clean, report no pending changes, and leave
+no temporary files{
+            ", and the upstream `okf-consume` scanner must read it the same way"
+            if crash["scan_checked"]
+            else ""
+        }. Failures: {crash["failures"]} (on {crash["platform"]}). The same harness
+run against the writer before atomic writes (commit `b49f22c`) failed 19 of
+30 trials.
+
+**Cost of isolation.** The arXiv dev split read in worker processes and
+in-process: {differ} of {len(rows)} papers differ in outcome or heading F1;
+{slow:.3f} s against {fast:.3f} s per page, {slow / fast - 1:.1%} slower."""
 
 
 SECTIONS = (
@@ -426,6 +487,7 @@ SECTIONS = (
     Mutation(),
     Consumer(),
     Pdf(),
+    Failures(),
 )
 
 

@@ -1,0 +1,293 @@
+{
+ "build_seconds": 1.43,
+ "failures": 0,
+ "files_in_bundle": 244,
+ "killed": 38,
+ "killed_mid_write": 23,
+ "platform": "linux",
+ "rows": [
+  {
+   "delay": 0.462,
+   "files_at_kill": 22,
+   "killed": true,
+   "problems": [],
+   "scan_agrees": true
+  },
+  {
+   "delay": 0.215,
+   "files_at_kill": 0,
+   "killed": true,
+   "problems": [],
+   "scan_agrees": true
+  },
+  {
+   "delay": 0.928,
+   "files_at_kill": 162,
+   "killed": true,
+   "problems": [],
+   "scan_agrees": true
+  },
+  {
+   "delay": 0.103,
+   "files_at_kill": 0,
+   "killed": true,
+   "problems": [],
+   "scan_agrees": true
+  },
+  {
+   "delay": 0.764,
+   "files_at_kill": 125,
+   "killed": true,
+   "problems": [],
+   "scan_agrees": true
+  },
+  {
+   "delay": 0.521,
+   "files_at_kill": 49,
+   "killed": true,
+   "problems": [],
+   "scan_agrees": true
+  },
+  {
+   "delay": 0.083,
+   "files_at_kill": 0,
+   "killed": true,
+   "problems": [],
+   "scan_agrees": true
+  },
+  {
+   "delay": 0.724,
+   "files_at_kill": 107,
+   "killed": true,
+   "problems": [],
+   "scan_agrees": true
+  },
+  {
+   "delay": 0.053,
+   "files_at_kill": 0,
+   "killed": true,
+   "problems": [],
+   "scan_agrees": true
+  },
+  {
+   "delay": 0.618,
+   "files_at_kill": 79,
+   "killed": true,
+   "problems": [],
+   "scan_agrees": true
+  },
+  {
+   "delay": 0.1,
+   "files_at_kill": 0,
+   "killed": true,
+   "problems": [],
+   "scan_agrees": true
+  },
+  {
+   "delay": 0.129,
+   "files_at_kill": 0,
+   "killed": true,
+   "problems": [],
+   "scan_agrees": true
+  },
+  {
+   "delay": 0.605,
+   "files_at_kill": 79,
+   "killed": true,
+   "problems": [],
+   "scan_agrees": true
+  },
+  {
+   "delay": 1.179,
+   "files_at_kill": 201,
+   "killed": true,
+   "problems": [],
+   "scan_agrees": true
+  },
+  {
+   "delay": 0.177,
+   "files_at_kill": 0,
+   "killed": true,
+   "problems": [],
+   "scan_agrees": true
+  },
+  {
+   "delay": 0.318,
+   "files_at_kill": 0,
+   "killed": true,
+   "problems": [],
+   "scan_agrees": true
+  },
+  {
+   "delay": 0.895,
+   "files_at_kill": 170,
+   "killed": true,
+   "problems": [],
+   "scan_agrees": true
+  },
+  {
+   "delay": 1.351,
+   "files_at_kill": 244,
+   "killed": false,
+   "problems": [],
+   "scan_agrees": true
+  },
+  {
+   "delay": 0.823,
+   "files_at_kill": 146,
+   "killed": true,
+   "problems": [],
+   "scan_agrees": true
+  },
+  {
+   "delay": 0.566,
+   "files_at_kill": 64,
+   "killed": true,
+   "problems": [],
+   "scan_agrees": true
+  },
+  {
+   "delay": 1.392,
+   "files_at_kill": 244,
+   "killed": false,
+   "problems": [],
+   "scan_agrees": true
+  },
+  {
+   "delay": 0.066,
+   "files_at_kill": 0,
+   "killed": true,
+   "problems": [],
+   "scan_agrees": true
+  },
+  {
+   "delay": 1.224,
+   "files_at_kill": 201,
+   "killed": true,
+   "problems": [],
+   "scan_agrees": true
+  },
+  {
+   "delay": 0.413,
+   "files_at_kill": 16,
+   "killed": true,
+   "problems": [],
+   "scan_agrees": true
+  },
+  {
+   "delay": 0.206,
+   "files_at_kill": 0,
+   "killed": true,
+   "problems": [],
+   "scan_agrees": true
+  },
+  {
+   "delay": 0.168,
+   "files_at_kill": 0,
+   "killed": true,
+   "problems": [],
+   "scan_agrees": true
+  },
+  {
+   "delay": 0.44,
+   "files_at_kill": 25,
+   "killed": true,
+   "problems": [],
+   "scan_agrees": true
+  },
+  {
+   "delay": 1.164,
+   "files_at_kill": 201,
+   "killed": true,
+   "problems": [],
+   "scan_agrees": true
+  },
+  {
+   "delay": 0.258,
+   "files_at_kill": 0,
+   "killed": true,
+   "problems": [],
+   "scan_agrees": true
+  },
+  {
+   "delay": 0.829,
+   "files_at_kill": 150,
+   "killed": true,
+   "problems": [],
+   "scan_agrees": true
+  },
+  {
+   "delay": 0.911,
+   "files_at_kill": 174,
+   "killed": true,
+   "problems": [],
+   "scan_agrees": true
+  },
+  {
+   "delay": 0.531,
+   "files_at_kill": 54,
+   "killed": true,
+   "problems": [],
+   "scan_agrees": true
+  },
+  {
+   "delay": 0.781,
+   "files_at_kill": 137,
+   "killed": true,
+   "problems": [],
+   "scan_agrees": true
+  },
+  {
+   "delay": 0.09,
+   "files_at_kill": 0,
+   "killed": true,
+   "problems": [],
+   "scan_agrees": true
+  },
+  {
+   "delay": 0.085,
+   "files_at_kill": 0,
+   "killed": true,
+   "problems": [],
+   "scan_agrees": true
+  },
+  {
+   "delay": 0.294,
+   "files_at_kill": 0,
+   "killed": true,
+   "problems": [],
+   "scan_agrees": true
+  },
+  {
+   "delay": 0.97,
+   "files_at_kill": 192,
+   "killed": true,
+   "problems": [],
+   "scan_agrees": true
+  },
+  {
+   "delay": 0.61,
+   "files_at_kill": 79,
+   "killed": true,
+   "problems": [],
+   "scan_agrees": true
+  },
+  {
+   "delay": 0.448,
+   "files_at_kill": 28,
+   "killed": true,
+   "problems": [],
+   "scan_agrees": true
+  },
+  {
+   "delay": 0.835,
+   "files_at_kill": 151,
+   "killed": true,
+   "problems": [],
+   "scan_agrees": true
+  }
+ ],
+ "scan_checked": true,
+ "seed": 7,
+ "trials": 40
+}
