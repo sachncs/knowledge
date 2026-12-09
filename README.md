@@ -11,10 +11,11 @@
   </p>
 </p>
 
-`knowledge` turns a Markdown or HTML document into an
+`knowledge` turns documents (Markdown, HTML, and PDF; one file, a folder, a
+bucket, or a database schema) into an
 [Open Knowledge Format (OKF) v0.3](spec/okf-v0.3/SPEC.md) bundle: a directory
 of Markdown concept files that an AI agent can read. It then keeps the bundle
-in step with its source, checks it against the spec, and records who reviewed
+in step with its sources, checks it against the spec, and records who reviewed
 what.
 
 It has three parts:
@@ -55,6 +56,15 @@ pip install knowledge
 # or the latest code:
 pip install "git+https://github.com/sachncs/knowledge@master"
 ```
+
+Optional extras, by source:
+
+| Extra | Adds |
+|---|---|
+| `knowledge[pdf]` | PDF documents (pypdf, pdfminer.six). Install poppler's `pdftotext` too for the second, independent quote check. |
+| `knowledge[s3]`, `[gcs]`, `[azure]` | Buckets and containers, through fsspec. |
+| `knowledge[sql]` | Database schemas, through SQLAlchemy. Add the driver for your database (`psycopg`, `pymysql`, ...). |
+| `knowledge[ocr]` | `--ocr` for scanned PDFs: pages are rendered with pypdfium2 and transcribed by a vision model through litellm. |
 
 ## Quickstart
 
@@ -99,6 +109,46 @@ model id works, with that provider's usual environment variable.
 When the source changes, run `knowledge update` with the same arguments.
 `knowledge update --check` writes nothing and exits 1 if the bundle is out of
 date.
+
+## Sources
+
+The `SOURCE` argument of `build` and `update` can be any of these.
+
+| Source | Example | Concepts |
+|---|---|---|
+| A Markdown or HTML file or URL | `docs/guide.md`, `https://.../guide.html` | One per section. |
+| A PDF file or URL | `manual.pdf` | One per section. Headings come from the PDF outline, else from typography, else one per page. `resource` ends in `#page=N`. |
+| A folder or glob | `docs/`, `'reports/**/*.pdf'` | Each document under a directory named after its path. |
+| A bucket prefix | `s3://bucket/docs/`, `gs://...`, `az://...` | As for a folder. `resource` names the object version. |
+| A database | `env:APP_DSN` | One per table and view: columns, keys, indexes, comments. Foreign keys become links. |
+
+**PDF.** Text is read with its layout: columns in reading order, running
+headers and footers removed, hyphenated words joined. Scanned pages, with no
+text layer, are refused unless you pass `--ocr` (needs `knowledge[ocr]`): each
+such page is then rendered and transcribed to Markdown by the `--model`
+vision model, and only those pages are sent. Concepts built from transcribed
+pages record `transcribed_by` in their provenance, since their text is model
+output, not the PDF's; poppler cannot confirm them. Transcriptions are cached
+in `.knowledge/cache/ocr/`, so a rebuild costs nothing. Every quote a concept cites is found in the
+text again; with poppler installed, `process:knowledge-pdfcheck` confirms the
+quotes in poppler's own extraction of those pages too. A new reader version
+on unchanged bytes refreshes provenance and keeps human reviews.
+
+**Folders, globs, and buckets.** Hidden files are skipped. The bundle keeps
+`.knowledge/manifest.json`, so an update parses only documents that changed
+and recognises a moved document by its bytes (its concepts move, reviews
+intact). A document that moved *and* changed retires its old concepts with
+`superseded_by`. In a bucket, unchanged objects are recognised by ETag and
+not downloaded. Credentials come from the provider's usual chain and are
+never written; pass endpoints with `--storage-option endpoint_url=...`.
+
+**Databases.** Give the URL as `env:NAME` so the password stays out of shell
+history; the recorded `resource` has no user, password, or query string. No
+row values are read unless you pass `--sample N` (row counts and N distinct
+values per column). Each concept is confirmed against a second, fresh read of
+the catalog (`process:knowledge-schemacheck`), and `update --check` reports
+schema drift. On PostgreSQL, `sources[].usage_count` and `usage_window`
+record how often each table was scanned.
 
 ## What a concept looks like
 

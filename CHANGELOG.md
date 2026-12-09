@@ -11,6 +11,46 @@ duplicated as features).
 
 ## [Unreleased]
 
+### Added
+
+- PDF sources (`knowledge[pdf]`). Layout-aware reading (XY-cut reading order,
+  running header and footer removal, hyphenation), headings from the outline,
+  typography, or page breaks, and `#page=N` anchors. A second quote check
+  against poppler's `pdftotext` records `process:knowledge-pdfcheck`.
+  Provenance records the source bytes' digest and the reader version; a new
+  reader on unchanged bytes is a `reread` that keeps human reviews.
+  Pages drawn as a single form XObject (including pages merged in with
+  `\includepdf`) are read; scanned PDFs with no text layer are refused.
+- `--ocr` (SDK `ocr=True`, extra `knowledge[ocr]`): scanned PDF pages are
+  rendered with pypdfium2 and transcribed to Markdown by the `--model` vision
+  model through litellm; the Markdown headings become sections. Only pages
+  with no text that are covered by an image are sent. Concepts from them
+  record `transcribed_by`, and the reader fingerprint gains `ocr/1+<model>`.
+  Transcriptions are cached by model, prompt version and page image.
+- Folders and globs as sources, compiled into one bundle with a manifest at
+  `.knowledge/manifest.json`. Unchanged documents are not parsed again; a
+  moved document keeps its concepts and reviews (`moved`); a moved and
+  edited one supersedes its old concepts. Unreadable documents are reported
+  and keep their existing concepts.
+- Object stores (`knowledge[s3]`, `[gcs]`, `[azure]`) through fsspec.
+  Resources name the object version; unchanged objects are recognised by
+  ETag without downloading. `--storage-option KEY=VALUE`.
+- Database schemas (`knowledge[sql]`) through SQLAlchemy: one `Table` or
+  `View` concept per table, foreign keys as links, `env:NAME` connection
+  strings, no row data unless `--sample N`, confirmation against a fresh read
+  of the catalog (`process:knowledge-schemacheck`), and PostgreSQL usage
+  counts in `usage_count` and `usage_window`.
+- Evaluation: `scripts/evaluate_pdf.py` scores PDF reading against a
+  rendered-PDF oracle, 1,000 openly licensed arXiv papers with their LaTeX
+  sources (dev/test split; `scripts/download_corpus.py`), and the 1,121-file
+  pdf.js test corpus for robustness. Results are in BENCHMARK.md section 7.
+
+### Changed
+
+- Quote checks compare rendered text (Markdown links, escapes, and bullets
+  removed), so a quote found in a PDF's text counts. Section digests are
+  unchanged; existing bundles report no pending changes.
+
 ## [0.2.0] - 2026-12-08
 
 `knowledge` is now an OKF v0.3 compiler, linter, and curation tool. The 0.1

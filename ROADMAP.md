@@ -24,8 +24,11 @@
 
 These were deliberately left out of v0.2.0 (see ADR-003).
 
-- **PDF sources.** Read PDF documents in addition to Markdown and HTML, with
-  stable section anchors for `sources[].resource`.
+- **Unreleased: PDF, folders, buckets, databases.** Done; see the
+  changelog. OCR has offline tests but no measured accuracy yet
+  (`scripts/evaluate_pdf.py pyguide --ocr MODEL`). Still open: filled-in AcroForm field
+  text, tables as structured data, and usage history for databases other
+  than PostgreSQL.
 - **More providers, tested.** Any litellm model id works today, but only the
   Anthropic default and the offline extractor are exercised in the evaluation.
   Add recorded evaluations for other providers and local models.
