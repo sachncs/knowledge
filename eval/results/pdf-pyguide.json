@@ -1,0 +1,137 @@
+{
+ "quotes": {
+  "cached": 282,
+  "located_in_markdown": 280
+ },
+ "reader": "knowledge-pdf/2 pypdf/7.3.0 pdfminer/20260107",
+ "truth": {
+  "concepts": 40,
+  "sections": 153
+ },
+ "variants": {
+  "html": {
+   "concepts": {
+    "extra": [],
+    "found": 40,
+    "jaccard": 1.0,
+    "missing": [],
+    "same_id": 40,
+    "truth": 40
+   },
+   "headings": {
+    "f1": 0.9934,
+    "found": 152,
+    "level_accuracy": 1.0,
+    "matched": 151,
+    "precision": 0.9934,
+    "recall": 0.9934,
+    "truth": 152
+   },
+   "method": "outline",
+   "pages": 49,
+   "poppler_confirmed": 1.0,
+   "quote_survival": {
+    "anywhere": 1.0,
+    "same_concept": 1.0
+   },
+   "seconds": 1.2,
+   "text_similarity": {
+    "mean": 0.9564,
+    "min": 0.8604
+   }
+  },
+  "html-plain-2col": {
+   "concepts": {
+    "extra": [],
+    "found": 40,
+    "jaccard": 1.0,
+    "missing": [],
+    "same_id": 40,
+    "truth": 40
+   },
+   "headings": {
+    "f1": 0.96,
+    "found": 148,
+    "level_accuracy": 1.0,
+    "matched": 144,
+    "precision": 0.973,
+    "recall": 0.9474,
+    "truth": 152
+   },
+   "method": "typography",
+   "pages": 34,
+   "poppler_confirmed": 0.9739,
+   "quote_survival": {
+    "anywhere": 0.9607,
+    "same_concept": 0.9571
+   },
+   "seconds": 0.98,
+   "text_similarity": {
+    "mean": 0.9332,
+    "min": 0.5962
+   }
+  },
+  "latex": {
+   "concepts": {
+    "extra": [],
+    "found": 40,
+    "jaccard": 1.0,
+    "missing": [],
+    "same_id": 40,
+    "truth": 40
+   },
+   "headings": {
+    "f1": 0.9553,
+    "found": 139,
+    "level_accuracy": 0.9856,
+    "matched": 139,
+    "precision": 1.0,
+    "recall": 0.9145,
+    "truth": 152
+   },
+   "method": "outline",
+   "pages": 40,
+   "poppler_confirmed": 0.9928,
+   "quote_survival": {
+    "anywhere": 0.9964,
+    "same_concept": 0.9964
+   },
+   "seconds": 1.03,
+   "text_similarity": {
+    "mean": 0.9517,
+    "min": 0.8116
+   }
+  },
+  "latex-plain": {
+   "concepts": {
+    "extra": [],
+    "found": 40,
+    "jaccard": 1.0,
+    "missing": [],
+    "same_id": 40,
+    "truth": 40
+   },
+   "headings": {
+    "f1": 0.9834,
+    "found": 149,
+    "level_accuracy": 0.9932,
+    "matched": 148,
+    "precision": 0.9933,
+    "recall": 0.9737,
+    "truth": 152
+   },
+   "method": "typography",
+   "pages": 40,
+   "poppler_confirmed": 0.9928,
+   "quote_survival": {
+    "anywhere": 0.9964,
+    "same_concept": 0.9964
+   },
+   "seconds": 0.92,
+   "text_similarity": {
+    "mean": 0.9521,
+    "min": 0.8168
+   }
+  }
+ }
+}
