@@ -30,7 +30,8 @@ from typing import Any, ClassVar
 
 from ruamel.yaml.comments import CommentedMap
 
-from knowledge.exceptions import BundleError
+from knowledge.corpus import MANIFEST, Corpus, Manifest, Member, Record
+from knowledge.exceptions import BundleError, FetchError
 from knowledge.extract import Draft, Extractor, QuoteCheck, QuoteResult
 from knowledge.okf import OKF_VERSION, Bundle, Concept, Document, Status, Timestamp
 from knowledge.okf.files import LogFile, RootIndex
@@ -67,10 +68,12 @@ class Planned:
     Attributes:
         concept_id: Bundle path without ``.md``.
         section: The section, with deeper subsections merged into its text.
+        source: The document it came from, when compiling a corpus.
     """
 
     concept_id: str
     section: Section
+    source: Source | None = field(default=None, compare=False, repr=False)
 
     @property
     def filename(self) -> str:
@@ -156,7 +159,10 @@ class Outline:
             parts.append(f"{'#' * level} {member.title}\n\n{member.text}".rstrip())
         path = head.path[:depth]
         inner = tuple(anchor for member in members[1:] for anchor in member.anchors)
-        return Section(path, head.level, "\n\n".join(parts).strip(), head.anchors, inner)
+        spans = [page for member in members for page in member.pages]
+        pages = (min(spans), max(spans)) if spans else ()
+        text = "\n\n".join(parts).strip()
+        return Section(path, head.level, text, head.anchors, inner, pages, head.kind)
 
     @staticmethod
     def unique(concept_id: str, used: set[str]) -> str:
@@ -252,6 +258,58 @@ class Regenerated(Change):
 
 
 @dataclass
+class Reread(Change):
+    """The source bytes are the same but a new reader extracted them.
+
+    Only how the source is read changed (for example a PDF parser upgrade),
+    not what it says, so the concept keeps its body, ``generated``, and
+    ``verified`` events, and only its provenance is refreshed. Regenerating
+    instead would make every human review stale (§5.3) for no change in
+    the source.
+    """
+
+    planned: Planned | None = None
+    existing: Concept | None = None
+    verb = "reread"
+
+    def apply(self, compiler: Compiler, draft: Draft | None) -> None:
+        assert self.planned is not None and self.existing is not None
+        compiler.reread(self.existing, self.planned)
+
+
+@dataclass
+class Moved(Change):
+    """The document was moved or renamed without changing its bytes.
+
+    The concept moves with it to its new id. Its body, ``generated``, and
+    ``verified`` events are kept; ``sources`` and the provenance are updated
+    to the new location.
+    """
+
+    planned: Planned | None = None
+    existing: Concept | None = None
+    verb = "moved"
+    log_word = "Update"
+
+    def describe(self) -> str:
+        old = self.existing.concept_id if self.existing else "?"
+        return f"{super().describe()} (from {old})"
+
+    def apply(self, compiler: Compiler, draft: Draft | None) -> None:
+        assert self.planned is not None and self.existing is not None
+        compiler.relocate(self.existing, self.planned)
+
+
+@dataclass
+class DocumentContext:
+    """What rendering needs to know about the document a concept came from."""
+
+    member: Member
+    anchors: dict[str, str]
+    url: str | None
+
+
+@dataclass
 class Conflict(Change):
     """The section changed and a person edited the concept: do not write."""
 
@@ -310,7 +368,10 @@ class BuildResult:
 
     def summary(self) -> str:
         """One-line counts per change kind."""
-        kinds = (Added, Regenerated, Retired, Conflict, Unchanged)
+        kinds: tuple[type[Change], ...] = (Added, Regenerated, Retired, Conflict, Unchanged)
+        extra = tuple(kind for kind in (Moved, Reread) if self.count(kind))
+        if extra:
+            kinds = (Added, Regenerated, *extra, Retired, Conflict, Unchanged)
         return ", ".join(f"{self.count(kind)} {kind.verb}" for kind in kinds)
 
 
@@ -358,6 +419,7 @@ class Compiler:
         self.clock = clock
         self.metadata = metadata or BundleMetadata()
         self.source_url = source_url
+        self.base_url = source_url
         self.source_modified = source_modified
         self.workers = max(1, workers)
         self.now = clock()
@@ -367,33 +429,96 @@ class Compiler:
         self.order: list[str] = []
         self.anchors: dict[str, str] = {}
         self.written: set[str] = set()
+        self.corpus: Corpus | None = None
+        self.contexts: dict[int, DocumentContext] = {}
+        self.records: dict[str, Record] = {}
+        self.failed: list[tuple[str, str]] = []
 
     # -- planning ----------------------------------------------------------
 
-    def plan(self, source: Source, root: str | os.PathLike[str]) -> list[Change]:
+    def plan(self, source: Source | Corpus, root: str | os.PathLike[str]) -> list[Change]:
         """Compares the source outline with the bundle on disk.
 
+        A single document compiles at the bundle root. In a corpus each
+        document compiles under its prefix; a document whose bytes, reader,
+        and depth match the manifest is not parsed again; a document that
+        cannot be read keeps its concepts as they are, so a transient
+        failure never retires them; and a document moved without changing
+        its bytes moves its concepts (see :class:`Moved`).
+
         Args:
-            source: The source document.
+            source: The source document, or a corpus of them.
             root: The bundle directory (it may not exist yet).
 
         Returns:
             One change per planned or previously compiled concept.
         """
-        self.source = source
+        corpus = source if isinstance(source, Corpus) else Corpus.single(source)
+        self.corpus = corpus
         self.root = Path(root)
-        planned, self.directories = self.outline.plan(source)
-        self.order = [item.concept_id for item in planned]
-        self.anchors = {
-            anchor: item.concept_id
-            for item in reversed(planned)
-            for anchor in (*item.section.inner_anchors, *item.section.anchors)
-        }
+        # Only a lone source is opened here; corpus members load when compiled.
+        self.source = corpus.members[0].source if corpus.is_single else None
+        self.directories, self.contexts, self.records = {}, {}, {}
+        self.failed = list(corpus.skipped)
+        manifest = Manifest() if corpus.is_single else Manifest.load(self.root)
+        moves = manifest.renames(corpus)
         existing = self.compiled_concepts()
+        planned_all: list[Planned] = []
+        kept: list[str] = []
+        self.order = []
+        for member in corpus.members:
+            record = manifest.records.get(member.prefix)
+            try:
+                if (
+                    record is not None
+                    and record.matches(member, self.outline.depth)
+                    and all(concept_id in existing for concept_id in record.concepts)
+                ):
+                    kept.extend(self.keep(member.prefix, record))
+                    continue
+                planned, directories = self.outline.plan(member.source)
+            except FetchError as error:
+                self.failed.append((member.relpath, str(error)))
+                if record is not None:
+                    kept.extend(self.keep(member.prefix, record))
+                continue
+            planned, directories = self.prefixed(member, planned, directories)
+            self.contexts[id(member.source)] = self.context_for(member, planned)
+            self.records[member.prefix] = Record(
+                member.relpath,
+                member.source.digest,
+                member.source.reader,
+                self.outline.depth,
+                [item.concept_id for item in planned],
+                directories,
+                member.etag,
+            )
+            self.directories.update(directories)
+            self.order.extend(item.concept_id for item in planned)
+            planned_all.extend(planned)
+        unreadable = {relpath for relpath, _ in corpus.skipped}
+        for prefix, record in manifest.records.items():
+            if record.relpath in unreadable and prefix not in self.records:
+                kept.extend(self.keep(prefix, record))
         changes: list[Change] = []
+        for concept_id in kept:
+            if existing.pop(concept_id, None) is not None:
+                changes.append(Unchanged(concept_id))
         added: list[Added] = []
-        for item in planned:
+        for item in planned_all:
+            assert item.source is not None
+            self.activate(item.source)
             concept = existing.pop(item.concept_id, None)
+            old_id = self.moved_from(item, moves)
+            if (
+                old_id is not None
+                and old_id in existing
+                and (concept is None or self.is_retired(concept))
+            ):
+                # A move wins over a retired concept left at the destination:
+                # the moved one carries the reviews.
+                changes.append(Moved(item.concept_id, planned=item, existing=existing.pop(old_id)))
+                continue
             if concept is None and (self.root / item.filename).exists():
                 changes.append(Conflict(item.concept_id, reason="a file this tool did not write"))
             elif concept is None:
@@ -409,6 +534,65 @@ class Compiler:
             changes.append(Retired(concept_id, existing=concept, superseded_by=None))
         self.detect_moves(changes, added)
         return changes
+
+    @staticmethod
+    def is_retired(concept: Concept) -> bool:
+        """Whether this compiler retired the concept (§5.4)."""
+        provenance = concept.document.get(PROVENANCE)
+        retired = isinstance(provenance, dict) and bool(provenance.get("retired"))
+        return retired or concept.status is Status.DEPRECATED
+
+    def keep(self, prefix: str, record: Record) -> list[str]:
+        """Carries a document's record over unchanged; returns its concept ids."""
+        self.records[prefix] = record
+        self.directories.update(record.directories)
+        self.order.extend(record.concepts)
+        return list(record.concepts)
+
+    @staticmethod
+    def prefixed(
+        member: Member, planned: list[Planned], directories: dict[str, str]
+    ) -> tuple[list[Planned], dict[str, str]]:
+        """Moves a document's concepts under its prefix and tags them with it."""
+        prefix = member.prefix
+        if not prefix:
+            return [Planned(p.concept_id, p.section, member.source) for p in planned], directories
+        moved = [Planned(f"{prefix}/{p.concept_id}", p.section, member.source) for p in planned]
+        titles = {f"{prefix}/{key}": value for key, value in directories.items()}
+        parts = prefix.split("/")
+        folders = Path(member.relpath).parts
+        for index in range(1, len(parts) + 1):
+            title = member.source.title if index == len(parts) else folders[index - 1]
+            titles.setdefault("/".join(parts[:index]), title)
+        return moved, titles
+
+    def context_for(self, member: Member, planned: list[Planned]) -> DocumentContext:
+        """Anchors and URL for one document."""
+        anchors = {
+            anchor: item.concept_id
+            for item in reversed(planned)
+            for anchor in (*item.section.inner_anchors, *item.section.anchors)
+        }
+        url = self.base_url
+        if url and member.prefix:
+            url = f"{url.rstrip('/')}/{member.relpath}"
+        return DocumentContext(member, anchors, url)
+
+    def activate(self, source: Source) -> None:
+        """Makes rendering use one document's source, anchors, and URL."""
+        context = self.contexts.get(id(source))
+        self.source = source
+        if context is not None:
+            self.anchors = context.anchors
+            self.source_url = context.url
+
+    @staticmethod
+    def moved_from(item: Planned, moves: dict[str, str]) -> str | None:
+        """The id a concept had before its document moved, if it moved."""
+        for new, old in moves.items():
+            if item.concept_id.startswith(f"{new}/"):
+                return f"{old}/{item.concept_id[len(new) + 1 :]}"
+        return None
 
     def compiled_concepts(self) -> dict[str, Concept]:
         """Concepts on disk that this compiler wrote (they carry provenance)."""
@@ -436,7 +620,18 @@ class Compiler:
             return Unchanged(item.concept_id)
         if edited:
             return Conflict(item.concept_id, existing=concept)
+        if self.only_reader_changed(provenance):
+            return Reread(item.concept_id, planned=item, existing=concept)
         return Regenerated(item.concept_id, planned=item, existing=concept)
+
+    def only_reader_changed(self, provenance: dict[str, object]) -> bool:
+        """Whether the source bytes match the provenance but the reader does not."""
+        if self.source is None or self.source.reader is None:
+            return False
+        return provenance.get("source") == self.source.digest and provenance.get("reader") not in (
+            None,
+            self.source.reader,
+        )
 
     def detect_moves(self, changes: list[Change], added: list[Added]) -> None:
         """Links a retired concept to a new one with near-identical text."""
@@ -495,14 +690,20 @@ class Compiler:
         Returns:
             What was written.
         """
-        if self.source is None:
+        if self.corpus is None:
             raise BundleError("plan() must run before apply()")
         self.root.mkdir(parents=True, exist_ok=True)
         drafts = self.draft_all(changes)
         for change in changes:
+            planned = getattr(change, "planned", None)
+            if isinstance(planned, Planned) and planned.source is not None:
+                self.activate(planned.source)
             change.apply(self, drafts.get(change.concept_id))
+        self.repoint_successors(changes)
         self.write_indexes()
         self.write_log(changes)
+        if not self.corpus.is_single and Manifest(self.records).save(self.root):
+            self.written.add(MANIFEST.as_posix())
         return BuildResult(changes, sorted(self.written))
 
     def draft_all(self, changes: list[Change]) -> dict[str, Draft]:
@@ -512,14 +713,16 @@ class Compiler:
             for change in changes
             if change.needs_draft and isinstance(change, Added | Regenerated)
         ]
-        title = self.source.title if self.source else ""
+
+        def extract(planned: Planned) -> Draft:
+            title = planned.source.title if planned.source else ""
+            return self.extractor.extract(planned.section, title)
+
         with ThreadPoolExecutor(max_workers=self.workers) as pool:
-            drafts = list(
-                pool.map(lambda p: self.extractor.extract(p.section, title), filter(None, jobs))
-            )
+            drafts = list(pool.map(extract, filter(None, jobs)))
         return {p.concept_id: d for p, d in zip(filter(None, jobs), drafts, strict=True)}
 
-    def build(self, source: Source, root: str | os.PathLike[str]) -> BuildResult:
+    def build(self, source: Source | Corpus, root: str | os.PathLike[str]) -> BuildResult:
         """Plans and applies in one step.
 
         Args:
@@ -555,6 +758,12 @@ class Compiler:
         )
         if modified is not None:
             entry["last_modified"] = Timestamp.format(modified)
+        usage = self.source.usage(section)
+        if usage is not None:
+            entry["usage_count"] = usage["usage_count"]
+            entry["usage_window"] = flow(
+                {"from": Timestamp.format(usage["since"]), "to": Timestamp.format(self.now)}
+            )
         return entry
 
     def portable_location(self, filename: str) -> str:
@@ -671,13 +880,29 @@ class Compiler:
         data["body"] = self.owned_digest(document)
         data["extractor"] = self.extractor.fingerprint
         data["quotes"] = flow({"found": len(result.found), "missing": len(result.missing)})
+        self.record_reader(data)
+        transcriber = self.source.transcribed_by(planned.section) if self.source else None
+        if transcriber is not None:
+            # The section text is a model's transcription of page images,
+            # so the quotes were checked against model output, not the PDF.
+            data["transcribed_by"] = transcriber
         return data
+
+    def record_reader(self, data: CommentedMap) -> None:
+        """Records the source bytes and reader, for sources read by a parser (PDF).
+
+        Markdown and HTML sources record neither, so their bundles do not
+        change.
+        """
+        if self.source is not None and self.source.reader is not None:
+            data["source"] = self.source.digest
+            data["reader"] = self.source.reader
 
     def fill(self, document: Document, planned: Planned, draft: Draft) -> None:
         """Sets every field the compiler owns on a document."""
         result = QuoteCheck.run(draft, planned.section)
         document.body = self.render_body(draft, planned)
-        document.set("type", draft.type)
+        document.set("type", planned.section.kind or draft.type)
         document.set("title", planned.section.title)
         document.set("description", draft.description)
         document.set("tags", draft.tags)
@@ -689,6 +914,11 @@ class Compiler:
         ]
         event = self.verification(result)
         events = history + ([event] if event is not None else [])
+        confirmer = (
+            self.source.confirm(result.found, planned.section) if event and self.source else None
+        )
+        if confirmer is not None:
+            events.append(flow({"by": confirmer, "at": Timestamp.format(self.now)}))
         if events:
             document.set("verified", [flow(item) for item in events])
         else:
@@ -713,6 +943,64 @@ class Compiler:
             document.remove("superseded_by")
         self.fill(document, planned, draft)
         self.save(planned.filename, document)
+
+    def reread(self, existing: Concept, planned: Planned) -> None:
+        """Refreshes the provenance of a concept whose source was re-read.
+
+        The body, ``generated``, and ``verified`` are kept; see :class:`Reread`.
+        """
+        document = existing.document
+        provenance = document.get(PROVENANCE)
+        data = CommentedMap(provenance) if isinstance(provenance, dict) else CommentedMap()
+        data["section"] = list(planned.section.path)
+        data["digest"] = planned.section.digest
+        data["text"] = self.text_digest(planned.section)
+        data["links"] = self.links_digest(planned)
+        self.record_reader(data)
+        document.set(PROVENANCE, data)
+        self.save(planned.filename, document)
+
+    def relocate(self, existing: Concept, planned: Planned) -> None:
+        """Moves a concept whose document moved; see :class:`Moved`."""
+        document = existing.document
+        document.set("sources", [self.source_entry(planned)])
+        provenance = document.get(PROVENANCE)
+        data = CommentedMap(provenance) if isinstance(provenance, dict) else CommentedMap()
+        data["section"] = list(planned.section.path)
+        data["digest"] = planned.section.digest
+        data["text"] = self.text_digest(planned.section)
+        data["links"] = self.links_digest(planned)
+        self.record_reader(data)
+        document.set(PROVENANCE, data)
+        self.save(planned.filename, document)
+        old = self.root / existing.rel
+        if old.is_file() and existing.rel != planned.filename:
+            old.unlink()
+            self.written.add(existing.rel)
+
+    def repoint_successors(self, changes: list[Change]) -> None:
+        """Updates ``superseded_by`` paths that point at concepts that moved (§5.4)."""
+        moved = {
+            f"/{change.existing.rel}": f"/{change.planned.filename}"
+            for change in changes
+            if isinstance(change, Moved) and change.existing and change.planned
+        }
+        if not moved:
+            return
+        for concept in Bundle(self.root).concepts:
+            target = concept.document.get("superseded_by")
+            if isinstance(target, str) and target in moved:
+                concept.document.set("superseded_by", moved[target])
+                self.save(concept.rel, concept.document)
+
+    @property
+    def corpus_title(self) -> str:
+        """The bundle title: the document's for one source, else the corpus's."""
+        if self.corpus is None:
+            return self.source.title if self.source else ""
+        if self.corpus.is_single and self.source is not None:
+            return self.source.title
+        return self.corpus.title
 
     def retire(self, existing: Concept, superseded_by: str | None) -> None:
         """Deprecates a concept whose section is gone (§5.4)."""
@@ -808,10 +1096,9 @@ class Compiler:
         document = existing.document if existing else Document.new({}, "")
         if existing and not document.is_readable:
             raise BundleError("the root index.md frontmatter does not parse; fix it first")
-        assert self.source is not None
         defaults = {
             "okf_version": OKF_VERSION,
-            "title": self.metadata.title or self.source.title,
+            "title": self.metadata.title or self.corpus_title,
             "description": self.metadata.description,
             "license": self.metadata.license,
         }

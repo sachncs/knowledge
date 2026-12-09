@@ -343,6 +343,30 @@ def build_manual(tmp_path: Path, when: dt.datetime) -> tuple[Path, Path, list[st
     return source_pdf, root, [change.verb for change in result.changes]
 
 
+def test_reader_upgrade_rereads_and_keeps_human_review(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from knowledge.curate import Curator
+
+    _, root, _ = build_manual(tmp_path, AT)
+    Curator(root, now=AT + dt.timedelta(hours=1)).verify("chapter-2", "human:ana")
+    before = Bundle(root).concept("chapter-2")
+    assert before is not None and before.trust_tier is TrustTier.HUMAN_REVIEWED
+
+    # A new reader version that also extracts text differently.
+    monkeypatch.setattr(pdf, "READER_VERSION", pdf.READER_VERSION + "-next")
+    original = pdf.join_block
+    monkeypatch.setattr(pdf, "join_block", lambda lines: original(lines) + " (v2)")
+    _, _, verbs = build_manual(tmp_path, AT + dt.timedelta(days=1))
+
+    assert set(verbs) == {"reread"}
+    after = Bundle(root).concept("chapter-2")
+    assert after is not None
+    assert after.trust_tier is TrustTier.HUMAN_REVIEWED
+    assert after.document.body == before.document.body
+    assert after.document.get("generated") == before.document.get("generated")
+    assert "knowledge-pdf/2" in after.document.get("x-knowledge-provenance")["reader"]
+
 
 def test_changed_pdf_bytes_regenerate_even_with_a_new_reader(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
@@ -383,6 +407,14 @@ def test_poppler_confirms_quotes_on_the_section_pages() -> None:
     assert source.confirm(["Content of chapter 4."], chapter) is None, "a later page"
     assert source.confirm(["Content of chapter 2.", "not in the PDF"], chapter) is None
 
+
+@needs_poppler
+def test_confirmed_pdf_concepts_carry_a_second_verifier(tmp_path: Path) -> None:
+    _, root, _ = build_manual(tmp_path, AT)
+    concept = Bundle(root).concept("chapter-2")
+    assert concept is not None
+    actors = [event["by"] for event in concept.document.get("verified")]
+    assert actors == ["process:knowledge-quotecheck", pdf.CHECKER]
 
 
 def test_without_poppler_there_is_no_second_verifier(

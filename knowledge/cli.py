@@ -25,11 +25,12 @@ import sys
 from pathlib import Path
 
 from knowledge.compiler import BundleMetadata, Compiler, Outline, utc_now
+from knowledge.corpus import Corpus
 from knowledge.curate import Curator, Migrator
 from knowledge.exceptions import KnowledgeError
 from knowledge.extract import CachedExtractor, Extractor, LlmExtractor, VerbatimExtractor
 from knowledge.okf import REPORTERS, Bundle, Linter, Timestamp
-from knowledge.sources import Fetcher, Source
+from knowledge.sources import Fetcher
 from knowledge.version import DEFAULT_MODEL, __version__
 
 EXIT_OK = 0
@@ -105,7 +106,14 @@ class BuildCommand(Command):
     help = "compile a source document into an OKF bundle"
 
     def configure(self, parser: argparse.ArgumentParser) -> None:
-        parser.add_argument("source", help="URL or file path of an HTML or Markdown document")
+        parser.add_argument(
+            "source",
+            help=(
+                "URL or path of a Markdown, HTML, or PDF document, or a directory or "
+                'quoted glob ("docs/**/*.pdf") of them; each document compiles under '
+                "its own directory"
+            ),
+        )
         parser.add_argument("bundle", type=Path)
         engine = parser.add_mutually_exclusive_group()
         engine.add_argument(
@@ -133,6 +141,25 @@ class BuildCommand(Command):
             help="set stale_after this many days after each (re)generation; default: never",
         )
         parser.add_argument("--now", type=parse_instant, help="instant to record (for replays)")
+        parser.add_argument(
+            "--ocr",
+            action="store_true",
+            help="transcribe PDF pages with no text layer using the --model vision model",
+        )
+        parser.add_argument(
+            "--sample",
+            type=int,
+            default=0,
+            metavar="N",
+            help="for a database, read row counts and N distinct values per column (default 0)",
+        )
+        parser.add_argument(
+            "--storage-option",
+            action="append",
+            default=[],
+            metavar="KEY=VALUE",
+            help="fsspec option for s3://, gs://, az:// sources, e.g. endpoint_url=URL; repeatable",
+        )
 
     def extractor(self, args: argparse.Namespace) -> Extractor:
         """Builds the extractor the flags ask for, wrapped in a cache."""
@@ -156,8 +183,23 @@ class BuildCommand(Command):
 
     def run(self, args: argparse.Namespace) -> int:
         compiler = self.compiler(args)
-        source = Source.open(Fetcher().fetch(args.source))
+        ocr = None
+        if args.ocr:
+            from knowledge.ocr import vision_ocr
+
+            cache = (args.cache or args.bundle / ".knowledge" / "cache") / "ocr"
+            ocr = vision_ocr(args.model, cache, args.workers)
+        source = Corpus.open(
+            args.source, Fetcher(), storage_options(args.storage_option), args.sample, ocr
+        )
         changes = compiler.plan(source, args.bundle)
+        for relpath, reason in compiler.failed:
+            print(f"skipped     {relpath}: {reason}", file=sys.stderr)
+        if ocr is not None and ocr.pages:
+            cached = getattr(ocr.transcriber, "hits", 0)
+            print(
+                f"ocr         {ocr.pages} page(s) transcribed, {cached} from cache", file=sys.stderr
+            )
         if getattr(args, "check", False):
             pending = [change for change in changes if change.verb != "unchanged"]
             for change in pending:
@@ -170,6 +212,20 @@ class BuildCommand(Command):
                 print(change.describe())
         print(f"{result.summary()}; {len(result.files_written)} file(s) written")
         return EXIT_FAIL if result.conflicts else EXIT_OK
+
+
+def storage_options(pairs: list[str]) -> dict[str, object]:
+    """Parses ``KEY=VALUE`` flags; values that read as JSON (true, 3) are typed."""
+    options: dict[str, object] = {}
+    for pair in pairs:
+        key, separator, value = pair.partition("=")
+        if not separator or not key:
+            raise KnowledgeError(f"--storage-option needs KEY=VALUE, got {pair!r}")
+        try:
+            options[key] = json.loads(value)
+        except ValueError:
+            options[key] = value
+    return options
 
 
 class UpdateCommand(BuildCommand):

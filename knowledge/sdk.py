@@ -17,12 +17,14 @@ from __future__ import annotations
 import datetime as dt
 import os
 from pathlib import Path
+from typing import Any
 
 from knowledge.compiler import BuildResult, BundleMetadata, Change, Compiler, Outline, utc_now
+from knowledge.corpus import Corpus
 from knowledge.curate import ConceptStatus, Curator, Migrator
 from knowledge.extract import CachedExtractor, Extractor, LlmExtractor, VerbatimExtractor
 from knowledge.okf import Bundle, Concept, Linter, Report
-from knowledge.sources import Fetcher, Source
+from knowledge.sources import Fetcher
 from knowledge.version import DEFAULT_MODEL
 
 PathLike = str | os.PathLike[str]
@@ -40,6 +42,9 @@ class Knowledge:
         review_every: dt.timedelta | None = None,
         fetcher: Fetcher | None = None,
         extractor: Extractor | None = None,
+        storage_options: dict[str, Any] | None = None,
+        sample: int = 0,
+        ocr: bool | str = False,
     ) -> None:
         """Configures the SDK.
 
@@ -51,6 +56,13 @@ class Knowledge:
             review_every: Review policy that sets ``stale_after``; None never sets it.
             fetcher: Custom fetcher (timeouts, retries).
             extractor: Custom extractor; overrides ``model`` and ``offline``.
+            storage_options: fsspec options for ``s3://``, ``gs://``, and
+                ``az://`` sources, such as ``{"endpoint_url": ...}``.
+            sample: For database sources, distinct values to read per
+                column; 0 reads no row data.
+            ocr: Transcribe PDF pages that have no text layer with a vision
+                model: True uses ``model``, a string names another litellm
+                model. Transcriptions are cached in the bundle.
         """
         self.model = model
         self.offline = offline
@@ -59,6 +71,9 @@ class Knowledge:
         self.review_every = review_every
         self.fetcher = fetcher or Fetcher()
         self.extractor = extractor
+        self.storage_options = storage_options
+        self.sample = sample
+        self.ocr = ocr
 
     def compiler(
         self,
@@ -108,9 +123,19 @@ class Knowledge:
             What changed.
         """
         compiler = self.compiler(bundle, license, title, description, source_url, now)
-        return compiler.build(Source.open(self.fetcher.fetch(source)), bundle)
+        return compiler.build(self.corpus(source, bundle), bundle)
 
     update = build
+
+    def corpus(self, source: str, bundle: PathLike) -> Corpus:
+        """Opens a source with this SDK's fetcher, store, sampling, and OCR settings."""
+        ocr = None
+        if self.ocr:
+            from knowledge.ocr import vision_ocr
+
+            model = self.ocr if isinstance(self.ocr, str) else self.model
+            ocr = vision_ocr(model, Path(bundle) / ".knowledge" / "cache" / "ocr", self.workers)
+        return Corpus.open(source, self.fetcher, self.storage_options, self.sample, ocr)
 
     def check(self, source: str, bundle: PathLike, source_url: str | None = None) -> list[Change]:
         """Lists the changes an update would make, writing nothing.
@@ -124,7 +149,7 @@ class Knowledge:
             Pending changes (everything except unchanged concepts).
         """
         compiler = self.compiler(bundle, source_url=source_url)
-        changes = compiler.plan(Source.open(self.fetcher.fetch(source)), bundle)
+        changes = compiler.plan(self.corpus(source, bundle), bundle)
         return [change for change in changes if change.verb != "unchanged"]
 
     @staticmethod
