@@ -35,7 +35,7 @@ classifiers = [
 ]
 
 dependencies = [
-    "litellm>=1.102.1,<2.0.0",
+    "litellm>=1.112.2,<2.0.0",
     "ruamel.yaml>=0.18.10",
     "markdown-it-py>=3.0.0",
     "mdit-py-plugins>=0.4.2",
