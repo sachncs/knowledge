@@ -110,7 +110,7 @@ jobs:
         resolution: [highest, lowest-direct]
     steps:
       - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v6
+      - uses: astral-sh/setup-uv@v7
       - name: Build the wheel
         run: uv build --out-dir dist
       - name: Install it alone in a fresh environment
