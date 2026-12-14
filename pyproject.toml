@@ -69,7 +69,7 @@ dev = [
     "psycopg[binary]>=3.2",
     "pymysql>=1.1.1",
     "jsonschema>=4.23.0",
-    "pypdfium2>=4.30.0",
+    "pypdfium2>=5.15.2",
     "pillow>=10.0.0",
 ]
 bench = [
@@ -100,7 +100,7 @@ sql = [
 ocr = [
     "pypdf>=6.0.0",
     "pdfminer.six>=20250506",
-    "pypdfium2>=4.30.0",
+    "pypdfium2>=5.15.2",
     "pillow>=10.0.0",
 ]
 [tool.ruff]
