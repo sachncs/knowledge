@@ -76,7 +76,7 @@ bench = [
     "pytest-benchmark>=5.3.0",
 ]
 pdf = [
-    "pypdf>=6.0.0",
+    "pypdf>=7.3.1",
     "pdfminer.six>=20250506",
 ]
 eval = [
@@ -98,7 +98,7 @@ sql = [
     "sqlalchemy>=2.0.30",
 ]
 ocr = [
-    "pypdf>=6.0.0",
+    "pypdf>=7.3.1",
     "pdfminer.six>=20250506",
     "pypdfium2>=4.30.0",
     "pillow>=10.0.0",
